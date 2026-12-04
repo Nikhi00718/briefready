@@ -218,11 +218,11 @@ label.field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.
 .checklist .rcpt { font-size: 0.8rem; color: var(--muted); }
 
 .trace { list-style: none; padding: 0; margin: 0; font-size: 0.82rem; }
-.trace li { display: grid; grid-template-columns: 3.2rem 4.4rem 1fr; gap: 0.4rem; padding: 0.3rem 0; border-top: 1px dashed var(--line2); }
+.trace li { display: grid; grid-template-columns: 4.4rem 4.2rem 1fr; gap: 0.4rem; padding: 0.3rem 0; border-top: 1px dashed var(--line2); }
 .trace .time { color: var(--faint); font-family: var(--mono); font-size: 0.75rem; }
-.trace .step { font-family: var(--mono); font-size: 0.75rem; color: var(--blue); }
-.trace li.warn .step, .trace li.block .step { color: var(--clay); }
-.trace li.wait .step { color: var(--ochre); }
+.trace .tstep { font-family: var(--mono); font-size: 0.75rem; color: var(--blue); }
+.trace li.warn .tstep, .trace li.block .tstep { color: var(--clay); }
+.trace li.wait .tstep { color: var(--ochre); }
 
 /* ── modal & toast ──────────────────────────────────────── */
 .overlay { position: fixed; inset: 0; background: rgba(31, 43, 55, 0.35); z-index: 50; display: grid; place-items: center; padding: 1rem; }

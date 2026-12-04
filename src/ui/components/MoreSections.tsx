@@ -299,7 +299,7 @@ export function TracePanel({ brief }: { brief: Brief }) {
         {list.map((t, k) => (
           <li key={k} className={t.level}>
             <span className="time">{new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-            <span className="step">{t.step}</span>
+            <span className="tstep">{t.step}</span>
             <span>{t.text}</span>
           </li>
         ))}
