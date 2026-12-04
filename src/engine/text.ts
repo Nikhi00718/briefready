@@ -75,7 +75,8 @@ export interface Segment {
 /** Split into sentences, keeping offsets. Newlines also end a sentence. */
 export function sentences(text: string): Segment[] {
   const out: Segment[] = [];
-  const re = /[^.!?\n]+(?:[.!?]+|\n|$)/g;
+  // A full stop inside a token ("smilecare.in", "2.5k") does not end a sentence.
+  const re = /(?:[^.!?\n]|[.!?](?=[^\s.!?]))+(?:[.!?]+|\n|$)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m[0].length === 0) {

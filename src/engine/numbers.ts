@@ -97,7 +97,7 @@ const DURATION_RE = new RegExp(
 const COUNT_UNITS =
   'pages?|screens?|logos?|concepts?|options?|variations?|revisions?|rounds?|posts?|designs?|banners?|posters?|products?|items?|sections?|languages?|videos?|reels?|stories|flyers?|cards?|templates?|users?|branches?|outlets?|locations?';
 const COUNT_RE = new RegExp(
-  String.raw`\b(${NUM}|${WORD_NUM_RE})(?:\s*(?:-|–|to)\s*(${NUM}))?\s*(?:\w+\s)?(${COUNT_UNITS})\b`,
+  String.raw`\b(${NUM}|${WORD_NUM_RE})(?:\s*(?:-|–|to)\s*(${NUM}))?\s*(?:(?!\d)[a-z]+\s)?(${COUNT_UNITS})\b`,
   'gi',
 );
 
@@ -105,7 +105,9 @@ const MONTHS = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?
 const DATE_RES: RegExp[] = [
   new RegExp(String.raw`\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:${MONTHS})\b(?:\s+\d{4})?`, 'gi'),
   new RegExp(String.raw`\b(?:${MONTHS})\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4})?`, 'gi'),
-  /\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/g,
+  // "12/01" or "12/01/2027" or "12-01-2027"; a bare "2-3" is a range, not a date.
+  /\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g,
+  /\b\d{1,2}-\d{1,2}-\d{2,4}\b/g,
   /\b(?:by|before|on|till|until)\s+(?:this\s+|next\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi,
   /\b(?:tomorrow|day after tomorrow|next week|next month|this week|this month|this weekend|end of (?:the )?(?:week|month)|month[- ]end|kal tak|parso)\b/gi,
   /\b(?:before|by)\s+(?:diwali|holi|eid|christmas|new year|pongal|onam|navratri|durga puja|ganesh chaturthi|raksha bandhan|valentine'?s day|the wedding|our launch|the launch|the opening|the event)\b/gi,

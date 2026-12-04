@@ -39,5 +39,5 @@ export { priceBlockers } from './gapMap';
 export { maskText } from './privacy';
 export { PROJECTS, PROJECT_TYPES, template } from './projects';
 export { detectProjectType } from './detect';
-export { MAX_INPUT_CHARS } from './text';
+export { MAX_INPUT_CHARS, findQuote } from './text';
 export { vagueWhy } from './vagueness';

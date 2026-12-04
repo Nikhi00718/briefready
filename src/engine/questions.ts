@@ -43,31 +43,37 @@ export function scoreParts(slot: SlotTemplate, optionCount: number, openDependen
 }
 
 /** Draft the question for one open slot, quoting the client's vague words when there are any. */
-export function draftQuestion(tpl: ProjectTemplate, slot: SlotTemplate, state: SlotState, items: BriefItem[], openSlots: Set<string>): Question {
-  const unclearItem = items.find((i) => i.slot === slot.id && i.status === 'unclear' && i.quote);
+export function draftQuestion(_tpl: ProjectTemplate, slot: SlotTemplate, state: SlotState, items: BriefItem[], openSlots: Set<string>): Question {
+  const unclearItem = items.find((i) => i.slot === slot.id && i.status === 'unclear' && i.quote && !i.note?.startsWith('clarified'));
   let text = slot.question.missing;
   let options = slot.question.options;
+  let multi = Boolean(slot.question.multi);
   let about: string | undefined;
   if (state.status === 'unclear' && unclearItem) {
     about = unclearItem.quote!.text;
-    if (slot.question.unclear) text = slot.question.unclear.replace('{quote}', about);
-    else text = `You said "${about}". ${slot.question.missing}`;
-    if (unclearItem.readings && unclearItem.readings.length >= 2 && !slot.question.multi) options = unclearItem.readings;
+    const template = unclearItem.note === 'loophole' || unclearItem.note === 'choice' ? undefined : slot.question.unclear;
+    text = template ? template.replace('{quote}', about) : `You wrote "${about}". Which fits best?`;
+    // The readings of the client's own words are a better, smaller option set (higher EIG per effort).
+    if (unclearItem.readings && unclearItem.readings.length >= 2) {
+      options = unclearItem.readings;
+      multi = false;
+    }
   } else if (state.status === 'assumed') {
     const assumed = items.find((i) => i.slot === slot.id && i.status === 'assumption');
     if (assumed) {
       text = `I've assumed "${assumed.label}". Is that right?`;
       options = ['Yes, that is right', 'No, let me explain'];
+      multi = false;
     }
   }
   const openDependents = (slot.dependents ?? []).filter((d) => openSlots.has(d)).length;
-  const { score, parts } = scoreParts(slot, options.length, openDependents);
+  const { score, parts } = scoreParts({ ...slot, question: { ...slot.question, multi } }, options.length, openDependents);
   return {
     id: uid('q'),
     slot: slot.id,
     text,
     options: [...options],
-    multi: Boolean(slot.question.multi),
+    multi,
     why: slot.why,
     impacts: slot.impacts,
     score,

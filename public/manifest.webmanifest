@@ -1,0 +1,10 @@
+{
+  "name": "BriefReady",
+  "short_name": "BriefReady",
+  "description": "Turn a vague client message into a brief you can trust.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#3f5d78",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

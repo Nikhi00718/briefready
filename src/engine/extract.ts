@@ -63,6 +63,11 @@ function short(s: string, n = 70): string {
 const GOAL_NOUNS = String.raw`website|web ?site|site|web ?page|landing page|online store|online shop|app|application|mobile app|logo|poster|brochure|menu card|banner|flyer|branding|visiting cards?|business cards?|social media posts?|tool|dashboard|system|software|portal|platform`;
 const GOAL_RES = [
   new RegExp(String.raw`\b(?:${GOAL_NOUNS})\s+for\s+(?:my|our|a|an|the|mera|hamara|meri)?\s*([a-z][\w&' -]{1,40}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bwith\b|\bthat\b|\bwhich\b|\bso\b|\bwhere\b|\bto\b|\bin\b|\bjo\b|\bke\b))`, 'gi'),
+  // "a portfolio website", "an ecommerce app" (adjectives such as "modern" are not a purpose).
+  new RegExp(
+    String.raw`\b(?:a|an|my|our)\s+((?!(?:simple|basic|small|new|good|nice|modern|premium|cool|sleek|quick|proper|professional|beautiful|attractive|full|complete|mobile|web|online|single|one|landing|static|dynamic|custom|great|best)\b)[a-z][\w-]{2,20}(?:\s(?!(?:website|site|app)\b)[a-z][\w-]{2,20})?)\s+(?:website|web ?site|site|app|application)\b`,
+    'gi',
+  ),
   new RegExp(String.raw`\b(?:i|we)\s+(?:run|own|have|manage|started|opened)\s+(?:a|an)\s+(?:small\s+|new\s+)?([a-z][\w&' -]{1,30}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bin\b|\bnear\b|\bcalled\b))`, 'gi'),
   new RegExp(String.raw`\b(?:my|our|mera|meri|hamara|hamari)\s+((?:\w+\s)?(?:bakery|shop|store|restaurant|cafe|café|clinic|salon|gym|school|coaching(?: centre| center| classes)?|boutique|business|startup|company|brand|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|ngo|academy|cloud kitchen|dukaan|dukan))\b`, 'gi'),
 ];
@@ -73,7 +78,7 @@ function extractGoal(ctx: Ctx, slot: SlotTemplate) {
       const entity = match[1].trim().replace(/\s+/g, ' ');
       if (!entity || /^(it|this|that|me|us|you|them|free|now)$/i.test(entity)) continue;
       const noun = ctx.tpl.noun === 'project' ? '' : ` ${ctx.tpl.noun}`;
-      const label = re === GOAL_RES[0] ? `${capitalise(entity)}${noun}` : `For: ${entity}`;
+      const label = re === GOAL_RES[0] || re === GOAL_RES[1] ? `${capitalise(entity)}${noun}` : `For: ${entity}`;
       if (add(ctx, slot.id, label, span, { key: 'goal' })) return;
     }
   }
@@ -246,6 +251,17 @@ export function resolveSlot(tpl: ProjectTemplate, hint: string): string {
 function addVagueItems(ctx: Ctx, vague: VagueHit[]) {
   for (const v of vague) {
     if (ctx.exclude.some((x) => overlaps(x, v.span))) continue;
+    if (v.category === 'loophole') {
+      // "Maybe a blog if possible": ask about the whole clause, once.
+      const c = clauseAt(ctx, v.span.start);
+      if (c && c.text.split(/\s+/).length <= 14) {
+        const slotId = resolveSlot(ctx.tpl, 'features');
+        v.slot = slotId;
+        if (ctx.items.some((i) => i.note === 'loophole' && i.quote && overlaps(i.quote.span, c.span))) continue;
+        ctx.items.push({ id: uid('it'), slot: slotId, label: `Optional? "${short(c.text, 60)}"`, status: 'unclear', source: 'rules', quote: quoteOf(ctx.text, c.span), readings: v.readings, note: 'loophole' });
+        continue;
+      }
+    }
     const slotId = resolveSlot(ctx.tpl, v.slot ?? 'features');
     const slot = ctx.tpl.slots.find((s) => s.id === slotId)!;
     v.slot = slotId;

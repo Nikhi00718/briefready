@@ -6,11 +6,11 @@
   "description": "Turns a vague client request into a draft brief: confirmed, unclear and missing, each fact tied to the client's own words.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "bench": "vitest run tests/briefbench.test.ts --reporter=verbose",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=20"

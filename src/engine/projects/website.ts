@@ -126,7 +126,8 @@ export const website: ProjectTemplate = {
       impacts: ['price', 'tech'],
       kind: 'term',
       extractor: 'cues',
-      cues: /\bdomain\b|\bhosting\b|\.com\b|\.in\b|\.co\.in\b|website address|already have a (?:site|website)|existing (?:site|website)|godaddy|hostinger/i,
+      // A site named after "like"/"similar to" is a design reference, not the client's address.
+      cues: /\bdomain\b|\bhosting\b|website address|already have a (?:site|website)|existing (?:site|website)|godaddy|hostinger|(?:our|my|the) (?:site|website|address) is (?:www\.)?[\w-]+\.(?:com|in|co\.in|org|net)\b/i,
       why: 'Buying the address and hosting is a yearly cost someone has to own.',
       question: {
         missing: 'Do you already own a website address (like yourname.com)?',
