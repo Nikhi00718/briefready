@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "about": "BriefBench v0.1. Each case lists the decisions a careful freelancer would treat as settled by the message, and the decisions still open (unclear or never mentioned). Labels were written from the message text before running the engine. 'dev' cases were used while building; 'heldout' cases were written afterwards and not used for tuning. Single labeller so far; a second independent labelling with Cohen's kappa is planned (docs/ROUND3.md).",
+  "cases": [
+    {
+      "id": "d01-bakery",
+      "split": "dev",
+      "type": "website",
+      "text": "Hi! I need a website for my bakery, quickly please. It should have online ordering and show our menu. Budget is around ₹25k. Something modern. My nephew will send the photos.",
+      "settled": ["goal", "features"],
+      "open": ["pages", "payments", "copy", "design", "deadline", "budget", "paymentTerms", "domain", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "d02-hinglish-app",
+      "split": "dev",
+      "type": "app",
+      "text": "Bhai mujhe ek app banana hai meri cloud kitchen ke liye, jaldi chahiye. Customers order kar sake aur UPI se pay kare. Android or iOS dono? Budget 50k tak hai. Design accha sa hona chahiye.",
+      "settled": ["goal", "features", "budget"],
+      "open": ["platforms", "deadline", "design", "admin", "paymentTerms", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "d03-logo",
+      "split": "dev",
+      "type": "design",
+      "text": "Need a logo and 10 instagram posts for my new cafe Brew Lane. Something minimal and premium, colours brown and cream. Need it by 20th December. Unlimited revisions please.",
+      "settled": ["goal", "items", "deadline"],
+      "open": ["design", "revisions", "budget", "paymentTerms", "files", "acceptance", "content"]
+    },
+    {
+      "id": "d04-clear-clinic",
+      "split": "dev",
+      "type": "website",
+      "text": "We need a 5 pages website for our dental clinic with an online booking form and Google Maps. Budget ₹40,000 fixed. Go live by 15 January. We will send all text and photos. 2 rounds of changes included. 50% advance, rest on delivery. We already own the domain smilecare.in. After launch I will update it myself. Done when it is live on our domain.",
+      "settled": ["goal", "pages", "features", "budget", "deadline", "content", "revisions", "paymentTerms", "domain", "maintenance", "acceptance"],
+      "open": ["design"]
+    },
+    {
+      "id": "d05-portfolio",
+      "split": "dev",
+      "type": "website",
+      "text": "I need a portfolio website, budget ₹15,000, ready within 2 weeks. Something sleek, like apple.com. Maybe a blog if possible.",
+      "settled": ["goal", "budget", "deadline"],
+      "open": ["pages", "features", "design", "content", "paymentTerms", "domain", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "d06-boutique",
+      "split": "dev",
+      "type": "website",
+      "text": "Hi, I want an online store for my saree boutique. Around 40 products, customers should pay by UPI or card. Need it before Diwali, budget 60k max. Make it look premium and elegant.",
+      "settled": ["goal", "features", "deadline", "budget"],
+      "open": ["payments", "design", "pages", "content", "paymentTerms", "domain", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "d07-gym-app",
+      "split": "dev",
+      "type": "app",
+      "text": "Need an app for my gym so members can book classes and get reminders. Android only. Budget 1.5 lakh. Launch in 2 months. Simple design.",
+      "settled": ["goal", "features", "platforms", "budget", "deadline"],
+      "open": ["design", "admin", "paymentTerms", "publishing", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "d08-wedding-invite",
+      "split": "dev",
+      "type": "design",
+      "text": "Wedding invitation card design needed, printed, in red and gold colours. 2 concepts. Budget 5000 rupees. Need it by 10th Jan. We'll send the names and dates.",
+      "settled": ["items", "usage", "quantity", "budget", "deadline", "content"],
+      "open": ["goal", "brand", "paymentTerms", "revisions", "files", "acceptance"]
+    },
+    {
+      "id": "h01-salon",
+      "split": "heldout",
+      "type": "website",
+      "text": "Looking for someone to make a website for my salon. Customers should be able to book appointments and see our price list. 4 pages. We have a logo already. Budget under 30k. Need it soon.",
+      "settled": ["goal", "features", "pages", "budget"],
+      "open": ["deadline", "design", "content", "paymentTerms", "domain", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "h02-coaching",
+      "split": "heldout",
+      "type": "website",
+      "text": "Our coaching centre needs a simple website with course details, a contact form and WhatsApp button. Students should be able to download notes. We will provide all content. Budget 20k. By end of this month please.",
+      "settled": ["goal", "features", "content", "budget", "deadline"],
+      "open": ["pages", "design", "paymentTerms", "domain", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "h03-delivery-app",
+      "split": "heldout",
+      "type": "app",
+      "text": "We want a grocery delivery app like Blinkit for our town. Customers order, pay online, and track delivery. Both Android and iPhone. Budget is flexible. Need MVP fast.",
+      "settled": ["features", "platforms"],
+      "open": ["goal", "budget", "deadline", "payments", "admin", "design", "paymentTerms", "publishing", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "h04-menu-card",
+      "split": "heldout",
+      "type": "design",
+      "text": "Need a menu card design for my restaurant, A4 size for printing, around 40 items. Modern look. Will send the item list and prices. Budget 3k.",
+      "settled": ["goal", "items", "usage", "content", "budget"],
+      "open": ["design", "quantity", "deadline", "brand", "paymentTerms", "revisions", "files", "acceptance"]
+    },
+    {
+      "id": "h05-ecommerce-hinglish",
+      "split": "heldout",
+      "type": "website",
+      "text": "Mujhe apne handmade jewellery ke liye online shop chahiye. Cash on delivery bhi ho aur UPI bhi. 25-30 products. Budget lagbhag 35 hazaar. Jaldi se bana do, accha sa design.",
+      "settled": ["features", "payments"],
+      "open": ["goal", "pages", "budget", "deadline", "design", "content", "paymentTerms", "domain", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "h06-landing",
+      "split": "heldout",
+      "type": "website",
+      "text": "Need a one page landing page for my product launch on 5th February. Include a signup form for the newsletter and a video section. I'll write the text, you find stock photos. Budget ₹12,000. Pay half now, half on delivery.",
+      "settled": ["pages", "features", "deadline", "content", "budget", "paymentTerms"],
+      "open": ["goal", "design", "domain", "revisions", "maintenance", "acceptance"]
+    },
+    {
+      "id": "h07-social-posts",
+      "split": "heldout",
+      "type": "design",
+      "text": "Need 15 instagram posts every month for my clothing brand. Use our brand colours. Some changes may be needed. Price should be reasonable. Free changes forever please.",
+      "settled": ["items", "quantity", "brand", "usage"],
+      "open": ["goal", "design", "budget", "deadline", "revisions", "paymentTerms", "files", "acceptance", "content"]
+    },
+    {
+      "id": "h08-report",
+      "split": "heldout",
+      "type": "custom",
+      "text": "I need help turning my survey data into a report for my team, with charts. Should be easy to understand. Deadline next week. Budget 8k.",
+      "settled": ["deliverables", "audience", "deadline", "budget"],
+      "open": ["goal", "features", "content", "design", "paymentTerms", "revisions", "updates", "acceptance"]
+    }
+  ]
+}

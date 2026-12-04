@@ -114,3 +114,10 @@ describe('project type detection (FR-2)', () => {
     expect(detectProjectType('Please help me organise my research notes into a report.')).toBe('custom');
   });
 });
+
+describe('regressions found by BriefBench held-out run', () => {
+  it('"around" is not "a round" (word numbers need a word boundary)', () => {
+    expect(numberGuard('Budget: around 35 hazaar', 'lagbhag 35 hazaar').ok).toBe(true);
+    expect(findDurations('around the week')).toHaveLength(0);
+  });
+});

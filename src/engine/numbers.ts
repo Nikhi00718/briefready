@@ -90,14 +90,14 @@ const DURATION_UNITS: Record<string, number> = {
   years: 365,
 };
 const DURATION_RE = new RegExp(
-  String.raw`\b(${NUM}|${WORD_NUM_RE})(?:\s*(?:-|–|to)\s*(${NUM}))?\s*(hours?|hrs?|days?|din|dino|weeks?|hafte|hafta|months?|mahine|mahina|years?)\b`,
+  String.raw`\b(${NUM}|${WORD_NUM_RE})(?![a-z])(?:\s*(?:-|–|to)\s*(${NUM}))?\s*(hours?|hrs?|days?|din|dino|weeks?|hafte|hafta|months?|mahine|mahina|years?)\b`,
   'gi',
 );
 
 const COUNT_UNITS =
   'pages?|screens?|logos?|concepts?|options?|variations?|revisions?|rounds?|posts?|designs?|banners?|posters?|products?|items?|sections?|languages?|videos?|reels?|stories|flyers?|cards?|templates?|users?|branches?|outlets?|locations?';
 const COUNT_RE = new RegExp(
-  String.raw`\b(${NUM}|${WORD_NUM_RE})(?:\s*(?:-|–|to)\s*(${NUM}))?\s*(?:(?!\d)[a-z]+\s)?(${COUNT_UNITS})\b`,
+  String.raw`\b(${NUM}|${WORD_NUM_RE})(?![a-z])(?:\s*(?:-|–|to)\s*(${NUM}))?\s*(?:(?!\d)[a-z]+\s)?(${COUNT_UNITS})\b`,
   'gi',
 );
 

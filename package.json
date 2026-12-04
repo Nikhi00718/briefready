@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "bench": "vitest run tests/briefbench.test.ts --reporter=verbose",
+    "bench": "vitest run tests/briefbench.test.ts && node -e \"process.stdout.write(require('fs').readFileSync('bench/RESULTS.md','utf8'))\"",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
