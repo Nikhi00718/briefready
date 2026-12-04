@@ -304,3 +304,12 @@ describe('WhatsApp chat export (FR-32)', () => {
     expect(parseChatExport(BAKERY).isExport).toBe(false);
   });
 });
+
+describe('regressions found on the live site', () => {
+  it('"a portfolio website" is the goal, not a gallery feature; "maybe a blog if possible" is not confirmed', () => {
+    const b = analyze({ text: 'I need a portfolio website, budget ₹15,000. Maybe a blog if possible.' });
+    expect(b.items.some((i) => i.key === 'gallery')).toBe(false);
+    expect(b.items.some((i) => i.key === 'blog' && i.status === 'confirmed')).toBe(false);
+    expect(b.items.some((i) => i.note === 'loophole')).toBe(true);
+  });
+});

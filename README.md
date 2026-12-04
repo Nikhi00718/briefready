@@ -1,0 +1,119 @@
+# BriefReady
+
+**Every requirement needs a receipt.** BriefReady turns a vague client message ("need a modern
+website for my bakery, quickly, budget around ₹25k") into a draft brief you can trust:
+
+- **Confirmed requirements** — each with the client's exact words as its receipt (Quote Lock)
+- **Unclear wording** — "quickly", "modern", "around ₹25k", "jaldi", "like Amazon", with what each could mean
+- **Missing decisions** — what this kind of project needs but the client never said (Gap Map)
+- **The original request, quoted**, a **deliverables checklist** with sources, and **"not included unless agreed"**
+- **The questions to ask** — ranked, plain, tap-to-answer, sent only after your OK (Clarify Agent)
+
+Then the client answers through a one-tap link (no login), and the brief updates itself. Everything
+is editable and can be copied as Markdown, plain text or WhatsApp text, downloaded or printed.
+
+**Live:** https://briefready-bice.vercel.app · **Team Picka** (Nikhil V, Vaishnavi D N S) · CodeAstra India 2026, Round 2
+
+> AI reads · code verifies · people decide
+
+## Try it in one minute
+
+1. Open the live link, click **Bakery website**, then **Review message**.
+2. See confirmed / unclear / missing, with highlights in the message. Edit anything.
+3. Scroll to **Questions for the client** → **Share 5 questions** → **Preview client page**.
+4. Answer as the client → **Send my answers** → open the reply link → **Apply to the brief**. Readiness jumps from 3/14 to 8/15.
+5. **Copy brief ▾** or **Document (edit)** to copy, edit, download or print the result.
+
+Other examples on the start page: Hinglish app request, logo + posts with "unlimited revisions",
+a clear request, a prompt-injection test, and a WhatsApp chat export.
+
+## Features (Round 2)
+
+| Feature | What it does |
+| --- | --- |
+| Quote Lock | Every confirmed item is created from an exact span of the message; AI proposals whose quote is not in the message are blocked |
+| Number Guard | Numbers in a label must match the quote; "around ₹25k" can never become "₹25,000 fixed" |
+| Vagueness Lens | High-precision vague-word dictionary (English + Hinglish) with readings; numbers cancel vagueness |
+| Risk Radar | Flags "unlimited revisions", "until satisfied", "free support forever", "pay after launch" with a safer term |
+| Gap Map | Per-project-type decision checklist (website, app, design, custom) — finds what was never said |
+| Kick-off readiness + quote readiness | Settled/total decisions; which open decisions still change the price |
+| Clarify Agent | Ranks questions by impact × expected information gain, top 5 per round, max 3 rounds, Stop button, never re-asks |
+| Question Critic | Warns about jargon, double questions, length, leading wording, asking the client for solutions |
+| One-tap answer links | Client answers without login; data travels in the URL fragment; nonce, 14-day expiry, revoke |
+| Decision Log + follow-ups | Answers become confirmed items with receipts, add follow-up decisions or prune unneeded ones |
+| Privacy Shield | Masks phones, emails, UPI IDs, links and ID numbers in exports and before any AI call |
+| Prompt-injection guard | Instruction-like text is treated as data, struck through and reported |
+| Editing and export | Edit/add/remove items, questions, deliverables and scope; Markdown / plain / WhatsApp copy, `.md`, print-to-PDF, free-text document editing |
+| Scope Guard (basic) | Paste a later "small change" message; new work vs already agreed, with a drafted reply |
+| "What I understood" + Build Handoff | Client confirmation message; checklist for builders or AI coding tools |
+| WhatsApp chat import | Paste an exported chat; timestamps removed, keep only the client's lines |
+| Agent Trace | Every step in plain words |
+| Optional AI second read | Gemini / Anthropic / OpenAI-compatible behind one env var; proposals pass Quote Lock |
+| Works offline, installable | Engine runs in the browser; service worker caches the app |
+
+## How it is built
+
+```
+src/engine/   pure TypeScript domain engine (no DOM, no network) — the product
+src/ui/       React UI (pages + components) that calls only the engine's public API
+src/storage/  BriefStore interface + localStorage adapter
+src/ai/       client for the optional AI second read
+server/       provider-agnostic AI handler (Web Request → Response)
+api/          Vercel function wrapper
+tests/        111+ unit, behaviour, security and BriefBench tests (Vitest)
+bench/        BriefBench labelled cases and the latest results
+docs/         spec, architecture, ADRs, security, research notes, submission answers
+```
+
+Stack: TypeScript, React 19, Vite 8, Vitest, Vercel (static + one function). Two runtime dependencies.
+Design and reasons: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [ADRs](docs/adr).
+
+## Research behind the design
+
+Six papers were read in full; each note ends with the design decisions taken from it:
+[docs/research/README.md](docs/research/README.md). Highlights: dictionary checks only for
+high-precision vagueness categories (Femmer et al., JSS 2017); missing information from a domain
+checklist, not a model (K C et al., RE 2025); questions ranked by expected information gain
+(Kobalczyk et al., ICLR 2025); facts extracted with their evidence and gated (Gao et al., EMNLP 2023).
+
+## Quality
+
+```powershell
+npm ci
+```
+
+```powershell
+npm test
+```
+
+```powershell
+npm run bench
+```
+
+BriefBench (16 labelled requests, dev + held-out): quote precision 100%, number fidelity 100%,
+gap recall 93.7% (88.2% on held-out), false flags 3.2%. See [bench/RESULTS.md](bench/RESULTS.md)
+and the limitations there. Security controls and tests: [docs/SECURITY.md](docs/SECURITY.md).
+
+## Run locally
+
+```powershell
+npm ci; npm run dev
+```
+
+Optional AI second read (server-side only): set `BRIEFREADY_AI_KEY` and optionally
+`BRIEFREADY_AI_PROVIDER` (`gemini` | `anthropic` | `openai`), `BRIEFREADY_AI_MODEL`,
+`BRIEFREADY_AI_BASE_URL` (for OpenAI-compatible servers such as Ollama). Without a key the
+product works fully with the rules engine and says "AI off · rules only".
+
+## Documentation
+
+- [docs/SUBMISSION.md](docs/SUBMISSION.md) — Round 2 submission answers (features, technology, changes, Round 3)
+- [docs/SPEC.md](docs/SPEC.md) — requirements with IDs · [docs/TRACEABILITY.md](docs/TRACEABILITY.md) — requirement → code → test
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/adr/](docs/adr) · [docs/SECURITY.md](docs/SECURITY.md) · [docs/TESTING.md](docs/TESTING.md)
+- [docs/CHANGES.md](docs/CHANGES.md) — changes from the Round 1 plan · [docs/ROUND3.md](docs/ROUND3.md) — next improvements
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to add a project type, a phrase or a provider
+
+## Limits
+
+BriefReady can't read the client's mind; it shows what wasn't said. Scope Guard flags, it doesn't
+judge. A brief marked "agreed" is a record, not a contract. Briefs live in one browser until Round 3 adds sync.

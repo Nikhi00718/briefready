@@ -1,0 +1,25 @@
+# Testing
+
+| Layer | What | Where |
+| --- | --- | --- |
+| Unit | text spans, Privacy Shield, money/duration parsing, Number Guard, Vagueness Lens, Risk Radar, type detection | `tests/core.test.ts` |
+| Behaviour | review of sample messages, Quote Lock invariant, AI proposals through Quote Lock, Question Critic on every template, ranking, the full agent loop (share → link → reply → apply), follow-ups and pruning, forged/expired/revoked replies, stop rules, link codec limits, edits, exports, Scope Guard, chat-export parsing | `tests/brief.test.ts` |
+| Security | no raw-HTML APIs in `src/`, hosting headers, masking in exports, corrupt storage, AI endpoint (method, content type, size, rate limit, key never echoed, prompt wraps data) | `tests/security.test.ts` |
+| Evaluation | BriefBench: 16 labelled requests (8 dev, 8 held-out) against the Round 1 targets; writes `bench/RESULTS.md` | `tests/briefbench.test.ts` |
+| End to end | Manual browser run on the live site: bakery sample → share → client page → answers → reply link → apply; injection sample; mobile width; console free of CSP errors | recorded in the handoff notes |
+
+Commands:
+
+```powershell
+npm test
+```
+
+```powershell
+npm run bench
+```
+
+Bugs found by tests and fixed during Round 2 (each now has a regression test):
+- "around" parsed as "a round" (word number without a word boundary) — found by the BriefBench held-out run.
+- "2-3 options" parsed as a date; "a 5 pages" parsed as 1 page; sentences split inside "smilecare.in".
+- "a portfolio website" produced a gallery feature; "maybe a blog if possible" confirmed the blog — found on the live site.
+- The purpose question was not asked first when missing — found by the ranking test.

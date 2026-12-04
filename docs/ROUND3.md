@@ -1,0 +1,57 @@
+# Round 3: three major improvements
+
+Each is a new capability on top of the Round 2 engine, not a visual change. Each lists what it adds,
+how it is built on existing modules, and how we will know it works.
+
+## 1. Kick-off Pack with client sign-off, and Scope Guard v2 with change orders
+
+**What it adds.** When the brief is ready, the freelancer sends a Kick-off Pack: the agreed brief,
+deliverables, terms and scope fence, versioned. The client signs off in one tap (name + timestamp +
+hash of the exact version they saw). Later, Scope Guard v2 compares every change request against the
+**signed** version, prices new work from the freelancer's own rate card (per page, per feature, per
+round), estimates extra days, and drafts a change order the client can approve in one tap. The brief
+gains a version history and a diff view.
+
+**Built on.** `deliverables.ts` and `scope.ts` (today's basic Scope Guard), `links.ts` (signed
+payloads), `export.ts`. New: version snapshots in `BriefStore`, a rate-card module, SHA-256 content hashes.
+
+**Measure.** In user tests, share of "small change" requests that become a paid change order;
+freelancer time from request to reply (< 2 minutes target).
+
+## 2. Hands-free sending: Gmail with passkey approval, an answer relay, and gentle follow-ups
+
+**What it adds.** (a) Send-only Gmail integration: the agent drafts the round's email; every send
+needs the freelancer's passkey (WebAuthn) on that exact text, so an edited email needs a new
+fingerprint. (b) An optional end-to-end encrypted answer relay, so the client's answers arrive
+automatically instead of the client sending back a reply link; the server stores only ciphertext for
+14 days. (c) Follow-up nudges: one gentle reminder per round, each approved by the freelancer.
+(d) A shared "waiting-on" board across devices (sync through the same encrypted relay).
+
+**Built on.** `agent.ts` (rounds, nonce, revoke), `links.ts` (payload format), `BriefStore`
+interface (sync adapter). New: OAuth (Gmail send scope only), WebAuthn, a small relay API.
+
+**Measure.** Answer rate per round and time to answers versus Round 2 links; zero sends without a passkey signature (tested).
+
+## 3. Voice notes and chat screenshots as input, with timestamped receipts
+
+**What it adds.** Freelancers in India often get requirements as WhatsApp voice notes and
+screenshots. Voice notes are transcribed (faster-whisper, Hindi/Hinglish/English) with word
+timings, so a receipt can point to "0:42 in the voice note". Screenshots are read with OCR after
+faces and phone numbers are blurred (our ConsentGuard redaction tool). Quote Lock is extended to time
+spans and image regions: a fact still needs a receipt the freelancer can click and hear or see.
+
+**Built on.** `extract.ts` and Quote Lock (spans become source-typed: text, audio time, image box),
+Privacy Shield, the Vagueness Lens (Hinglish entries grow with real data). New: a transcription and
+OCR service (server-side, on request only).
+
+**Measure.** Quote precision stays 100% on audio/image receipts; word error rate on a Hinglish test
+set; BriefBench extended with 10 voice and 10 screenshot cases.
+
+## Supporting work (needed to prove the above)
+
+- **BriefBench to 40 real, consented requests**, labelled independently by both team members, with
+  Cohen's kappa reported per category (protocol from Paska and K C et al.).
+- **User tests with at least 5 freelancers**: time from message to questions sent (target < 5 minutes),
+  question quality rated on relevancy, clarity and informativeness (the Gricean criteria used by Shen et al.).
+- **Known gaps from the Round 2 held-out set**: purpose not detected without "for my …" phrasing,
+  "Blinkit-like" apps, and design-quantity wording; fixes will be measured on new held-out cases only.

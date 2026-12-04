@@ -1,0 +1,23 @@
+# Changes from the Round 1 plan
+
+Round 1 planned BriefReady as "AI reads, code verifies, people decide". Round 2 keeps that idea and
+every named improvement, but changes how parts are built, based on the literature review
+([research/README.md](research/README.md)) and on what judges need: a public link that works without help.
+
+| # | Round 1 plan | Round 2 build | Why |
+| --- | --- | --- | --- |
+| 1 | Python FastAPI backend runs the rule engine | The engine is TypeScript and runs in the browser; the only server code is an optional AI function ([ADR-0001](adr/0001-engine-in-the-browser.md)) | No cold starts or server outage for judges; the client's message never leaves the device by default; one implementation, testable in Node |
+| 2 | Gemini reads the message first, Quote Lock verifies | Rules read first and alone produce the full brief; the AI is an optional second reader that can only propose items, each gated by Quote Lock and Number Guard ([ADR-0002](adr/0002-rules-first-ai-optional.md)) | ALCE: ~50% of LLM answers are not fully supported by their citations; K C et al.: LLM "missing information" precision ≈ 0.58; the demo must not depend on an API key or quota |
+| 3 | Question ranking "blocks × openness × dependents" (illustrative) | Score = impact × expected information gain (log₂ of the option count) × (1 + 0.5·open dependents) − effort; the purpose question is pinned first when missing ([ADR-0004](adr/0004-template-questions-and-critic.md)) | Kobalczyk et al. (ICLR 2025): ask the question that splits the possibilities evenly; K C et al.: developers ask "why" first |
+| 4 | Question Critic planned for Round 3 | Shipped in Round 2 as a rule-based lint on every template and edited question | Shen et al.: an LLM avoided all 14 interviewer mistakes in only 1/30 questions, so client questions are templates checked by rules |
+| 5 | Encrypted answers stored on our server for 14 days | Answer and reply links carry the data in the URL fragment; nonce, 14-day expiry and revoke on the freelancer's side ([ADR-0003](adr/0003-answer-links-in-url-fragment.md)) | No personal data on any server; no database needed. Cost: the client presses "send" once to return the reply |
+| 6 | Vagueness Lens word list | Restricted to the high-precision smell categories; numbers cancel time/size vagueness; "should" not flagged; "X or Y" flagged as an undecided choice; loopholes quote the whole clause | Femmer et al. precision table (0.70–0.96 vs 0.26–0.49); Paska's coordination-ambiguity rule |
+| 7 | Gap Map per project type | Same idea, now four types with 12–15 decisions each, including **payment terms** (advance, milestones) and an **acceptance** ("when is it done") slot | Freelancer late-payment problems (Razorpay guide); developers say testing suffers most from unclear requests (K C et al.) |
+| 8 | Scope Guard, Risk Radar, Build Handoff in Round 3 | Basic versions shipped in Round 2 (Scope Guard paste-and-check, Risk Radar phrases, Build Handoff export). Full versions stay in Round 3 | Cheap to build on the same engine; they make the central workflow stronger |
+| 9 | Added (not in Round 1) | WhatsApp chat-export import, "What I understood" confirmation message, quote readiness, installable offline app | Fit the freelancer's existing workflow (Femmer et al.: tools are used only if they add no effort) |
+| 10 | Tailwind, IndexedDB, Render, SQLite | Plain CSS design tokens, `localStorage` behind a `BriefStore` interface, Vercel static + one function, no database | Fewer dependencies (two at runtime) and less to secure; the storage interface lets Round 3 add sync without touching pages |
+| 11 | Gmail + passkey sending, voice notes, screenshots in Round 2 plan's "reach" row | Moved to Round 3 | Each needs OAuth review, device APIs or a server; Round 2 shares by WhatsApp, link and copy instead, with a person always pressing send |
+
+Nothing from the Round 1 "never" list changed: the app never states a fact without a quote, never
+reads an inbox, never re-asks an answered question, never promises a price or date, and never sends
+anything without the freelancer's action.

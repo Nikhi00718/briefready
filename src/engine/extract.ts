@@ -258,6 +258,8 @@ function addVagueItems(ctx: Ctx, vague: VagueHit[]) {
         const slotId = resolveSlot(ctx.tpl, 'features');
         v.slot = slotId;
         if (ctx.items.some((i) => i.note === 'loophole' && i.quote && overlaps(i.quote.span, c.span))) continue;
+        // A feature named inside a loophole clause was not asked for firmly: it is not confirmed.
+        ctx.items = ctx.items.filter((i) => !(i.status === 'confirmed' && i.slot === slotId && i.quote && i.quote.span.start >= c.span.start && i.quote.span.end <= c.span.end));
         ctx.items.push({ id: uid('it'), slot: slotId, label: `Optional? "${short(c.text, 60)}"`, status: 'unclear', source: 'rules', quote: quoteOf(ctx.text, c.span), readings: v.readings, note: 'loophole' });
         continue;
       }

@@ -44,7 +44,7 @@ export function toMarkdown(b: Brief, opts: ExportOptions = {}): string {
   const unclear = items.filter((i) => i.status === 'unclear' && !i.note?.startsWith('clarified'));
   const missing = b.slots.filter((s) => s.status === 'missing');
   const assumptions = items.filter((i) => i.status === 'assumption');
-  const date = (opts.now ?? new Date(b.updatedAt)).toISOString().slice(0, 10);
+  const date = (opts.now ?? new Date(b.updatedAt)).toLocaleDateString('en-CA');
 
   L.push(`# ${b.title} — draft brief`);
   L.push('');
