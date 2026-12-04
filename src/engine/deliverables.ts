@@ -1,0 +1,65 @@
+// Deliverables checklist (FR-23) and Scope Fence (FR-24). One action per line,
+// each with a receipt, so every line can be ticked off and traced (Paska:
+// non-atomic requirements are split).
+import type { ProjectTemplate } from './projects/types';
+import { uid } from './text';
+import type { Brief, BriefItem, Deliverable, SlotState } from './types';
+
+function receiptOf(item: BriefItem, questionText?: string): string {
+  if (item.quote) return `"${item.quote.text.replace(/\s+/g, ' ').trim()}"`;
+  if (item.answerRef) return `client's answer, round ${item.answerRef.round}${questionText ? ` (${questionText})` : ''}`;
+  if (item.source === 'you') return 'added by you';
+  return '';
+}
+
+function clean(label: string): string {
+  return label.replace(/^(?:Payment|Platform): /, (m) => m).trim();
+}
+
+export function buildDeliverables(tpl: ProjectTemplate, brief: Brief, slots: SlotState[]): Deliverable[] {
+  const deliverableSlots = new Set(tpl.slots.filter((s) => s.kind === 'deliverable').map((s) => s.id));
+  const applicable = new Set(slots.map((s) => s.id));
+  const manual = brief.deliverables.filter((d) => !d.auto);
+  const takenItems = new Set(manual.map((d) => d.fromItemId).filter(Boolean));
+  const previous = new Map(brief.deliverables.filter((d) => d.auto).map((d) => [d.fromItemId ?? d.text, d]));
+  const out: Deliverable[] = [];
+  const seen = new Set<string>();
+
+  for (const item of brief.items) {
+    if (!deliverableSlots.has(item.slot) || !applicable.has(item.slot)) continue;
+    if (item.status !== 'confirmed' && item.status !== 'assumption') continue;
+    if (item.key === 'content-client' || takenItems.has(item.id)) continue;
+    // An unclear item in the same slot answered later: use the answer, not the vague words.
+    const q = item.answerRef ? brief.questions.find((x) => x.id === item.answerRef!.questionId) : undefined;
+    const text = clean(item.label);
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const prev = previous.get(item.id);
+    out.push({
+      id: prev?.id ?? uid('d'),
+      text: item.status === 'assumption' ? `${text} (assumption — confirm with client)` : text,
+      done: prev?.done ?? false,
+      receipt: receiptOf(item, q?.text),
+      fromItemId: item.id,
+      auto: true,
+    });
+  }
+  for (const imp of brief.impliedDeliverables) {
+    const key = imp.text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const prev = previous.get(imp.text);
+    out.push({ id: prev?.id ?? uid('d'), text: imp.text, done: prev?.done ?? false, receipt: imp.receipt, fromItemId: undefined, auto: true });
+  }
+  return [...out, ...manual];
+}
+
+export function buildScopeFence(tpl: ProjectTemplate, brief: Brief, deliverables: Deliverable[]): string[] {
+  const keys = new Set(brief.featureKeys);
+  for (const i of brief.items) if (i.key) keys.add(i.key);
+  return tpl.scopeFence
+    .filter((f) => !(f.unlessKeys ?? []).some((k) => keys.has(k)))
+    .filter((f) => !f.unlessDeliverable || !deliverables.some((d) => f.unlessDeliverable!.test(d.text)))
+    .map((f) => f.text);
+}

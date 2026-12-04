@@ -1,0 +1,388 @@
+// Rule extraction (FR-4, FR-5, FR-9). Every item is created from a span of the
+// client's message, so its receipt exists by construction (ALCE: post-hoc
+// citing fails; evidence must come with the fact).
+import { CHOICE_TERMS, DESIGN_ITEMS, FEATURES, PAYMENT_METHODS, PLATFORMS, type FeatureEntry } from './lexicon/features';
+import { compile, INJECTION } from './lexicon/vague';
+import { findCounts, findDates, findDurations, findMoney } from './numbers';
+import type { ProjectTemplate, SlotTemplate } from './projects/types';
+import { capitalise, clauses, matchAll, overlaps, sentences, uid, type Segment } from './text';
+import type { BriefItem, PrivacyHit, Span, VagueHit } from './types';
+import type { RiskHit } from './vagueness';
+
+export interface ExtractResult {
+  items: BriefItem[];
+  activated: string[];
+  featureKeys: string[];
+  injection?: { text: string; span: Span };
+}
+
+interface Ctx {
+  text: string;
+  tpl: ProjectTemplate;
+  sents: Segment[];
+  exclude: Span[];
+  items: BriefItem[];
+  activated: Set<string>;
+  featureKeys: Set<string>;
+}
+
+function quoteOf(text: string, span: Span) {
+  return { text: text.slice(span.start, span.end), span };
+}
+
+function add(ctx: Ctx, slot: string, label: string, span: Span, extra: Partial<BriefItem> = {}): BriefItem | null {
+  if (ctx.exclude.some((x) => overlaps(x, span))) return null;
+  const dup = ctx.items.find((i) => i.slot === slot && i.quote && i.quote.span.start === span.start && i.quote.span.end === span.end);
+  if (dup) return null;
+  const item: BriefItem = {
+    id: uid('it'),
+    slot,
+    label: label.trim(),
+    status: 'confirmed',
+    source: 'rules',
+    quote: quoteOf(ctx.text, span),
+    ...extra,
+  };
+  ctx.items.push(item);
+  return item;
+}
+
+function clauseAt(ctx: Ctx, pos: number): Segment | undefined {
+  const s = ctx.sents.find((x) => pos >= x.span.start && pos < x.span.end);
+  if (!s) return undefined;
+  return clauses(ctx.text, s).find((c) => pos >= c.span.start && pos < c.span.end) ?? s;
+}
+
+function short(s: string, n = 70): string {
+  const t = s.replace(/\s+/g, ' ').trim();
+  return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t;
+}
+
+// ── extractors ─────────────────────────────────────────────────────────────
+
+const GOAL_NOUNS = String.raw`website|web ?site|site|web ?page|landing page|online store|online shop|app|application|mobile app|logo|poster|brochure|menu card|banner|flyer|branding|visiting cards?|business cards?|social media posts?|tool|dashboard|system|software|portal|platform`;
+const GOAL_RES = [
+  new RegExp(String.raw`\b(?:${GOAL_NOUNS})\s+for\s+(?:my|our|a|an|the|mera|hamara|meri)?\s*([a-z][\w&' -]{1,40}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bwith\b|\bthat\b|\bwhich\b|\bso\b|\bwhere\b|\bto\b|\bin\b|\bjo\b|\bke\b))`, 'gi'),
+  new RegExp(String.raw`\b(?:i|we)\s+(?:run|own|have|manage|started|opened)\s+(?:a|an)\s+(?:small\s+|new\s+)?([a-z][\w&' -]{1,30}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bin\b|\bnear\b|\bcalled\b))`, 'gi'),
+  new RegExp(String.raw`\b(?:my|our|mera|meri|hamara|hamari)\s+((?:\w+\s)?(?:bakery|shop|store|restaurant|cafe|café|clinic|salon|gym|school|coaching(?: centre| center| classes)?|boutique|business|startup|company|brand|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|ngo|academy|cloud kitchen|dukaan|dukan))\b`, 'gi'),
+];
+
+function extractGoal(ctx: Ctx, slot: SlotTemplate) {
+  for (const re of GOAL_RES) {
+    for (const { match, span } of matchAll(ctx.text, re)) {
+      const entity = match[1].trim().replace(/\s+/g, ' ');
+      if (!entity || /^(it|this|that|me|us|you|them|free|now)$/i.test(entity)) continue;
+      const noun = ctx.tpl.noun === 'project' ? '' : ` ${ctx.tpl.noun}`;
+      const label = re === GOAL_RES[0] ? `${capitalise(entity)}${noun}` : `For: ${entity}`;
+      if (add(ctx, slot.id, label, span, { key: 'goal' })) return;
+    }
+  }
+}
+
+const PAGE_NAMES = String.raw`home|about(?: us)?|contact(?: us)?|menu|gallery|services|products|shop|blog|faq|team|careers|pricing|testimonials|portfolio|booking|order`;
+
+function extractPages(ctx: Ctx, slot: SlotTemplate) {
+  const unitRe = new RegExp(String.raw`^(?:${slot.unit ?? 'page'})`, 'i');
+  for (const q of findCounts(ctx.text)) {
+    if (!unitRe.test(q.unit ?? '')) continue;
+    if (q.approx === 'around') {
+      add(ctx, slot.id, `${slot.label}: about ${q.text}`, q.span, { status: 'unclear', readings: ['Exactly that', 'A little more is fine', 'Please suggest'] });
+    } else {
+      add(ctx, slot.id, `${slot.label}: ${q.text}`, q.span);
+    }
+  }
+  for (const { span } of matchAll(ctx.text, /\b(?:one[- ]page(?:r)?|single[- ]page|landing page)\b/gi)) {
+    add(ctx, slot.id, `${slot.label}: a single page`, span);
+  }
+  const named = new RegExp(String.raw`\b(?:${PAGE_NAMES})\b`, 'gi');
+  for (const s of ctx.sents) {
+    if (!/\bpages?\b|\bsections?\b|\btabs?\b/i.test(s.text)) continue;
+    const names = [...new Set((s.text.match(named) ?? []).map((n) => capitalise(n.toLowerCase())))];
+    if (names.length >= 2) add(ctx, slot.id, `Pages named: ${names.join(', ')}`, s.span);
+  }
+}
+
+function extractLexicon(ctx: Ctx, slot: SlotTemplate, entries: FeatureEntry[], labelPrefix = '') {
+  for (const e of entries) {
+    if (e.types && !e.types.includes(ctx.tpl.type)) continue;
+    const re = compile(e.pattern);
+    for (const m of ctx.text.matchAll(re)) {
+      const span = { start: m.index!, end: m.index! + m[0].length };
+      if (ctx.exclude.some((x) => overlaps(x, span))) continue;
+      const item = add(ctx, slot.id, `${labelPrefix}${e.label}`, span, { key: e.key });
+      if (item) {
+        ctx.featureKeys.add(e.key);
+        if (e.impliesPayments) ctx.activated.add('payments');
+        break;
+      }
+    }
+  }
+}
+
+const PROVIDE_NOUNS = String.raw`photos?|pictures?|pics|images?|content|text|copy|logo|details|descriptions?|menu (?:list|items|details)|product (?:details|list|photos)|data|videos?|information|info`;
+const PROVIDE_VERBS = String.raw`send|provide|give|share|have|ready|arrange|upload|bhej|bhejunga|bhejenge|de dunga|de denge|de dungi|mil jayega|will get you`;
+
+function extractContent(ctx: Ctx, slot: SlotTemplate) {
+  const nounRe = new RegExp(String.raw`\b(?:${PROVIDE_NOUNS})\b`, 'gi');
+  const verbRe = new RegExp(String.raw`\b(?:${PROVIDE_VERBS})\b`, 'i');
+  const youRe = /\byou (?:will |can |should |have to |need to )?(?:write|create|find|arrange|take|shoot|handle)\b/i;
+  let photos = false;
+  let words = false;
+  for (const s of ctx.sents) {
+    for (const c of clauses(ctx.text, s)) {
+      const nouns = c.text.match(nounRe);
+      if (!nouns || !verbRe.test(c.text + ' ' + s.text) && !youRe.test(c.text)) continue;
+      if (!verbRe.test(c.text) && !youRe.test(c.text)) continue;
+      const kinds = [...new Set(nouns.map((n) => n.toLowerCase()))];
+      const byYou = youRe.test(c.text);
+      const label = byYou ? `You provide: ${kinds.join(', ')}` : `Client sends: ${kinds.join(', ')}`;
+      if (add(ctx, slot.id, label, c.span, { key: byYou ? 'content-you' : 'content-client' })) {
+        if (kinds.some((k) => /photo|picture|pic|image|video/.test(k))) photos = true;
+        if (kinds.some((k) => /content|text|copy|description|detail|info|data/.test(k))) words = true;
+      }
+    }
+  }
+  if (photos && !words && ctx.tpl.slots.some((s) => s.id === 'copy')) ctx.activated.add('copy');
+}
+
+const COLOURS = String.raw`red|blue|green|yellow|pink|purple|orange|black|white|gold(?:en)?|silver|brown|pastel|maroon|grey|gray|beige|navy|teal|cream|lavender|peach|mint`;
+
+function extractDesign(ctx: Ctx, slot: SlotTemplate) {
+  const refRe = /\b(?:like|similar to|inspired by|same (?:style )?as|reference:?)\s+((?:www\.)?[a-z0-9][\w.-]*\.(?:com|in|co|io|org|net|store|shop)|[A-Z][\w&'-]+(?:\s[A-Z][\w&'-]+){0,2}(?:'s)?(?:\s+(?:website|site|app|design|logo|page|style))?)/g;
+  for (const { match, span } of matchAll(ctx.text, refRe)) {
+    if (/^(?:amazon|flipkart|zomato|swiggy|uber|ola|instagram|facebook|whatsapp|airbnb|netflix|myntra|meesho|zepto|blinkit|paytm|phonepe|youtube|linkedin)\b/i.test(match[1])) continue;
+    add(ctx, slot.id, `Reference: like ${match[1]}`, span, { key: 'design-ref' });
+  }
+  const colRe = new RegExp(String.raw`\b(?:${COLOURS})(?:\s*(?:and|&|,|\/)\s*(?:${COLOURS}))*\s*(?:colou?rs?|theme|shades?|tones?|combination|palette)\b`, 'gi');
+  for (const { match, span } of matchAll(ctx.text, colRe)) add(ctx, slot.id, `Colours: ${match[0]}`, span, { key: 'design-colour' });
+  for (const { span } of matchAll(ctx.text, /\b(?:we|i) (?:already )?have (?:a |our |my )?logo\b|\bexisting logo\b/gi)) {
+    add(ctx, slot.id, 'Existing logo to use', span, { key: 'design-logo' });
+  }
+}
+
+const TIME_CUE = /(?:within|in|by|before|deadline|ready|live|launch|launched|complete|completed|finish|finished|deliver|delivered|done|tak|mein|need it|needed|start(?:ing)?|opening|due)\W+(?:\w+\W+){0,3}$/i;
+
+function extractDeadline(ctx: Ctx, slot: SlotTemplate) {
+  for (const q of findDates(ctx.text)) {
+    add(ctx, slot.id, `Deadline: ${q.text}`, q.span);
+  }
+  for (const q of findDurations(ctx.text)) {
+    const before = ctx.text.slice(Math.max(0, q.span.start - 40), q.span.start);
+    const after = ctx.text.slice(q.span.end, q.span.end + 12);
+    if (!TIME_CUE.test(before) && !/^\s*(?:tak|mein|me|ke andar)\b/i.test(after)) continue;
+    if (/\b(?:support|maintenance|warranty|bug fix(?:es)?)\b/i.test(before + after)) continue;
+    if (q.approx === 'around') {
+      add(ctx, slot.id, `Deadline: about ${q.text}`, widen(ctx.text, q.span), { status: 'unclear', readings: ['Exactly that', 'A little later is fine', 'It is a hard deadline'] });
+    } else {
+      add(ctx, slot.id, `Deadline: ${q.approx === 'upper' ? 'within ' : ''}${q.text}`, widen(ctx.text, q.span));
+    }
+  }
+}
+
+const HEDGE_BEFORE = /(?:around|approx\.?|approximately|about|roughly|nearly|close to|~|lagbhag|takriban|almost|under|below|less than|within|upto|up to|max(?:imum)?|not more than|at most|no more than|at least|minimum|min\.?|more than|above|over)\s*$/i;
+
+/** Extend a span left to include a hedge word ("around ₹25k"), so the receipt shows it. */
+function widen(text: string, span: Span): Span {
+  const before = text.slice(Math.max(0, span.start - 24), span.start);
+  const m = before.match(HEDGE_BEFORE);
+  return m ? { start: span.start - m[0].length, end: span.end } : span;
+}
+
+function extractBudget(ctx: Ctx, slot: SlotTemplate) {
+  for (const q of findMoney(ctx.text)) {
+    const span = widen(ctx.text, q.span);
+    if (q.approx === 'around') {
+      add(ctx, slot.id, `Budget: around ${q.text}`, span, {
+        status: 'unclear',
+        readings: [`Fixed at ${q.text}`, `${q.text} is the most I can pay`, 'Flexible for the right features'],
+      });
+    } else if (q.approx === 'upper') {
+      add(ctx, slot.id, `Budget: up to ${q.text}`, span);
+    } else if (q.approx === 'lower') {
+      add(ctx, slot.id, `Budget: at least ${q.text}`, span);
+    } else {
+      add(ctx, slot.id, `Budget: ${q.text}`, span);
+    }
+  }
+}
+
+function extractQuantity(ctx: Ctx, slot: SlotTemplate) {
+  extractPages(ctx, slot);
+}
+
+function extractCues(ctx: Ctx, slot: SlotTemplate) {
+  if (!slot.cues) return;
+  const re = new RegExp(slot.cues.source, slot.cues.flags.includes('g') ? slot.cues.flags : slot.cues.flags + 'g');
+  for (const { span } of matchAll(ctx.text, re)) {
+    if (ctx.exclude.some((x) => overlaps(x, span))) continue;
+    const c = clauseAt(ctx, span.start);
+    if (!c) continue;
+    if (add(ctx, slot.id, `${slot.label}: ${short(c.text)}`, c.span)) return;
+  }
+}
+
+// ── cross-slot rules ───────────────────────────────────────────────────────
+
+function hasSlot(tpl: ProjectTemplate, id: string) {
+  return tpl.slots.some((s) => s.id === id);
+}
+
+/** Map a lexicon slot hint onto a slot this project type actually has. */
+export function resolveSlot(tpl: ProjectTemplate, hint: string): string {
+  if (hasSlot(tpl, hint)) return hint;
+  const fallbacks: Record<string, string[]> = {
+    pages: ['quantity', 'items', 'features', 'deliverables'],
+    features: ['items', 'deliverables'],
+    payments: ['paymentTerms'],
+    platforms: ['features', 'deliverables'],
+    maintenance: ['updates', 'revisions'],
+    design: ['design'],
+  };
+  for (const f of fallbacks[hint] ?? []) if (hasSlot(tpl, f)) return f;
+  const firstDeliverable = tpl.slots.find((s) => s.kind === 'deliverable' && !s.hidden);
+  return firstDeliverable?.id ?? tpl.slots[0].id;
+}
+
+function addVagueItems(ctx: Ctx, vague: VagueHit[]) {
+  for (const v of vague) {
+    if (ctx.exclude.some((x) => overlaps(x, v.span))) continue;
+    const slotId = resolveSlot(ctx.tpl, v.slot ?? 'features');
+    const slot = ctx.tpl.slots.find((s) => s.id === slotId)!;
+    v.slot = slotId;
+    // Item quotes the vague word itself; the label names the decision it blurs.
+    const item: BriefItem = {
+      id: uid('it'),
+      slot: slotId,
+      label: `${slot.label}: "${v.term}"`,
+      status: 'unclear',
+      source: 'rules',
+      quote: quoteOf(ctx.text, v.span),
+      readings: v.readings,
+      note: `vague-${v.category}`,
+    };
+    ctx.items.push(item);
+  }
+}
+
+function addRiskItems(ctx: Ctx, risks: RiskHit[]) {
+  for (const r of risks) {
+    const slotId = resolveSlot(ctx.tpl, r.slot);
+    if (ctx.items.some((i) => i.quote && overlaps(i.quote.span, r.span) && i.status === 'unclear')) continue;
+    ctx.items.push({
+      id: uid('it'),
+      slot: slotId,
+      label: `Risk: "${r.term}"`,
+      status: 'unclear',
+      source: 'rules',
+      quote: quoteOf(ctx.text, r.span),
+      readings: [r.safer, 'Keep it as the client wrote it'],
+      note: `risk:${r.risk}`,
+    });
+  }
+}
+
+const CHOICE_RE = new RegExp(String.raw`(?<![\p{L}])(${CHOICE_TERMS})\s*(?:or|\/|ya|ki)\s*(${CHOICE_TERMS})(?![\p{L}])`, 'giu');
+
+function addChoiceItems(ctx: Ctx) {
+  for (const m of ctx.text.matchAll(CHOICE_RE)) {
+    const [whole, a, b] = m;
+    if (a.toLowerCase() === b.toLowerCase()) continue;
+    const span = { start: m.index!, end: m.index! + whole.length };
+    if (ctx.exclude.some((x) => overlaps(x, span))) continue;
+    const hint = /android|ios|iphone|web|app|website/i.test(a + b)
+      ? 'platforms'
+      : /upi|card|cash|cod|razorpay|paytm|stripe/i.test(a + b)
+        ? 'payments'
+        : /blue|red|green|black|white|gold|light|dark/i.test(a + b)
+          ? 'design'
+          : 'features';
+    const slotId = resolveSlot(ctx.tpl, hint);
+    ctx.items.push({
+      id: uid('it'),
+      slot: slotId,
+      label: `Not decided: ${a} or ${b}`,
+      status: 'unclear',
+      source: 'rules',
+      quote: quoteOf(ctx.text, span),
+      readings: [capitalise(a), capitalise(b), 'Both'],
+      note: 'choice',
+    });
+  }
+}
+
+const NEED_RE = /\b(?:should(?: be able to)?|must|need(?:s)?(?: to)?|want(?:s)?(?: to)?|would like(?: to)?|require(?:s)?|has to|have to|looking for)\s+(.{3,90})$/i;
+const HINGLISH_NEED_RE = /^(.{3,70}?)\s+(?:chahiye|hona chahiye|hona hai|karna hai|banana hai|chahte hain|chahta hoon|chahti hoon)\b/i;
+const STOP = /^(?:it|this|that|a|an|the|to|be|have|get|make|do|something|anything|help|you|me|us|one|some|more|it to|to be)$/i;
+
+function addNeedClauses(ctx: Ctx) {
+  const slotId = resolveSlot(ctx.tpl, 'features');
+  for (const s of ctx.sents) {
+    for (const c of clauses(ctx.text, s)) {
+      if (ctx.exclude.some((x) => overlaps(x, c.span))) continue;
+      if (ctx.items.some((i) => i.quote && overlaps(i.quote.span, c.span))) continue;
+      const m = c.text.match(NEED_RE) ?? c.text.match(HINGLISH_NEED_RE);
+      if (!m) continue;
+      const rest = m[1].replace(/[.!?]+$/, '').trim();
+      const words = rest.split(/\s+/);
+      if (words.length < 2 || words.length > 14 || STOP.test(rest)) continue;
+      if (/\b(?:website|site|app|logo|design|quote|price|help)\b$/i.test(rest) && words.length <= 3) continue;
+      add(ctx, slotId, capitalise(short(rest)), c.span, { key: 'need-clause' });
+    }
+  }
+}
+
+const EXTRACTORS: Record<SlotTemplate['extractor'], (ctx: Ctx, slot: SlotTemplate) => void> = {
+  goal: extractGoal,
+  pages: extractPages,
+  features: (ctx, slot) => extractLexicon(ctx, slot, FEATURES),
+  payments: (ctx, slot) => {
+    const before = ctx.featureKeys.size;
+    extractLexicon(ctx, slot, PAYMENT_METHODS, 'Payment: ');
+    if (ctx.featureKeys.size > before) ctx.activated.add(slot.id);
+  },
+  platforms: (ctx, slot) => extractLexicon(ctx, slot, PLATFORMS, 'Platform: '),
+  designItems: (ctx, slot) => extractLexicon(ctx, slot, DESIGN_ITEMS),
+  content: extractContent,
+  design: extractDesign,
+  deadline: extractDeadline,
+  budget: extractBudget,
+  quantity: extractQuantity,
+  cues: extractCues,
+};
+
+export function findInjection(text: string): { text: string; span: Span } | undefined {
+  const m = text.match(INJECTION);
+  if (!m || m.index === undefined) return undefined;
+  const s = sentences(text).find((x) => m.index! >= x.span.start && m.index! < x.span.end);
+  const span = s?.span ?? { start: m.index, end: m.index + m[0].length };
+  return { text: text.slice(span.start, span.end), span };
+}
+
+export function extractItems(
+  text: string,
+  tpl: ProjectTemplate,
+  vague: VagueHit[],
+  risks: RiskHit[],
+  privacy: PrivacyHit[],
+): ExtractResult {
+  const injection = findInjection(text);
+  const ctx: Ctx = {
+    text,
+    tpl,
+    sents: sentences(text),
+    exclude: [...privacy.map((p) => p.span), ...(injection ? [injection.span] : [])],
+    items: [],
+    activated: new Set(),
+    featureKeys: new Set(),
+  };
+  // Features first so payments know whether they apply.
+  const order = [...tpl.slots].sort((a, b) => (a.extractor === 'features' ? -1 : b.extractor === 'features' ? 1 : 0));
+  for (const slot of order) EXTRACTORS[slot.extractor](ctx, slot);
+  // Payment methods mentioned in a template whose payments slot is not a lexicon slot.
+  addChoiceItems(ctx);
+  addVagueItems(ctx, vague);
+  addRiskItems(ctx, risks);
+  addNeedClauses(ctx);
+  ctx.items.sort((a, b) => (a.quote?.span.start ?? 0) - (b.quote?.span.start ?? 0));
+  return { items: ctx.items, activated: [...ctx.activated], featureKeys: [...ctx.featureKeys], injection };
+}

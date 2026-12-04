@@ -1,0 +1,305 @@
+// Quantities in client messages (money, durations, counts, dates) and the
+// Number Guard (FR-7): a number in an item's label must appear, with the same
+// value, in the quote it cites; an approximate quote cannot back an exact label.
+import type { Span } from './types';
+
+export type QuantityKind = 'money' | 'duration' | 'count' | 'date' | 'number';
+export type Approx = 'around' | 'upper' | 'lower' | null;
+
+export interface Quantity {
+  kind: QuantityKind;
+  /** Rupees for money, days for durations, the count for counts. Dates have NaN. */
+  value: number;
+  /** Upper end of a range ("2-4 weeks"), same unit as value. */
+  max?: number;
+  unit?: string;
+  approx: Approx;
+  text: string;
+  span: Span;
+}
+
+const WORD_NUM: Record<string, number> = {
+  a: 1,
+  an: 1,
+  one: 1,
+  ek: 1,
+  two: 2,
+  do: 2,
+  'a couple of': 2,
+  'couple of': 2,
+  three: 3,
+  teen: 3,
+  four: 4,
+  char: 4,
+  five: 5,
+  paanch: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  fifteen: 15,
+  twenty: 20,
+  thirty: 30,
+};
+const WORD_NUM_RE = '(?:a couple of|couple of|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|ek|teen|paanch|an?)';
+const NUM = String.raw`\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
+
+const MULT: Record<string, number> = {
+  k: 1e3,
+  thousand: 1e3,
+  hazaar: 1e3,
+  hazar: 1e3,
+  hajar: 1e3,
+  l: 1e5,
+  lac: 1e5,
+  lacs: 1e5,
+  lakh: 1e5,
+  lakhs: 1e5,
+  cr: 1e7,
+  crore: 1e7,
+  crores: 1e7,
+};
+const MULT_RE = 'k|thousand|hazaar|hazar|hajar|lakhs?|lacs?|l|crores?|cr';
+
+const MONEY_RE = new RegExp(
+  String.raw`(?:(₹|rs\.?|inr|rupees?|\$|usd)\s*)?(${NUM})\s*(${MULT_RE})?\b\s*(\/-|rupees?|rs\b\.?|inr|bucks|dollars?|usd)?`,
+  'gi',
+);
+
+const DURATION_UNITS: Record<string, number> = {
+  hour: 1 / 24,
+  hours: 1 / 24,
+  hr: 1 / 24,
+  hrs: 1 / 24,
+  day: 1,
+  days: 1,
+  din: 1,
+  dino: 1,
+  week: 7,
+  weeks: 7,
+  hafta: 7,
+  hafte: 7,
+  month: 30,
+  months: 30,
+  mahina: 30,
+  mahine: 30,
+  year: 365,
+  years: 365,
+};
+const DURATION_RE = new RegExp(
+  String.raw`\b(${NUM}|${WORD_NUM_RE})(?:\s*(?:-|–|to)\s*(${NUM}))?\s*(hours?|hrs?|days?|din|dino|weeks?|hafte|hafta|months?|mahine|mahina|years?)\b`,
+  'gi',
+);
+
+const COUNT_UNITS =
+  'pages?|screens?|logos?|concepts?|options?|variations?|revisions?|rounds?|posts?|designs?|banners?|posters?|products?|items?|sections?|languages?|videos?|reels?|stories|flyers?|cards?|templates?|users?|branches?|outlets?|locations?';
+const COUNT_RE = new RegExp(
+  String.raw`\b(${NUM}|${WORD_NUM_RE})(?:\s*(?:-|–|to)\s*(${NUM}))?\s*(?:\w+\s)?(${COUNT_UNITS})\b`,
+  'gi',
+);
+
+const MONTHS = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const DATE_RES: RegExp[] = [
+  new RegExp(String.raw`\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:${MONTHS})\b(?:\s+\d{4})?`, 'gi'),
+  new RegExp(String.raw`\b(?:${MONTHS})\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4})?`, 'gi'),
+  /\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/g,
+  /\b(?:by|before|on|till|until)\s+(?:this\s+|next\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi,
+  /\b(?:tomorrow|day after tomorrow|next week|next month|this week|this month|this weekend|end of (?:the )?(?:week|month)|month[- ]end|kal tak|parso)\b/gi,
+  /\b(?:before|by)\s+(?:diwali|holi|eid|christmas|new year|pongal|onam|navratri|durga puja|ganesh chaturthi|raksha bandhan|valentine'?s day|the wedding|our launch|the launch|the opening|the event)\b/gi,
+];
+
+const APPROX_BEFORE: [RegExp, Approx][] = [
+  [/(?:around|approx\.?|approximately|about|roughly|nearly|close to|~|lagbhag|takriban|almost|somewhere around|in the range of)\s*$/i, 'around'],
+  [/(?:under|below|less than|within|upto|up to|max(?:imum)?|not more than|at most|no more than|maximum of)\s*$/i, 'upper'],
+  [/(?:at least|minimum|min\.?|more than|above|over|atleast)\s*$/i, 'lower'],
+];
+const APPROX_AFTER: [RegExp, Approx][] = [
+  [/^\s*(?:-?ish|or so|approx\.?|odd|ke aas ?paas|ke around)\b/i, 'around'],
+  [/^\s*(?:max\.?|maximum|tak|ke andar|or less|at most)\b/i, 'upper'],
+  [/^\s*(?:\+|or more|plus|minimum)/i, 'lower'],
+];
+
+function toNumber(raw: string): number {
+  const w = WORD_NUM[raw.toLowerCase()];
+  if (w !== undefined) return w;
+  return Number(raw.replace(/,/g, ''));
+}
+
+function approxAround(text: string, span: Span): Approx {
+  const before = text.slice(Math.max(0, span.start - 24), span.start);
+  for (const [re, a] of APPROX_BEFORE) if (re.test(before)) return a;
+  const after = text.slice(span.end, span.end + 16);
+  for (const [re, a] of APPROX_AFTER) if (re.test(after)) return a;
+  return null;
+}
+
+const NOT_MONEY_AFTER = /^\s*(?:followers|users|views|visitors|customers|people|members|downloads|products|items|orders|likes|subscribers|pages|photos|km|kg|sq\.?\s?ft|%)/i;
+const MONEY_CONTEXT = /(?:budget|price|cost|pay|paying|rate|charge|fees?|quote|amount|spend|rs|inr|₹|rupees|paise|kharcha|paisa|bajat)\W*(?:\w+\W+){0,4}$/i;
+
+export function findMoney(text: string): Quantity[] {
+  const out: Quantity[] = [];
+  for (const m of text.matchAll(MONEY_RE)) {
+    const [whole, cur, num, mult, suffix] = m;
+    const start = m.index!;
+    let end = start + whole.length;
+    while (end > start && /\s/.test(text[end - 1])) end--;
+    const hasCurrency = Boolean(cur || suffix);
+    const after = text.slice(end, end + 20);
+    if (NOT_MONEY_AFTER.test(after)) continue;
+    const before = text.slice(Math.max(0, start - 40), start);
+    const inContext = MONEY_CONTEXT.test(before);
+    if (!hasCurrency && !(mult && inContext) && !(mult && /k|lakh|lac|crore|cr/i.test(mult) && inContext)) {
+      if (!(mult && /^(k|lakhs?|lacs?|crores?|cr)$/i.test(mult) && inContext)) continue;
+    }
+    const factor = mult ? MULT[mult.toLowerCase()] ?? 1 : 1;
+    const value = toNumber(num) * factor;
+    if (!Number.isFinite(value) || value <= 0) continue;
+    const span = { start, end };
+    const isDollar = /\$|usd|dollar|bucks/i.test((cur ?? '') + (suffix ?? ''));
+    out.push({
+      kind: 'money',
+      value,
+      unit: isDollar ? 'USD' : 'INR',
+      approx: approxAround(text, span),
+      text: text.slice(start, end),
+      span,
+    });
+  }
+  return out;
+}
+
+export function findDurations(text: string): Quantity[] {
+  const out: Quantity[] = [];
+  for (const m of text.matchAll(DURATION_RE)) {
+    const [whole, a, b, unit] = m;
+    const per = DURATION_UNITS[unit.toLowerCase()] ?? 1;
+    const span = { start: m.index!, end: m.index! + whole.length };
+    out.push({
+      kind: 'duration',
+      value: toNumber(a) * per,
+      max: b ? toNumber(b) * per : undefined,
+      unit: 'days',
+      approx: approxAround(text, span),
+      text: whole,
+      span,
+    });
+  }
+  return out;
+}
+
+export function findCounts(text: string): Quantity[] {
+  const out: Quantity[] = [];
+  for (const m of text.matchAll(COUNT_RE)) {
+    const [whole, a, b, unit] = m;
+    const span = { start: m.index!, end: m.index! + whole.length };
+    out.push({
+      kind: 'count',
+      value: toNumber(a),
+      max: b ? toNumber(b) : undefined,
+      unit: unit.toLowerCase().replace(/s$/, ''),
+      approx: approxAround(text, span),
+      text: whole,
+      span,
+    });
+  }
+  return out;
+}
+
+export function findDates(text: string): Quantity[] {
+  const out: Quantity[] = [];
+  for (const re of DATE_RES) {
+    for (const m of text.matchAll(re)) {
+      const span = { start: m.index!, end: m.index! + m[0].length };
+      if (out.some((q) => q.span.start < span.end && span.start < q.span.end)) continue;
+      out.push({ kind: 'date', value: NaN, approx: approxAround(text, span), text: m[0], span });
+    }
+  }
+  return out;
+}
+
+/** Every bare number (used by Number Guard on labels). */
+function findBareNumbers(text: string): Quantity[] {
+  const out: Quantity[] = [];
+  for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.])(${NUM})(?:\s*(${MULT_RE})\b)?`, 'gi'))) {
+    const factor = m[2] ? MULT[m[2].toLowerCase()] ?? 1 : 1;
+    const span = { start: m.index!, end: m.index! + m[0].length };
+    out.push({ kind: 'number', value: toNumber(m[1]) * factor, approx: null, text: m[0], span });
+  }
+  return out;
+}
+
+export function findQuantities(text: string): Quantity[] {
+  const all = [...findMoney(text), ...findDurations(text), ...findCounts(text), ...findDates(text)];
+  return all.sort((a, b) => a.span.start - b.span.start);
+}
+
+function values(q: Quantity): number[] {
+  return q.max !== undefined ? [q.value, q.max] : [q.value];
+}
+
+/** All numeric values a text states, under every interpretation we parse. */
+function numericValues(text: string): { value: number; approx: Approx }[] {
+  const out: { value: number; approx: Approx }[] = [];
+  for (const q of [...findMoney(text), ...findDurations(text), ...findCounts(text)]) {
+    for (const v of values(q)) out.push({ value: v, approx: q.approx });
+  }
+  for (const q of findBareNumbers(text)) out.push({ value: q.value, approx: approxAround(text, q.span) });
+  // Durations also count in their own unit ("2 weeks" backs "2").
+  for (const m of text.matchAll(DURATION_RE)) {
+    out.push({ value: toNumber(m[1]), approx: null });
+    if (m[2]) out.push({ value: toNumber(m[2]), approx: null });
+  }
+  return out;
+}
+
+export interface GuardResult {
+  ok: boolean;
+  problems: string[];
+}
+
+const LABEL_HEDGE = /\b(?:around|approx|approximately|about|roughly|nearly|lagbhag|up to|upto|under|below|max|maximum|at least|minimum|range|~)\b|~/i;
+
+/**
+ * Number Guard: every number in `label` must be stated in `quote` with the same value,
+ * and if the quote hedges that number ("around 25k") the label must hedge it too.
+ */
+export function numberGuard(label: string, quote: string): GuardResult {
+  const problems: string[] = [];
+  const labelNums = numericValues(label);
+  if (labelNums.length === 0) return { ok: true, problems };
+  const quoteNums = numericValues(quote);
+  const seen = new Set<number>();
+  for (const ln of labelNums) {
+    if (seen.has(ln.value)) continue;
+    seen.add(ln.value);
+    const match = quoteNums.find((qn) => Math.abs(qn.value - ln.value) < 1e-6);
+    if (!match) {
+      problems.push(`"${formatValue(ln.value)}" is not in the client's words`);
+      continue;
+    }
+    if (match.approx === 'around' && !LABEL_HEDGE.test(label)) {
+      problems.push(`the client said this number approximately; the label states it as exact`);
+    }
+  }
+  return { ok: problems.length === 0, problems };
+}
+
+function formatValue(v: number): string {
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+}
+
+/** Indian-style short money label: 25000 -> ₹25k, 150000 -> ₹1.5 lakh. */
+export function formatMoney(value: number, unit = 'INR'): string {
+  if (unit === 'USD') return `$${value.toLocaleString('en-US')}`;
+  if (value >= 1e7) return `₹${trim(value / 1e7)} crore`;
+  if (value >= 1e5) return `₹${trim(value / 1e5)} lakh`;
+  if (value >= 1e3) return `₹${trim(value / 1e3)}k`;
+  return `₹${value}`;
+}
+
+function trim(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+}

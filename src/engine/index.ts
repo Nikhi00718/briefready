@@ -1,0 +1,43 @@
+// Public API of the BriefReady engine. The UI imports only from here.
+export * from './types';
+export { analyze, changeProjectType, recompute, selectRound, MAX_ROUNDS, LINK_DAYS, type AnalyzeInput } from './brief';
+export {
+  addQuestion,
+  applyAnswers,
+  applyReply,
+  checkReply,
+  editQuestion,
+  markAgreed,
+  resumeAgent,
+  revokeLink,
+  setQuestionSelected,
+  shareRound,
+  skipQuestion,
+  stopAgent,
+  unmarkAgreed,
+  AgentError,
+  type ReplyCheck,
+} from './agent';
+export { addDeliverable, addItem, editItem, mergeAiProposals, removeDeliverable, removeItem, setDeliverable, setMeta, setScopeFence } from './edits';
+export { critique, MAX_WORDS, type CriticIssue } from './critic';
+export { buildHandoff, currentRound, questionsMessage, toMarkdown, toPlainText, toWhatsApp, understoodMessage } from './export';
+export {
+  decodePayload,
+  encodePayload,
+  extractPayload,
+  isExpired,
+  linkFor,
+  LinkError,
+  validateQuestionPayload,
+  validateReplyPayload,
+  type QuestionPayload,
+  type ReplyPayload,
+} from './links';
+export { checkChange } from './scope';
+export { parseChatExport, joinMessages, type ChatExport } from './whatsapp';
+export { priceBlockers } from './gapMap';
+export { maskText } from './privacy';
+export { PROJECTS, PROJECT_TYPES, template } from './projects';
+export { detectProjectType } from './detect';
+export { MAX_INPUT_CHARS } from './text';
+export { vagueWhy } from './vagueness';

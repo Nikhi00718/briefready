@@ -1,0 +1,236 @@
+// Core data model for BriefReady. Everything in src/engine is pure TypeScript:
+// no DOM, no network, no storage. The UI, the optional AI layer and the
+// storage layer all talk to the engine through these types.
+
+export type ProjectType = 'website' | 'app' | 'design' | 'custom';
+
+/** confirmed: the client said it plainly (has a quote or a client answer).
+ *  unclear: the client said it, but in words that allow more than one reading.
+ *  missing: a decision the project needs that the client never mentioned.
+ *  assumption: added or decided by the freelancer, not yet confirmed by the client.
+ *  blocked: proposed (usually by the AI) but rejected by Quote Lock or Number Guard. */
+export type Status = 'confirmed' | 'unclear' | 'missing' | 'assumption' | 'blocked';
+
+export type Impact = 'price' | 'timeline' | 'scope' | 'design' | 'content' | 'tech' | 'legal';
+
+export type ItemSource = 'rules' | 'ai' | 'client-answer' | 'you';
+
+export interface Span {
+  start: number;
+  end: number;
+}
+
+/** A receipt: an exact substring of the client's message and where it sits. */
+export interface Quote {
+  text: string;
+  span: Span;
+}
+
+export type VagueCategory =
+  | 'time'
+  | 'budget'
+  | 'look'
+  | 'size'
+  | 'quality'
+  | 'loophole'
+  | 'revisions'
+  | 'risk';
+
+export interface VagueHit {
+  term: string;
+  category: VagueCategory;
+  span: Span;
+  readings: string[];
+  slot?: string;
+}
+
+export interface BriefItem {
+  id: string;
+  slot: string;
+  label: string;
+  status: Status;
+  source: ItemSource;
+  quote?: Quote;
+  /** Possible readings of an unclear phrase ("quickly" could mean ...). */
+  readings?: string[];
+  /** Short machine-readable reason, e.g. why Quote Lock blocked it. */
+  note?: string;
+  /** For client answers: which question and round produced this item. */
+  answerRef?: { questionId: string; round: number; answer: string };
+  /** Feature key from the lexicon, used to dedupe and to drive follow-ups. */
+  key?: string;
+  /** True when the freelancer edited this item by hand. */
+  edited?: boolean;
+}
+
+export type SlotStatus = 'settled' | 'unclear' | 'missing' | 'assumed';
+
+export interface SlotState {
+  id: string;
+  label: string;
+  status: SlotStatus;
+  impacts: Impact[];
+  itemIds: string[];
+}
+
+export type QuestionStatus = 'proposed' | 'approved' | 'sent' | 'answered' | 'skipped';
+
+export interface Question {
+  id: string;
+  slot: string;
+  text: string;
+  options: string[];
+  multi: boolean;
+  why: string;
+  impacts: Impact[];
+  score: number;
+  scoreParts: { blocks: number; openness: number; dependents: number };
+  status: QuestionStatus;
+  round?: number;
+  answer?: string;
+  /** The client's own vague words this question asks about, if any. */
+  about?: string;
+  /** True when the freelancer changed the wording or options. */
+  edited?: boolean;
+}
+
+export interface Deliverable {
+  id: string;
+  text: string;
+  done: boolean;
+  /** Human readable receipt: the client's words or "answer 2, round 1". */
+  receipt?: string;
+  fromItemId?: string;
+  auto: boolean;
+}
+
+export type TraceStepKind =
+  | 'read'
+  | 'mask'
+  | 'extract'
+  | 'ai'
+  | 'verify'
+  | 'plan'
+  | 'draft'
+  | 'approve'
+  | 'send'
+  | 'update'
+  | 'stop'
+  | 'guard';
+
+export interface TraceStep {
+  at: string;
+  step: TraceStepKind;
+  text: string;
+  level: 'info' | 'warn' | 'block' | 'wait';
+}
+
+export interface DecisionEntry {
+  id: string;
+  slot: string;
+  questionId: string;
+  question: string;
+  answer: string;
+  round: number;
+  at: string;
+  by: 'client' | 'you';
+}
+
+export interface PrivacyHit {
+  kind: 'email' | 'phone' | 'url' | 'upi' | 'id-number';
+  span: Span;
+  token: string;
+}
+
+export type AgentState =
+  | 'awaiting-approval'
+  | 'awaiting-client'
+  | 'ready'
+  | 'round-limit'
+  | 'stopped';
+
+export interface AgentStatus {
+  round: number;
+  maxRounds: number;
+  perRound: number;
+  state: AgentState;
+  /** Nonce of the live answer link; replies must carry it. Cleared on revoke. */
+  linkNonce?: string;
+  linkExpires?: string;
+}
+
+export interface RiskFinding {
+  id: string;
+  term: string;
+  span: Span;
+  slot: string;
+  risk: string;
+  safer: string;
+}
+
+/** Scope Guard (FR-28): a later client message checked against the agreed brief. */
+export interface ChangeCheck {
+  id: string;
+  at: string;
+  message: string;
+  /** Requests found in the new message that the brief already covers. */
+  inScope: { label: string; quote: string; matchedItem: string }[];
+  /** Requests that are new work. */
+  outOfScope: { label: string; quote: string }[];
+  /** Vague or risky words in the new message ("small change only"). */
+  flags: string[];
+  reply: string;
+}
+
+export interface Brief {
+  /** Schema version of the stored object. */
+  schema: 1;
+  id: string;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  title: string;
+  projectType: ProjectType;
+  detectedType: ProjectType;
+  original: string;
+  masked: string;
+  privacy: PrivacyHit[];
+  vague: VagueHit[];
+  risks: RiskFinding[];
+  /** Hidden slots switched on by extraction or answers (e.g. payment account). */
+  activated: string[];
+  /** Slots removed from the plan by an answer (e.g. store account for a web-only app). */
+  pruned: string[];
+  /** Feature keys found in the message (drive applicability). */
+  featureKeys: string[];
+  /** Deliverable lines implied by answers ("you write the text" → copywriting). */
+  impliedDeliverables: { text: string; receipt: string }[];
+  scopeFenceEdited: boolean;
+  changeChecks: ChangeCheck[];
+  items: BriefItem[];
+  slots: SlotState[];
+  questions: Question[];
+  deliverables: Deliverable[];
+  scopeFence: string[];
+  decisions: DecisionEntry[];
+  trace: TraceStep[];
+  agent: AgentStatus;
+  readiness: { settled: number; total: number; label: 'DRAFT' | 'READY' | 'AGREED' };
+  injectionWarning?: string;
+  /** Who the brief is for and who prepared it, shown on exports and the client page. */
+  clientName: string;
+  freelancerName: string;
+  notes: string;
+  /** Free-text document the freelancer edited by hand (null = generated). */
+  documentOverride: string | null;
+  aiUsed: boolean;
+}
+
+/** An item the AI proposes. It is only a proposal until Quote Lock passes it. */
+export interface AiProposal {
+  label: string;
+  slot: string;
+  status: 'confirmed' | 'unclear';
+  quote: string;
+  readings?: string[];
+}
