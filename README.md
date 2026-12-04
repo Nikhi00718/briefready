@@ -16,6 +16,10 @@ is editable and can be copied as Markdown, plain text or WhatsApp text, download
 
 > AI reads · code verifies · people decide
 
+![BriefReady review screen](docs/screens/02-review.png)
+
+Project PDF (Round 2): [docs/BriefReady_TeamPicka_Round2.pdf](docs/BriefReady_TeamPicka_Round2.pdf)
+
 ## Try it in one minute
 
 1. Open the live link, click **Bakery website**, then **Review message**.
