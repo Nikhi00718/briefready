@@ -61,20 +61,36 @@ export function Home() {
   return (
     <>
       <section className="hero">
-        <div>
+        <div className="hero-copy">
           <p className="slogan">
             <b>AI reads</b> · <b>code verifies</b> · <b>people decide</b>
           </p>
-          <h1>Turn a vague client message into a brief you can trust.</h1>
+          <h1>
+            Turn a vague client message into <em>a brief you can trust.</em>
+          </h1>
           <p className="lede">
             Paste the client's message. BriefReady shows what is <strong>confirmed</strong> (with the client's exact words),
             what is <strong>unclear</strong>, which decisions are <strong>missing</strong>, a deliverables checklist, and the
             few questions worth asking — then updates the brief from the answers.
           </p>
+          <div className="stats" aria-label="At a glance">
+            <div className="stat">
+              <b>5</b>
+              <span>questions at most per round</span>
+            </div>
+            <div className="stat">
+              <b>3</b>
+              <span>rounds, then you decide</span>
+            </div>
+            <div className="stat">
+              <b>0</b>
+              <span>sign-ups for your client</span>
+            </div>
+          </div>
         </div>
         <form className="card composer" onSubmit={review}>
-          <label htmlFor="msg" className="h3">
-            <strong>Client message</strong> <span className="muted small">— from WhatsApp, email, a DM, or a pasted chat export</span>
+          <label htmlFor="msg" className="composer-head">
+            <strong>Client message</strong> <span className="muted small">WhatsApp, email, a DM, or a pasted chat export</span>
           </label>
           <textarea
             id="msg"
@@ -197,7 +213,7 @@ export function Home() {
           )}
         </div>
         {briefs.length === 0 ? (
-          <p className="muted">No briefs yet. Paste a message above or try an example.</p>
+          <p className="muted empty">No briefs yet. Paste a message above or try an example.</p>
         ) : (
           <div className="board">
             {groups.map(([title, list]) => (

@@ -21,17 +21,23 @@ export const Icon = {
   warn: () => (
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 11.5h-13z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><path d="M8 6.5v3.2M8 11.6v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
   ),
+  plus: () => (
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 5.2v5.6M5.2 8h5.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+  ),
+  stack: () => (
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5" width="11" height="8.5" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M4.5 3h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M5.5 8.5h5M5.5 11h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+  ),
 };
 
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="4" y="3" width="20" height="26" rx="3" fill="#3f5d78" />
-      <rect x="8" y="9" width="12" height="2" rx="1" fill="#fff" />
-      <rect x="8" y="14" width="9" height="2" rx="1" fill="#e5eee6" />
-      <rect x="8" y="19" width="7" height="2" rx="1" fill="#f4ecdc" />
-      <circle cx="24" cy="23" r="6" fill="#557a5e" stroke="#fbfaf7" strokeWidth="2" />
-      <path d="M21.4 23.2l1.8 1.8 3.4-3.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="4" y="3" width="20" height="26" rx="5" fill="#cdb08a" />
+      <rect x="8.5" y="9" width="11" height="2.2" rx="1.1" fill="#1e1e1e" />
+      <rect x="8.5" y="14" width="8" height="2.2" rx="1.1" fill="#1e1e1e" opacity="0.6" />
+      <rect x="8.5" y="19" width="6" height="2.2" rx="1.1" fill="#1e1e1e" opacity="0.35" />
+      <circle cx="24" cy="23" r="6.2" fill="#2b2e35" stroke="#1d1f24" strokeWidth="2" />
+      <path d="M21.4 23.2l1.8 1.8 3.4-3.6" fill="none" stroke="#cdb08a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

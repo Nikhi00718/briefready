@@ -1,53 +1,92 @@
+import type { MouseEvent } from 'react';
 import { AnswerPage } from './pages/AnswerPage';
 import { BriefPage } from './pages/BriefPage';
 import { Home } from './pages/Home';
 import { HowPage } from './pages/HowPage';
 import { ReplyPage } from './pages/ReplyPage';
 import { useRoute } from './router';
-import { Logo, ToastProvider } from './util';
+import { Icon, Logo, ToastProvider } from './util';
 
 export function App() {
   const route = useRoute();
   const clientView = route.name === 'answer';
+  const inBriefs = route.name === 'brief' || route.name === 'reply';
+
+  // Already on the start page: scroll to the list instead of jumping to the top.
+  function toBriefs(e: MouseEvent) {
+    if (route.name !== 'home') return;
+    e.preventDefault();
+    document.getElementById('briefs')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   return (
     <ToastProvider>
-      <header className="topbar no-print">
-        <a className="brand" href={clientView ? undefined : '#/'}>
-          <Logo />
-          BriefReady
-        </a>
+      <div className={clientView ? 'shell' : 'shell has-tabbar'}>
+        <header className="topbar no-print">
+          <a className="brand" href={clientView ? undefined : '#/'} aria-label="BriefReady">
+            <Logo />
+            <span aria-hidden="true">
+              brief<b>ready</b>
+            </span>
+          </a>
+          {!clientView && (
+            <nav className="topnav" aria-label="Main">
+              <a href="#/" aria-current={route.name === 'home' ? 'page' : undefined}>
+                New brief
+              </a>
+              <a href="#/#briefs" onClick={toBriefs} aria-current={inBriefs ? 'page' : undefined}>
+                My briefs
+              </a>
+              <a href="#/how" aria-current={route.name === 'how' ? 'page' : undefined}>
+                How it works
+              </a>
+            </nav>
+          )}
+          <span className="spacer" />
+          <span className="privacy-pill" title="Messages are analysed in your browser. Nothing is uploaded unless you press the AI button.">
+            {clientView ? (
+              'No sign-in needed'
+            ) : (
+              <>
+                <span className="long">Private: runs in your browser</span>
+                <span className="short">Private</span>
+              </>
+            )}
+          </span>
+        </header>
+        <main>
+          {route.name === 'home' && <Home />}
+          {route.name === 'brief' && <BriefPage id={route.id} />}
+          {route.name === 'answer' && <AnswerPage payload={route.payload} />}
+          {route.name === 'reply' && <ReplyPage payload={route.payload} />}
+          {route.name === 'how' && <HowPage />}
+          {route.name === 'notfound' && (
+            <div className="card">
+              <h2>Page not found</h2>
+              <a href="#/">Go to the start</a>
+            </div>
+          )}
+        </main>
+        <footer className="footer no-print">
+          BriefReady · Team Picka · CodeAstra India 2026 · AI reads, code verifies, people decide.
+        </footer>
         {!clientView && (
-          <nav className="topnav" aria-label="Main">
+          <nav className="tabbar no-print" aria-label="Main">
             <a href="#/" aria-current={route.name === 'home' ? 'page' : undefined}>
-              New brief
+              <Icon.plus />
+              New
             </a>
-            <a href="#/#briefs">My briefs</a>
+            <a href="#/#briefs" onClick={toBriefs} aria-current={inBriefs ? 'page' : undefined}>
+              <Icon.stack />
+              Briefs
+            </a>
             <a href="#/how" aria-current={route.name === 'how' ? 'page' : undefined}>
+              <Icon.question />
               How it works
             </a>
           </nav>
         )}
-        <span className="spacer" />
-        <span className="privacy-pill" title="Messages are analysed in your browser. Nothing is uploaded unless you press the AI button.">
-          {clientView ? 'No sign-in needed' : 'Private: runs in your browser'}
-        </span>
-      </header>
-      <main>
-        {route.name === 'home' && <Home />}
-        {route.name === 'brief' && <BriefPage id={route.id} />}
-        {route.name === 'answer' && <AnswerPage payload={route.payload} />}
-        {route.name === 'reply' && <ReplyPage payload={route.payload} />}
-        {route.name === 'how' && <HowPage />}
-        {route.name === 'notfound' && (
-          <div className="card">
-            <h2>Page not found</h2>
-            <a href="#/">Go to the start</a>
-          </div>
-        )}
-      </main>
-      <footer className="footer no-print">
-        BriefReady · Team Picka · CodeAstra India 2026 · AI reads, code verifies, people decide.
-      </footer>
+      </div>
     </ToastProvider>
   );
 }

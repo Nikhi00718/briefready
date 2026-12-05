@@ -1,7 +1,7 @@
 // How it works: features, the research behind them, privacy and limits.
 export function HowPage() {
   return (
-    <div style={{ maxWidth: 860 }}>
+    <div className="how" style={{ maxWidth: 860, margin: '0 auto' }}>
       <h1>How BriefReady works</h1>
       <p className="lede">
         BriefReady doesn't guess what the client wants. It shows what the client actually said, what is unclear, and what was never said — and asks only the
