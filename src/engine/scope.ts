@@ -67,15 +67,17 @@ export function checkChange(input: Brief, rawMessage: string, now = new Date()):
   ];
 
   const name = brief.clientName ? ` ${brief.clientName}` : '';
+  // A draft brief is not an agreement yet, so the reply must not claim one.
+  const basis = brief.readiness.label === 'AGREED' ? 'what we agreed' : 'what we discussed so far';
   let reply: string;
   if (outOfScope.length) {
     const list = outOfScope.map((o) => o.label.toLowerCase()).join(' and ');
-    reply = `Hi${name}! Happy to add ${list}. ${outOfScope.length > 1 ? 'They are' : 'It is'} outside what we agreed in the brief (version ${brief.version}), so I'll send you a short quote and the extra time needed today.`;
+    reply = `Hi${name}! Happy to add ${list}. ${outOfScope.length > 1 ? 'They are' : 'It is'} outside ${basis} in the brief (version ${brief.version}), so I'll send you a short quote and the extra time needed today.`;
     if (inScope.length) reply += ` ${inScope.map((i) => i.label).join(' and ')} ${inScope.length > 1 ? 'are' : 'is'} already included, no extra cost.`;
   } else if (inScope.length) {
-    reply = `Hi${name}! ${inScope.map((i) => i.label).join(' and ')} ${inScope.length > 1 ? 'are' : 'is'} already part of what we agreed, so no extra cost. I'll include it as planned.`;
+    reply = `Hi${name}! ${inScope.map((i) => i.label).join(' and ')} ${inScope.length > 1 ? 'are' : 'is'} already part of ${basis}, so no extra cost. I'll include it as planned.`;
   } else {
-    reply = `Hi${name}! Could you tell me a bit more about what you'd like to change? Then I can check it against what we agreed.`;
+    reply = `Hi${name}! Could you tell me a bit more about what you'd like to change? Then I can check it against ${basis}.`;
   }
 
   const check: ChangeCheck = { id: uid('chg'), at: now.toISOString(), message: message, inScope, outOfScope, flags, reply };

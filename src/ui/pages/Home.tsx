@@ -5,6 +5,22 @@ import { go } from '../router';
 import { SAMPLES } from '../samples';
 import { timeAgo, useToast } from '../util';
 
+type Filter = 'all' | 'review' | 'client' | 'ready';
+
+const NEXT_STEP: Record<BriefSummary['state'], string> = {
+  'awaiting-approval': 'Review questions',
+  'awaiting-client': "Add client's reply",
+  ready: 'View brief',
+  'round-limit': 'Settle the rest',
+  stopped: 'Open brief',
+};
+
+function bucket(b: BriefSummary): Exclude<Filter, 'all'> {
+  if (b.readiness.label === 'AGREED' || b.state === 'ready') return 'ready';
+  if (b.state === 'awaiting-client') return 'client';
+  return 'review';
+}
+
 const STATE_LABEL: Record<BriefSummary['state'], string> = {
   'awaiting-approval': 'Needs your OK',
   'awaiting-client': 'Waiting for client',
@@ -20,6 +36,9 @@ export function Home() {
   const [clientName, setClientName] = useState('');
   const [freelancerName, setFreelancerName] = useState(() => localStorage.getItem('briefready.name') ?? '');
   const [showMore, setShowMore] = useState(false);
+  const [moreExamples, setMoreExamples] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
   const [briefs, setBriefs] = useState<BriefSummary[]>(() => store.list());
   const chat = useMemo(() => parseChatExport(text), [text]);
   const [keep, setKeep] = useState<Set<string>>(new Set());
@@ -52,11 +71,15 @@ export function Home() {
     setType('auto');
   }
 
-  const groups: [string, BriefSummary[]][] = [
-    ['Needs your OK', briefs.filter((b) => b.state === 'awaiting-approval' || b.state === 'round-limit' || b.state === 'stopped')],
-    ['Waiting for the client', briefs.filter((b) => b.state === 'awaiting-client')],
-    ['Ready or agreed', briefs.filter((b) => b.state === 'ready')],
+  const FILTERS: [Filter, string][] = [
+    ['all', 'All'],
+    ['review', 'Needs your OK'],
+    ['client', 'Waiting for client'],
+    ['ready', 'Ready or agreed'],
   ];
+  const q = query.trim().toLowerCase();
+  const shown = briefs.filter((b) => (filter === 'all' || bucket(b) === filter) && (!q || b.title.toLowerCase().includes(q)));
+  const examples = moreExamples ? SAMPLES : SAMPLES.slice(0, 3);
 
   return (
     <>
@@ -68,24 +91,26 @@ export function Home() {
           <h1>
             Turn a vague client message into <em>a brief you can trust.</em>
           </h1>
-          <p className="lede">
-            Paste the client's message. BriefReady shows what is <strong>confirmed</strong> (with the client's exact words),
-            what is <strong>unclear</strong>, which decisions are <strong>missing</strong>, a deliverables checklist, and the
-            few questions worth asking — then updates the brief from the answers.
-          </p>
-          <div className="stats" aria-label="At a glance">
-            <div className="stat">
-              <b>5</b>
-              <span>questions at most per round</span>
-            </div>
-            <div className="stat">
-              <b>3</b>
-              <span>rounds, then you decide</span>
-            </div>
-            <div className="stat">
-              <b>0</b>
-              <span>sign-ups for your client</span>
-            </div>
+          <p className="lede">Every requirement keeps a receipt: the client's own words. You see what is confirmed, what is unclear and what was never said.</p>
+          <div className="preview" aria-label="Example: what BriefReady makes of a message">
+            <p className="said">
+              <span className="who">Client wrote</span>
+              “I need a website for my bakery, <mark>quickly</mark> please. It should have <mark className="ok">online ordering</mark>. Budget is <mark>around ₹25k</mark>.”
+            </p>
+            <ul>
+              <li>
+                <span className="tag confirmed">✓ Confirmed</span>
+                <span>Online ordering — “online ordering”</span>
+              </li>
+              <li>
+                <span className="tag unclear">? Unclear</span>
+                <span>Deadline — “quickly”: 1 week, or 2–4 weeks?</span>
+              </li>
+              <li>
+                <span className="tag missing">▢ Missing</span>
+                <span>Payment terms, rounds of changes</span>
+              </li>
+            </ul>
           </div>
         </div>
         <form className="card composer" onSubmit={review}>
@@ -105,11 +130,16 @@ export function Home() {
           />
           <div className="examples">
             <span className="small muted">Try an example:</span>
-            {SAMPLES.map((s) => (
+            {examples.map((s) => (
               <button type="button" key={s.id} className="chip" onClick={() => tryExample(s.id)}>
                 {s.label}
               </button>
             ))}
+            {!moreExamples && (
+              <button type="button" className="btn ghost sm" onClick={() => setMoreExamples(true)}>
+                More
+              </button>
+            )}
           </div>
           {chat.isExport && (
             <div className="notice info mt">
@@ -166,6 +196,7 @@ export function Home() {
               Review message →
             </button>
           </div>
+          <p className="assure">Read in your browser. Nothing is uploaded unless you ask for the optional AI second read.</p>
         </form>
       </section>
 
@@ -173,33 +204,35 @@ export function Home() {
         <div className="step">
           <div className="num">01 · READ</div>
           <h3>Paste once</h3>
-          <p>Rules read the message in your browser and mask phone numbers and emails.</p>
+          <p>Rules read the message on your device and mask personal details.</p>
         </div>
         <div className="step">
           <div className="num">02 · VERIFY</div>
           <h3>Every fact has a receipt</h3>
-          <p>Quote Lock keeps only items backed by the client's exact words; Number Guard checks every number.</p>
+          <p>Only items backed by the client's exact words are confirmed.</p>
         </div>
         <div className="step">
           <div className="num">03 · ASK</div>
-          <h3>The 5 questions that matter</h3>
-          <p>Ranked by how much they move the price and timeline. You approve before anything is shared.</p>
+          <h3>Five questions at most</h3>
+          <p>Ranked by what moves the price and timeline. You approve first.</p>
         </div>
         <div className="step">
           <div className="num">04 · UPDATE</div>
           <h3>Client taps, brief fills in</h3>
-          <p>A one-tap answer link, no login. Answers become confirmed items. Copy or export the brief.</p>
+          <p>A one-tap answer link, no login. Answers become confirmed items.</p>
         </div>
       </section>
 
       <section id="briefs" className="section">
         <div className="section-head">
-          <h2>Your briefs</h2>
+          <h2>
+            Your briefs{briefs.length > 0 && <span className="count">{briefs.length}</span>}
+          </h2>
           <span className="hint">Saved only in this browser.</span>
           <span className="grow" />
           {briefs.length > 0 && (
             <button
-              className="btn danger sm"
+              className="btn ghost danger sm"
               onClick={() => {
                 if (window.confirm('Delete every brief saved in this browser? This cannot be undone.')) {
                   store.wipe();
@@ -213,27 +246,51 @@ export function Home() {
           )}
         </div>
         {briefs.length === 0 ? (
-          <p className="muted empty">No briefs yet. Paste a message above or try an example.</p>
+          <p className="empty">No briefs yet. Paste a message above or try an example.</p>
         ) : (
-          <div className="board">
-            {groups.map(([title, list]) => (
-              <div className="board-col" key={title}>
-                <h3>
-                  {title} ({list.length})
-                </h3>
-                {list.map((b) => (
-                  <a className="brief-card" key={b.id} href={`#/b/${b.id}`}>
-                    <div className="t">{b.title}</div>
-                    <div className="row small muted">
-                      <span>{template(b.projectType).label}</span>·<span>{b.readiness.settled}/{b.readiness.total} settled</span>·
-                      <span className="tag neutral">{b.readiness.label === 'AGREED' ? 'Agreed' : STATE_LABEL[b.state]}</span>
-                    </div>
-                    <div className="tiny muted">Updated {timeAgo(b.updatedAt)}{b.round ? ` · round ${b.round}` : ''}</div>
-                  </a>
+          <>
+            <div className="library-tools">
+              {briefs.length > 4 && (
+                <input className="input" type="search" placeholder="Search briefs" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search briefs" />
+              )}
+              {FILTERS.map(([id, label]) => {
+                const n = id === 'all' ? briefs.length : briefs.filter((b) => bucket(b) === id).length;
+                if (id !== 'all' && n === 0) return null;
+                return (
+                  <button key={id} className={`chip ${filter === id ? 'on' : ''}`} aria-pressed={filter === id} onClick={() => setFilter(id)}>
+                    {label} · {n}
+                  </button>
+                );
+              })}
+            </div>
+            {shown.length === 0 ? (
+              <p className="empty">No briefs match.</p>
+            ) : (
+              <ul className="library">
+                {shown.map((b) => (
+                  <li key={b.id}>
+                    <a className="lib-row" href={`#/b/${b.id}`}>
+                      <div style={{ minWidth: 0 }}>
+                        <div className="t">{b.title}</div>
+                        <div className="meta">
+                          <span>{template(b.projectType).label}</span>
+                          <span>
+                            {b.readiness.settled}/{b.readiness.total} settled
+                          </span>
+                          <span className="tag neutral">{b.readiness.label === 'AGREED' ? 'Agreed' : STATE_LABEL[b.state]}</span>
+                          <span>
+                            Updated {timeAgo(b.updatedAt)}
+                            {b.round ? ` · round ${b.round}` : ''}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="next">{b.readiness.label === 'AGREED' ? 'View brief' : NEXT_STEP[b.state]} →</span>
+                    </a>
+                  </li>
                 ))}
-              </div>
-            ))}
-          </div>
+              </ul>
+            )}
+          </>
         )}
       </section>
     </>

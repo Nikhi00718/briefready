@@ -17,6 +17,7 @@ import {
   mergeAiProposals,
   parseChatExport,
   joinMessages,
+  markAgreed,
   PROJECTS,
   priceBlockers,
   revokeLink,
@@ -283,6 +284,10 @@ describe('Scope Guard (FR-28)', () => {
     const c = b.changeChecks[0];
     expect(c.outOfScope.map((o) => o.label)).toEqual(expect.arrayContaining(['Order / delivery tracking', 'Offers, coupons or loyalty points']));
     expect(c.flags.join(' ')).toMatch(/small change/i);
+    expect(c.reply).toMatch(/outside what we discussed so far/);
+  });
+  it('only speaks of an agreement once the brief is marked agreed', () => {
+    const c = checkChange(markAgreed(analyze({ text: BAKERY })), 'Can you also add delivery tracking?').changeChecks[0];
     expect(c.reply).toMatch(/outside what we agreed/);
   });
   it('recognises work already in the brief', () => {

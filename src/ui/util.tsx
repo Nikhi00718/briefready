@@ -1,6 +1,6 @@
 // Small UI helpers: icons, clipboard, download, toast, status tags.
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import type { Status } from '../engine';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { Impact, Status } from '../engine';
 
 export const Icon = {
   check: () => (
@@ -151,4 +151,89 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
       </div>
     </div>
   );
+}
+
+// ── shared bits for the workspace ──────────────────────────
+
+/** Dropdown menu that closes on outside click and Escape. */
+export function Menu({ label, children, primary, align = 'left' }: { label: ReactNode; children: (close: () => void) => ReactNode; primary?: boolean; align?: 'left' | 'right' }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: Event) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <div className="menu" ref={ref}>
+      <button className={`btn ${primary ? 'primary' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu">
+        {label} <span aria-hidden="true" className="caret">▾</span>
+      </button>
+      {open && (
+        <div className={`menu-list ${align}`} role="menu">
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Plain-language priority for a question, instead of the raw score. */
+export function priorityOf(q: { slot: string; impacts: Impact[] }): { label: string; tone: 'price' | 'kickoff' | 'nice' | 'first' } {
+  if (q.slot === 'goal') return { label: 'Asked first', tone: 'first' };
+  if (q.impacts.includes('price')) return { label: 'Affects price', tone: 'price' };
+  if (q.impacts.includes('timeline')) return { label: 'Affects timeline', tone: 'price' };
+  if (q.impacts.some((i) => i === 'scope' || i === 'legal')) return { label: 'Needed before kickoff', tone: 'kickoff' };
+  return { label: 'Good to know', tone: 'nice' };
+}
+
+/** What the last applied answers changed, so a jump like 3/14 → 8/15 is explained. */
+export interface ChangeNote {
+  answers: number;
+  settled: number;
+  added: number;
+  at: number;
+}
+const NOTE_KEY = (id: string) => `briefready.change.${id}`;
+
+export function recordChange(id: string, answers: number, before: { settled: number; total: number }, after: { settled: number; total: number }) {
+  const note: ChangeNote = { answers, settled: Math.max(0, after.settled - before.settled), added: Math.max(0, after.total - before.total), at: Date.now() };
+  try {
+    localStorage.setItem(NOTE_KEY(id), JSON.stringify(note));
+  } catch {
+    /* storage can be unavailable; the note is only a convenience */
+  }
+}
+
+export function readChange(id: string): ChangeNote | null {
+  try {
+    const raw = localStorage.getItem(NOTE_KEY(id));
+    return raw ? (JSON.parse(raw) as ChangeNote) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearChange(id: string) {
+  try {
+    localStorage.removeItem(NOTE_KEY(id));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function describeChange(n: ChangeNote): string {
+  const parts = [`${n.settled} decision${n.settled === 1 ? '' : 's'} settled`];
+  if (n.added) parts.push(`${n.added} follow-up${n.added === 1 ? '' : 's'} added`);
+  return parts.join(' · ');
 }

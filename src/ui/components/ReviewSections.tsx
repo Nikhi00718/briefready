@@ -1,4 +1,5 @@
-// Confirmed / Unclear / Missing / Blocked lists, all editable (FR-4 … FR-6, FR-22).
+// Unclear / Missing / Confirmed / Blocked lists, all editable (FR-4 … FR-6, FR-22).
+// Open decisions come first; every requirement keeps its receipt beside it.
 import { useEffect, useRef, useState } from 'react';
 import { addItem, applyAnswers, editItem, removeItem, template, type Brief, type BriefItem, type Status } from '../../engine';
 import { StatusTag, useToast } from '../util';
@@ -8,17 +9,26 @@ type Update = (b: Brief) => void;
 function sourceText(i: BriefItem): string {
   if (i.source === 'client-answer') return `client's answer · round ${i.answerRef?.round ?? ''}`;
   if (i.source === 'ai') return 'AI, passed Quote Lock';
-  if (i.source === 'you') return 'you';
-  return 'rules';
+  if (i.source === 'you') return 'added by you';
+  return 'client message';
 }
 
-function ItemRow({ brief, item, focus, update, onFocus }: { brief: Brief; item: BriefItem; focus: boolean; update: Update; onFocus: (id: string | null) => void }) {
+/** Highlight the quote in the message panel and bring it into view. */
+function showSource(id: string, onFocus: (id: string | null) => void) {
+  onFocus(id);
+  window.setTimeout(() => {
+    const el = document.querySelector('.hl.focus');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 30);
+}
+
+function ItemRow({ brief, item, focus, section, update, onFocus }: { brief: Brief; item: BriefItem; focus: boolean; section: Status; update: Update; onFocus: (id: string | null) => void }) {
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState(item.label);
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    if (focus) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (focus) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [focus]);
   const isRisk = item.note?.startsWith('risk:');
   const clarified = item.note?.startsWith('clarified:');
@@ -30,17 +40,17 @@ function ItemRow({ brief, item, focus, update, onFocus }: { brief: Brief; item: 
     setEditing(false);
   }
 
+  // The section title already names the status; only show a tag when it differs.
+  const tag = clarified ? (
+    <span className="tag confirmed">✓ Clarified</span>
+  ) : isRisk ? (
+    <StatusTag status="risk" />
+  ) : item.status !== section ? (
+    <StatusTag status={item.status} />
+  ) : null;
+
   return (
     <li ref={ref} className={`item ${focus ? 'focus' : ''}`} onMouseEnter={() => item.quote && onFocus(item.id)}>
-      <div>
-        {clarified ? (
-          <span className="tag confirmed">✓ Clarified</span>
-        ) : isRisk ? (
-          <StatusTag status="risk" />
-        ) : (
-          <StatusTag status={item.status} />
-        )}
-      </div>
       <div>
         {editing ? (
           <form
@@ -57,21 +67,31 @@ function ItemRow({ brief, item, focus, update, onFocus }: { brief: Brief; item: 
             </button>
           </form>
         ) : (
-          <div className="label">{item.label}</div>
-        )}
-        {item.quote && (
-          <div className="receipt">
-            Receipt: <q>{item.quote.text}</q> <span className="src">· {sourceText(item)}</span>
+          <div className="label">
+            {item.label} {tag}
           </div>
         )}
-        {!item.quote && <div className="receipt"><span className="src">{sourceText(item)}</span></div>}
+        {item.quote ? (
+          <span className="receipt-note">
+            <q>{item.quote.text}</q> <span className="src">· {sourceText(item)}</span>
+          </span>
+        ) : (
+          <span className="receipt-note">
+            <span className="src">{sourceText(item)}</span>
+          </span>
+        )}
         {item.status === 'unclear' && item.readings && item.readings.length > 0 && !clarified && (
           <div className="could">{isRisk ? `Risk: ${item.note!.slice(5)} Safer: ${item.readings[0]}` : `Could mean: ${item.readings.join(' · ')}`}</div>
         )}
         {clarified && <div className="could">Clarified by the answer: {item.note!.slice(10)}</div>}
         {item.status === 'blocked' && <div className="could">{item.note}</div>}
       </div>
-      <div className="actions">
+      <div className="actions quiet">
+        {item.quote && item.status !== 'blocked' && (
+          <button className="btn sm ghost" onClick={() => showSource(item.id, onFocus)}>
+            View in message
+          </button>
+        )}
         {item.status === 'unclear' && !clarified && (
           <button className="btn sm" title="The wording is clear enough for this project" onClick={() => save({ status: 'confirmed' })}>
             It's clear
@@ -95,6 +115,10 @@ function ItemRow({ brief, item, focus, update, onFocus }: { brief: Brief; item: 
   );
 }
 
+function jump(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
 export function ReviewSections({ brief, update, focus, onFocus }: { brief: Brief; update: Update; focus: string | null; onFocus: (id: string | null) => void }) {
   const tpl = template(brief.projectType);
   const live = brief.items.filter((i) => i.status !== 'blocked');
@@ -108,7 +132,7 @@ export function ReviewSections({ brief, update, focus, onFocus }: { brief: Brief
   const [newLabel, setNewLabel] = useState('');
   const [answering, setAnswering] = useState<string | null>(null);
 
-  const row = (i: BriefItem) => <ItemRow key={i.id} brief={brief} item={i} focus={focus === i.id} update={update} onFocus={onFocus} />;
+  const row = (section: Status) => (i: BriefItem) => <ItemRow key={i.id} brief={brief} item={i} section={section} focus={focus === i.id} update={update} onFocus={onFocus} />;
 
   function answerMyself(slotId: string, value: string) {
     const q = brief.questions.find((x) => x.slot === slotId && (x.status === 'proposed' || x.status === 'approved' || x.status === 'sent'));
@@ -119,9 +143,91 @@ export function ReviewSections({ brief, update, focus, onFocus }: { brief: Brief
 
   return (
     <>
+      <nav className="jump" aria-label="Jump to">
+        <button className="chip" onClick={() => jump('unclear')}>
+          Unclear <span className="count">{openUnclear.length}</span>
+        </button>
+        <button className="chip" onClick={() => jump('missing')}>
+          Missing <span className="count">{missing.length}</span>
+        </button>
+        <button className="chip" onClick={() => jump('confirmed')}>
+          Confirmed <span className="count">{confirmed.length}</span>
+        </button>
+        {blocked.length > 0 && (
+          <button className="chip" onClick={() => jump('blocked')}>
+            Blocked <span className="count">{blocked.length}</span>
+          </button>
+        )}
+      </nav>
+
+      <section className="card section" id="unclear">
+        <div className="section-head">
+          <StatusTag status="unclear" />
+          <h2>
+            Unclear wording
+            <span className="count">{openUnclear.length}</span>
+          </h2>
+          <span className="hint">
+            The client said it, but it can be read more than one way.
+            {unclear.length > openUnclear.length ? ` ${unclear.length - openUnclear.length} already clarified.` : ''}
+          </span>
+        </div>
+        <ul className="items">{unclear.length ? unclear.map(row('unclear')) : <li className="muted small">Nothing unclear.</li>}</ul>
+      </section>
+
+      <section className="card section" id="missing">
+        <div className="section-head">
+          <StatusTag status="missing" />
+          <h2>
+            Missing decisions
+            <span className="count">{missing.length}</span>
+          </h2>
+          <span className="hint">Needed for a {tpl.noun}, never mentioned. Ask, or settle it yourself.</span>
+        </div>
+        <ul className="items">
+          {missing.length === 0 && <li className="muted small">No missing decisions.</li>}
+          {missing.map((s) => {
+            const slot = tpl.slots.find((x) => x.id === s.id)!;
+            const q = brief.questions.find((x) => x.slot === s.id && x.status !== 'answered' && x.status !== 'skipped');
+            return (
+              <li className="item" key={s.id}>
+                <div>
+                  <div className="label">
+                    {s.label}
+                    {s.impacts.includes('price') && <span className="tag price">Affects price</span>}
+                  </div>
+                  <div className="why">{slot.why}</div>
+                  {answering === s.id && q && (
+                    <div className="row mt">
+                      <span className="small muted">Client already told you?</span>
+                      {q.options.map((o) => (
+                        <button key={o} className="chip" onClick={() => answerMyself(s.id, o)}>
+                          {o}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="actions">
+                  {q && (
+                    <button className="btn sm" onClick={() => setAnswering(answering === s.id ? null : s.id)}>
+                      {answering === s.id ? 'Cancel' : 'Record answer'}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       <section className="card section" id="confirmed">
         <div className="section-head">
-          <h2>Confirmed requirements ({confirmed.length})</h2>
+          <StatusTag status="confirmed" />
+          <h2>
+            Confirmed requirements
+            <span className="count">{confirmed.length}</span>
+          </h2>
           <span className="hint">The client said it, answered it, or you confirmed it.</span>
           <span className="grow" />
           <button className="btn sm" onClick={() => setAdding(!adding)}>
@@ -151,69 +257,20 @@ export function ReviewSections({ brief, update, focus, onFocus }: { brief: Brief
             <span className="tiny muted">Your additions stay "Assumption" until the client confirms.</span>
           </form>
         )}
-        <ul className="items">{confirmed.length ? confirmed.map(row) : <li className="muted small">Nothing confirmed yet.</li>}</ul>
-      </section>
-
-      <section className="card section" id="unclear">
-        <div className="section-head">
-          <h2>
-            Unclear wording ({openUnclear.length}
-            {unclear.length > openUnclear.length ? `, ${unclear.length - openUnclear.length} clarified` : ''})
-          </h2>
-          <span className="hint">The client said it, but it can be read more than one way.</span>
-        </div>
-        <ul className="items">{unclear.length ? unclear.map(row) : <li className="muted small">Nothing unclear.</li>}</ul>
-      </section>
-
-      <section className="card section" id="missing">
-        <div className="section-head">
-          <h2>Missing decisions ({missing.length})</h2>
-          <span className="hint">Needed for a {tpl.noun}, never mentioned. Ask, or settle it yourself.</span>
-        </div>
-        <ul className="items">
-          {missing.length === 0 && <li className="muted small">No missing decisions.</li>}
-          {missing.map((s) => {
-            const slot = tpl.slots.find((x) => x.id === s.id)!;
-            const q = brief.questions.find((x) => x.slot === s.id && x.status !== 'answered' && x.status !== 'skipped');
-            return (
-              <li className="item" key={s.id}>
-                <div>
-                  <StatusTag status="missing" />
-                </div>
-                <div>
-                  <div className="label">{s.label}</div>
-                  <div className="why">{slot.why}</div>
-                  {answering === s.id && q && (
-                    <div className="row mt">
-                      <span className="small muted">Client already told you?</span>
-                      {q.options.map((o) => (
-                        <button key={o} className="chip" onClick={() => answerMyself(s.id, o)}>
-                          {o}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="actions">
-                  {q && (
-                    <button className="btn sm" onClick={() => setAnswering(answering === s.id ? null : s.id)}>
-                      Record answer
-                    </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <ul className="items">{confirmed.length ? confirmed.map(row('confirmed')) : <li className="muted small">Nothing confirmed yet.</li>}</ul>
       </section>
 
       {blocked.length > 0 && (
         <section className="card section" id="blocked">
           <div className="section-head">
-            <h2>Blocked by Quote Lock ({blocked.length})</h2>
+            <StatusTag status="blocked" />
+            <h2>
+              Blocked by Quote Lock
+              <span className="count">{blocked.length}</span>
+            </h2>
             <span className="hint">Proposed by the AI but not backed by the client's words. Not part of the brief.</span>
           </div>
-          <ul className="items">{blocked.map(row)}</ul>
+          <ul className="items">{blocked.map(row('blocked'))}</ul>
         </section>
       )}
     </>

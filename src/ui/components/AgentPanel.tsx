@@ -24,7 +24,7 @@ import {
   type Question,
 } from '../../engine';
 import { baseUrl } from '../router';
-import { copyText, Modal, useToast, whatsappUrl } from '../util';
+import { copyText, Modal, priorityOf, recordChange, useToast, whatsappUrl } from '../util';
 
 type Update = (b: Brief) => void;
 
@@ -59,9 +59,7 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
         <div className="qtext">
           {n}. {q.text}
         </div>
-        <span className="score" title={`impact ${q.scoreParts.blocks} × information gain ${q.scoreParts.openness} bits × (1 + 0.5 × ${q.scoreParts.dependents} open dependents)`}>
-          {q.slot === 'goal' ? 'asked first' : `score ${q.score}`}
-        </span>
+        <span className={`tag ${priorityOf(q).tone}`}>{priorityOf(q).label}</span>
       </div>
       {editing ? (
         <form
@@ -96,7 +94,7 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
         </div>
       )}
       <div className="row mt small">
-        <span className="muted grow">Why: {q.why}</span>
+        <span className="why grow">Why: {q.why}</span>
         {editable && !editing && (
           <>
             <button className="btn sm ghost" onClick={() => setEditing(true)}>
@@ -110,6 +108,14 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
         {q.status === 'sent' && <span className="tag blue">Sent · round {q.round}</span>}
       </div>
       {editable && issues.length > 0 && <div className="critic">Question Critic: {issues.map((i) => i.message).join(' ')}</div>}
+      {q.slot !== 'goal' && (
+        <details className="mt">
+          <summary className="tiny">Why it ranks here</summary>
+          <p className="tiny muted" style={{ margin: '0.3rem 0 0' }}>
+            Score {q.score} = impact {q.scoreParts.blocks} × information gain {q.scoreParts.openness} bits × (1 + 0.5 × {q.scoreParts.dependents} open follow-ups).
+          </p>
+        </details>
+      )}
     </div>
   );
 }
@@ -157,7 +163,9 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
         setReplyError(check.reason ?? 'This reply cannot be applied.');
         return;
       }
-      update(applyReply(brief, parsed));
+      const next = applyReply(brief, parsed);
+      recordChange(brief.id, check.matched.length, brief.readiness, next.readiness);
+      update(next);
       setReply('');
       toast(`Applied ${check.matched.length} answer(s). The brief is updated.`);
     } catch (e) {
@@ -287,31 +295,33 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
       )}
 
       {share && (
-        <Modal title={`Round ${brief.agent.round} is ready to send`} onClose={() => setShare(null)}>
+        <Modal title={`Round ${brief.agent.round} is ready — now send it`} onClose={() => setShare(null)}>
           <p className="small">
-            The client opens this link, taps answers (no login), and sends you back a reply link. The questions travel inside the link itself — nothing is stored on a
-            server.
+            Nothing has been sent yet. Send this link to the client yourself. They tap their answers (no login) and send a reply link back to you.
           </p>
-          <div className="code">{share.link}</div>
-          <div className="row mt">
-            <a className="btn wa" href={whatsappUrl(share.message)} target="_blank" rel="noopener noreferrer">
-              Open WhatsApp with the message
-            </a>
-            <button className="btn" onClick={async () => toast((await copyText(share.link)) ? 'Link copied.' : 'Copy failed — select the link and copy it.')}>
+          <div className="share-link">
+            <input className="input grow" readOnly value={share.link} aria-label="Answer link" onFocus={(e) => e.currentTarget.select()} />
+            <button className="btn primary" onClick={async () => toast((await copyText(share.link)) ? 'Link copied.' : 'Copy failed — select the link and copy it.')}>
               Copy link
             </button>
+          </div>
+          <div className="row mt">
+            <a className="btn wa" href={whatsappUrl(share.message)} target="_blank" rel="noopener noreferrer">
+              Send on WhatsApp
+            </a>
             <button className="btn" onClick={async () => toast((await copyText(share.message)) ? 'Message copied.' : 'Copy failed.')}>
-              Copy as text message
+              Copy as a message
             </button>
             <a className="btn ghost" href={share.link} target="_blank" rel="noopener noreferrer">
               Preview client page
             </a>
           </div>
           <details className="mt">
-            <summary className="small">The message</summary>
+            <summary className="small">Message text and technical details</summary>
             <pre className="code" style={{ whiteSpace: 'pre-wrap' }}>
               {share.message}
             </pre>
+            <p className="tiny muted">The questions travel inside the link after the "#", which browsers never send to a server. Nothing is stored anywhere else.</p>
           </details>
         </Modal>
       )}
