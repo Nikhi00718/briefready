@@ -3,6 +3,7 @@ import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES,
 import { store, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
+import { Aurora } from '../components/Aurora';
 import { timeAgo, useToast } from '../util';
 
 type Filter = 'all' | 'review' | 'client' | 'ready';
@@ -84,14 +85,24 @@ export function Home() {
   return (
     <>
       <section className="hero">
+        <Aurora />
         <div className="hero-copy">
           <p className="slogan">
+            <span className="dot" aria-hidden="true" />
             <b>AI reads</b> · <b>code verifies</b> · <b>people decide</b>
           </p>
           <h1>
             Turn a vague client message into <em>a brief you can trust.</em>
           </h1>
           <p className="lede">Every requirement keeps a receipt: the client's own words. You see what is confirmed, what is unclear and what was never said.</p>
+          <div className="hero-cta">
+            <button type="button" className="btn primary" onClick={() => document.getElementById('msg')?.focus()}>
+              Start a brief
+            </button>
+            <a className="btn outline" href="#/how">
+              How it works
+            </a>
+          </div>
           <div className="preview" aria-label="Example: what BriefReady makes of a message">
             <p className="said">
               <span className="who">Client wrote</span>
@@ -191,12 +202,16 @@ export function Home() {
               {showMore ? 'Hide names' : 'Add names'}
             </button>
             <span className="grow" />
-            <span className="tiny muted">{input.length.toLocaleString()} / {MAX_INPUT_CHARS.toLocaleString()}</span>
             <button type="submit" className="btn primary big" disabled={!input.trim()}>
               Review message →
             </button>
           </div>
-          <p className="assure">Read in your browser. Nothing is uploaded unless you ask for the optional AI second read.</p>
+          <div className="assure">
+            <span className="grow">Read in your browser. Nothing is uploaded unless you ask for the optional AI second read.</span>
+            <span className="tiny">
+              {input.length.toLocaleString()} / {MAX_INPUT_CHARS.toLocaleString()}
+            </span>
+          </div>
         </form>
       </section>
 

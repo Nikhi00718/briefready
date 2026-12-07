@@ -32,12 +32,18 @@ export const Icon = {
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="4" y="3" width="20" height="26" rx="5" fill="#cdb08a" />
-      <rect x="8.5" y="9" width="11" height="2.2" rx="1.1" fill="#1e1e1e" />
-      <rect x="8.5" y="14" width="8" height="2.2" rx="1.1" fill="#1e1e1e" opacity="0.6" />
-      <rect x="8.5" y="19" width="6" height="2.2" rx="1.1" fill="#1e1e1e" opacity="0.35" />
-      <circle cx="24" cy="23" r="6.2" fill="#2b2e35" stroke="#1d1f24" strokeWidth="2" />
-      <path d="M21.4 23.2l1.8 1.8 3.4-3.6" fill="none" stroke="#cdb08a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff3a7a" />
+          <stop offset="1" stopColor="#8b3dff" />
+        </linearGradient>
+      </defs>
+      <rect x="4" y="3" width="20" height="26" rx="5" fill="#fff" />
+      <rect x="8.5" y="9" width="11" height="2.2" rx="1.1" fill="#0b0a0f" />
+      <rect x="8.5" y="14" width="8" height="2.2" rx="1.1" fill="#0b0a0f" opacity="0.55" />
+      <rect x="8.5" y="19" width="6" height="2.2" rx="1.1" fill="#0b0a0f" opacity="0.3" />
+      <circle cx="24" cy="23" r="6.2" fill="url(#logo-grad)" stroke="#000" strokeWidth="2" />
+      <path d="M21.4 23.2l1.8 1.8 3.4-3.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
