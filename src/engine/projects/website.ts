@@ -71,6 +71,7 @@ export const website: ProjectTemplate = {
         options: ['Yes, I have one', 'No, please help me set one up', 'Not sure'],
       },
       answerLabel: (a) => `Payment account: ${a}`,
+      answerability: 0.6,
     },
     {
       id: 'content',
@@ -134,6 +135,7 @@ export const website: ProjectTemplate = {
         options: ['Yes', 'No, please buy one for me', 'Not sure'],
       },
       answerLabel: (a) => `Website address: ${a}`,
+      answerability: 0.7,
     },
     revisions('website'),
     {

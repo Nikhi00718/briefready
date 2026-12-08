@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "bench": "vitest run tests/briefbench.test.ts && node -e \"process.stdout.write(require('fs').readFileSync('bench/RESULTS.md','utf8'))\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "agentbench": "vitest run tests/agentbench.test.ts && node -e \"process.stdout.write(require('fs').readFileSync('bench/AGENT_RESULTS.md','utf8'))\""
   },
   "engines": {
     "node": ">=20"

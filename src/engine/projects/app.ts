@@ -113,6 +113,7 @@ export const app: ProjectTemplate = {
       },
       appliesIf: (ctx) => !/web ?app|pwa|browser based/i.test(ctx.text),
       answerLabel: (a) => `Store account: ${a}`,
+      answerability: 0.6,
     },
     revisions('app'),
     {

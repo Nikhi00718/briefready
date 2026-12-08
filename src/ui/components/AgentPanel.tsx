@@ -34,6 +34,7 @@ const STATE_TEXT: Record<Brief['agent']['state'], string> = {
   ready: 'Every decision is settled. The brief is ready.',
   'round-limit': 'Three rounds done, so the client is not nagged. Settle the rest yourself.',
   stopped: 'Stopped by you. No more questions will be planned.',
+  'quote-ready': 'Enough is settled to send a quote. What is left is low-impact or yours to propose.',
 };
 
 function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; update: Update; n: number }) {
@@ -183,7 +184,7 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
         </span>
       </div>
       <div className="agent-state" role="status">
-        <strong>{state === 'awaiting-approval' ? 'Your OK needed' : state === 'awaiting-client' ? 'Waiting' : state === 'ready' ? 'Ready' : state === 'stopped' ? 'Stopped' : 'Round limit'}</strong>
+        <strong>{state === 'awaiting-approval' ? 'Your OK needed' : state === 'awaiting-client' ? 'Waiting' : state === 'ready' ? 'Ready' : state === 'quote-ready' ? 'Ready to quote' : state === 'stopped' ? 'Stopped' : 'Round limit'}</strong>
         <span className="grow">{STATE_TEXT[state]}</span>
         {state === 'stopped' || state === 'round-limit' ? (
           <button className="btn sm" onClick={() => update(resumeAgent(brief))} disabled={state === 'round-limit'}>
@@ -231,7 +232,7 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
         </div>
       )}
 
-      {(state === 'awaiting-approval' || state === 'stopped' || state === 'round-limit' || (state === 'ready' && pending.length > 0)) && (
+      {(state === 'awaiting-approval' || state === 'stopped' || state === 'round-limit' || ((state === 'ready' || state === 'quote-ready') && pending.length > 0)) && (
         <>
           {pending.length === 0 && <p className="muted small">No open questions.</p>}
           {visible.map((q, k) => (

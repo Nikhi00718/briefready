@@ -221,7 +221,9 @@ describe('Clarify Agent loop (FR-16 … FR-21)', () => {
       b = applyReply(b, replyFor(b, () => 'Not sure yet'));
     }
     expect(b.agent.round).toBe(3);
-    expect(['round-limit', 'ready']).toContain(b.agent.state);
+    expect(['round-limit', 'ready', 'quote-ready']).toContain(b.agent.state);
+    // v2: "Not sure yet" is delegation, never a recorded decision.
+    expect(b.items.some((i) => i.source === 'client-answer' && i.status === 'confirmed' && /not sure/i.test(i.answerRef?.answer ?? ''))).toBe(false);
     expect(() => shareRound(b)).toThrow();
     const stopped = stopAgent(analyze({ text: BAKERY }));
     expect(stopped.agent.state).toBe('stopped');

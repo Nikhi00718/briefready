@@ -1,0 +1,648 @@
+{
+  "version": 1,
+  "about": "AgentBench v0.1 — simulated clients for the Clarify Agent (docs/AGENT.md §3). Each persona holds the answer it would give for each decision: a list of acceptable answers, \"message\" when the message already settles it, or absent when this client does not know. Styles: clear (answers what it knows, 'Not sure' otherwise), unsure (delegates often), vague (first answer to some decisions is vague free text), contradicting (first answer contradicts the message), skipper (leaves unknown questions blank). The engine never sees these truths. Written by the team before the v2 agent was implemented. Label corrections made after the first run, because the message itself settles them: gym-clear 'users' (\"members can book classes\") and report-clear 'features' (\"with charts\", \"easy to understand\") changed to \"message\". Held-out personas (split 'heldout') were written after v2 was implemented and were not used for any tuning.",
+  "cases": [
+    {
+      "id": "bakery",
+      "type": "website",
+      "text": "Hi! I need a website for my bakery, quickly please. It should have online ordering and show our menu. Budget is around ₹25k. Something modern. My nephew will send the photos.",
+      "personas": [
+        {
+          "id": "bakery-clear",
+          "style": "clear",
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "content": "message",
+            "pages": [
+              "3–5 pages"
+            ],
+            "payments": [
+              "Online (UPI or card)"
+            ],
+            "gateway": [
+              "No, please help me set one up"
+            ],
+            "copy": [
+              "I'll send the text"
+            ],
+            "design": [
+              "Clean and simple"
+            ],
+            "deadline": [
+              "2–4 weeks"
+            ],
+            "budget": [
+              "₹25k is the most I can pay",
+              "₹15k–₹40k"
+            ],
+            "paymentTerms": [
+              "50% now, 50% on delivery"
+            ],
+            "domain": [
+              "No, please buy one for me"
+            ],
+            "revisions": [
+              "2 rounds"
+            ],
+            "maintenance": [
+              "I'll update it myself"
+            ],
+            "acceptance": [
+              "After a test order works"
+            ]
+          },
+          "split": "dev"
+        },
+        {
+          "id": "bakery-unsure",
+          "style": "unsure",
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "content": "message",
+            "payments": [
+              "Cash or UPI on delivery"
+            ],
+            "copy": [
+              "You write it (extra cost)"
+            ],
+            "deadline": [
+              "Within 1 week"
+            ],
+            "budget": [
+              "Fixed at ₹25k"
+            ],
+            "maintenance": [
+              "It will rarely change"
+            ]
+          },
+          "split": "dev"
+        },
+        {
+          "id": "bakery-contradicting",
+          "style": "contradicting",
+          "contradict": {
+            "budget": "Under ₹15k"
+          },
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "content": "message",
+            "pages": [
+              "3–5 pages"
+            ],
+            "payments": [
+              "Online (UPI or card)"
+            ],
+            "gateway": [
+              "Yes, I have one"
+            ],
+            "copy": [
+              "I'll send the text"
+            ],
+            "design": [
+              "Bold and colourful"
+            ],
+            "deadline": [
+              "2–4 weeks"
+            ],
+            "budget": [
+              "around ₹25k",
+              "Fixed at ₹25k",
+              "₹15k–₹40k"
+            ],
+            "paymentTerms": [
+              "50% now, 50% on delivery"
+            ],
+            "domain": [
+              "Yes"
+            ],
+            "revisions": [
+              "2 rounds"
+            ],
+            "maintenance": [
+              "You update it (monthly fee)"
+            ],
+            "acceptance": [
+              "When it is live on my address"
+            ]
+          },
+          "split": "dev"
+        }
+      ]
+    },
+    {
+      "id": "clinic",
+      "type": "website",
+      "text": "We need a 5 pages website for our dental clinic with an online booking form and Google Maps. Budget ₹40,000 fixed. Go live by 15 January. We will send all text and photos. 2 rounds of changes included. 50% advance, rest on delivery. We already own the domain smilecare.in. After launch I will update it myself. Done when it is live on our domain.",
+      "personas": [
+        {
+          "id": "clinic-clear",
+          "style": "clear",
+          "truth": {
+            "goal": "message",
+            "pages": "message",
+            "features": "message",
+            "budget": "message",
+            "deadline": "message",
+            "content": "message",
+            "revisions": "message",
+            "paymentTerms": "message",
+            "domain": "message",
+            "maintenance": "message",
+            "acceptance": "message",
+            "design": [
+              "Clean and simple"
+            ]
+          },
+          "split": "dev"
+        }
+      ]
+    },
+    {
+      "id": "cloud-kitchen",
+      "type": "app",
+      "text": "Bhai mujhe ek app banana hai meri cloud kitchen ke liye, jaldi chahiye. Customers order kar sake aur UPI se pay kare. Android or iOS dono? Budget 50k tak hai. Design accha sa hona chahiye.",
+      "personas": [
+        {
+          "id": "kitchen-vague",
+          "style": "vague",
+          "vague": {
+            "deadline": "jaldi hi chahiye, next month ke aas paas"
+          },
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "payments": "message",
+            "budget": "message",
+            "platforms": [
+              "Android and iPhone",
+              "Both"
+            ],
+            "users": [
+              "Only our customers"
+            ],
+            "admin": [
+              "A web admin panel"
+            ],
+            "deadline": [
+              "2–4 weeks"
+            ],
+            "design": [
+              "Bold and colourful"
+            ],
+            "paymentTerms": [
+              "50% now, 50% on delivery"
+            ],
+            "publishing": [
+              "No, please help me create one"
+            ],
+            "revisions": [
+              "2 rounds"
+            ],
+            "maintenance": [
+              "You, with a monthly plan"
+            ],
+            "acceptance": [
+              "When it is live in the store"
+            ]
+          },
+          "split": "dev"
+        },
+        {
+          "id": "kitchen-skipper",
+          "style": "skipper",
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "payments": "message",
+            "budget": "message",
+            "platforms": [
+              "Android"
+            ],
+            "users": [
+              "Customers and our staff"
+            ],
+            "deadline": [
+              "Within 1 week"
+            ],
+            "design": [
+              "Clean and simple"
+            ]
+          },
+          "split": "dev"
+        }
+      ]
+    },
+    {
+      "id": "brew-lane",
+      "type": "design",
+      "text": "Need a logo and 10 instagram posts for my new cafe Brew Lane. Something minimal and premium, colours brown and cream. Need it by 20th December. Unlimited revisions please.",
+      "personas": [
+        {
+          "id": "brew-clear",
+          "style": "clear",
+          "truth": {
+            "goal": "message",
+            "items": "message",
+            "quantity": "message",
+            "usage": "message",
+            "deadline": "message",
+            "brand": [
+              "No, start fresh"
+            ],
+            "design": [
+              "Clean and simple"
+            ],
+            "content": [
+              "I'll send both"
+            ],
+            "budget": [
+              "₹15k–₹40k"
+            ],
+            "paymentTerms": [
+              "50% now, 50% on delivery"
+            ],
+            "revisions": [
+              "2 rounds"
+            ],
+            "files": [
+              "Final images and editable source files"
+            ],
+            "acceptance": [
+              "When I approve the final design"
+            ]
+          },
+          "split": "dev"
+        },
+        {
+          "id": "brew-unsure",
+          "style": "unsure",
+          "truth": {
+            "goal": "message",
+            "items": "message",
+            "quantity": "message",
+            "usage": "message",
+            "deadline": "message",
+            "design": [
+              "Clean and simple"
+            ],
+            "budget": [
+              "Under ₹15k"
+            ]
+          },
+          "split": "dev"
+        }
+      ]
+    },
+    {
+      "id": "portfolio",
+      "type": "website",
+      "text": "I need a portfolio website, budget ₹15,000, ready within 2 weeks. Something sleek. Maybe a blog if possible.",
+      "personas": [
+        {
+          "id": "portfolio-skipper",
+          "style": "skipper",
+          "truth": {
+            "goal": "message",
+            "budget": "message",
+            "deadline": "message",
+            "features": [
+              "Leave it out"
+            ],
+            "pages": [
+              "One page"
+            ],
+            "content": [
+              "I'll send both"
+            ],
+            "domain": [
+              "Yes"
+            ]
+          },
+          "split": "dev"
+        }
+      ]
+    },
+    {
+      "id": "gym",
+      "type": "app",
+      "text": "Need an app for my gym so members can book classes and get reminders. Android only. Budget 1.5 lakh. Launch in 2 months.",
+      "personas": [
+        {
+          "id": "gym-clear",
+          "style": "clear",
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "platforms": "message",
+            "budget": "message",
+            "deadline": "message",
+            "users": "message",
+            "admin": [
+              "A web admin panel"
+            ],
+            "payments": [
+              "In the app (UPI or card)"
+            ],
+            "design": [
+              "Clean and simple"
+            ],
+            "paymentTerms": [
+              "In 3 parts as work is done"
+            ],
+            "publishing": [
+              "No, please help me create one"
+            ],
+            "revisions": [
+              "3 rounds"
+            ],
+            "maintenance": [
+              "You, with a monthly plan"
+            ],
+            "acceptance": [
+              "After a real order works end to end"
+            ]
+          },
+          "split": "dev"
+        }
+      ]
+    },
+    {
+      "id": "survey-report",
+      "type": "custom",
+      "text": "I need help turning my survey data into a report for my team, with charts. Should be easy to understand. Deadline next week. Budget 8k.",
+      "personas": [
+        {
+          "id": "report-clear",
+          "style": "clear",
+          "truth": {
+            "deliverables": "message",
+            "audience": "message",
+            "deadline": "message",
+            "budget": "message",
+            "goal": [
+              "Save time in our work"
+            ],
+            "features": "message",
+            "content": [
+              "Everything needed (text, data, photos)"
+            ],
+            "design": [
+              "Simple and plain"
+            ],
+            "paymentTerms": [
+              "Full payment on delivery"
+            ],
+            "revisions": [
+              "1 round"
+            ],
+            "updates": [
+              "Only at the end"
+            ],
+            "acceptance": [
+              "When I approve the final version",
+              "Agree a simple check"
+            ]
+          },
+          "split": "dev"
+        }
+      ]
+    },
+    {
+      "id": "boutique",
+      "type": "website",
+      "text": "Hi, I want an online store for my saree boutique. Around 40 products, customers should pay by UPI or card. Need it before Diwali, budget 60k max. Make it look premium and elegant.",
+      "personas": [
+        {
+          "id": "boutique-clear",
+          "style": "clear",
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "deadline": "message",
+            "budget": "message",
+            "payments": [
+              "Both"
+            ],
+            "gateway": [
+              "Yes, I have one"
+            ],
+            "design": [
+              "Bold and colourful"
+            ],
+            "pages": [
+              "6–10 pages"
+            ],
+            "content": [
+              "I'll send both"
+            ],
+            "paymentTerms": [
+              "In 3 parts as work is done"
+            ],
+            "domain": [
+              "Yes"
+            ],
+            "revisions": [
+              "2 rounds"
+            ],
+            "maintenance": [
+              "I'll update it myself"
+            ],
+            "acceptance": [
+              "After a test order works"
+            ]
+          },
+          "split": "dev"
+        }
+      ]
+    },
+    {
+      "id": "salon",
+      "type": "website",
+      "text": "Looking for someone to make a website for my salon. Customers should be able to book appointments and see our price list. 4 pages. We have a logo already. Budget under 30k. Need it soon.",
+      "personas": [
+        {
+          "id": "salon-vague",
+          "split": "heldout",
+          "style": "vague",
+          "vague": {
+            "deadline": "maybe in a few weeks"
+          },
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "pages": "message",
+            "budget": "message",
+            "deadline": [
+              "2–4 weeks"
+            ],
+            "payments": [
+              "Cash or UPI on delivery"
+            ],
+            "content": [
+              "I'll send photos, you write the text"
+            ],
+            "design": [
+              "Clean and simple"
+            ],
+            "paymentTerms": [
+              "50% now, 50% on delivery"
+            ],
+            "domain": [
+              "No, please buy one for me"
+            ],
+            "revisions": [
+              "2 rounds"
+            ],
+            "maintenance": [
+              "It will rarely change"
+            ],
+            "acceptance": [
+              "After I approve every page"
+            ]
+          }
+        },
+        {
+          "id": "salon-contradicting",
+          "split": "heldout",
+          "style": "contradicting",
+          "contradict": {
+            "pages": "6–10 pages"
+          },
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "pages": [
+              "4 pages",
+              "3–5 pages"
+            ],
+            "budget": "message",
+            "deadline": [
+              "Within 1 week"
+            ],
+            "content": [
+              "I'll send both"
+            ],
+            "design": [
+              "Bold and colourful"
+            ],
+            "paymentTerms": [
+              "In 3 parts as work is done"
+            ],
+            "domain": [
+              "Yes"
+            ],
+            "revisions": [
+              "1 round"
+            ],
+            "maintenance": [
+              "I'll update it myself"
+            ],
+            "acceptance": [
+              "When it is live on my address"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "grocery",
+      "type": "app",
+      "text": "We want a grocery delivery app for our town. Customers order, pay online, and track delivery. Both Android and iPhone. Need it fast.",
+      "personas": [
+        {
+          "id": "grocery-unsure",
+          "split": "heldout",
+          "style": "unsure",
+          "truth": {
+            "features": "message",
+            "platforms": "message",
+            "goal": [
+              "Let customers order or book"
+            ],
+            "deadline": [
+              "By a specific date"
+            ],
+            "budget": [
+              "Above ₹40k"
+            ],
+            "users": [
+              "Customers, staff and delivery partners"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "invite",
+      "type": "design",
+      "text": "Wedding invitation card design needed, printed, in red and gold colours. 2 concepts. Budget 5000 rupees. Need it by 10th Jan. We'll send the names and dates.",
+      "personas": [
+        {
+          "id": "invite-clear",
+          "split": "heldout",
+          "style": "clear",
+          "truth": {
+            "items": "message",
+            "usage": "message",
+            "quantity": "message",
+            "budget": "message",
+            "deadline": "message",
+            "content": "message",
+            "goal": [
+              "An event or offer"
+            ],
+            "brand": [
+              "No, start fresh"
+            ],
+            "design": [
+              "Bold and colourful"
+            ],
+            "paymentTerms": [
+              "Full payment on delivery"
+            ],
+            "revisions": [
+              "2 rounds"
+            ],
+            "files": [
+              "Final images only (PNG/JPG/PDF)"
+            ],
+            "acceptance": [
+              "When it is printed correctly"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "coaching",
+      "type": "website",
+      "text": "Our coaching centre needs a simple website with course details, a contact form and WhatsApp button. We will provide all content. Budget 20k. By end of this month please.",
+      "personas": [
+        {
+          "id": "coaching-skipper",
+          "split": "heldout",
+          "style": "skipper",
+          "truth": {
+            "goal": "message",
+            "features": "message",
+            "content": "message",
+            "budget": "message",
+            "deadline": "message",
+            "pages": [
+              "3–5 pages"
+            ],
+            "design": [
+              "Clean and simple"
+            ],
+            "domain": [
+              "Yes"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

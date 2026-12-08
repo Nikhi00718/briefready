@@ -62,6 +62,10 @@ export interface SlotTemplate {
   followUps?: FollowUp[];
   /** Turns a client answer into a short item label. */
   answerLabel?: (answer: string) => string;
+  /** Share of clients who can answer this themselves (0–1, default 1). Technical account/hosting decisions are lower. */
+  answerability?: number;
+  /** Freelancer's standard term, proposed as an assumption instead of a question (agent v2). Must be one of the options. */
+  standard?: string;
 }
 
 export interface SlotContext {
@@ -78,5 +82,7 @@ export interface ProjectTemplate {
   slots: SlotTemplate[];
   /** "Not included unless agreed" lines; `unlessKeys` drops a line if the client asked for it. */
   scopeFence: { text: string; unlessKeys?: string[]; unlessDeliverable?: RegExp }[];
+  /** Agent v2: impact weights that differ for this project type (e.g. look is the deliverable in design work). */
+  impactWeights?: Partial<Record<Impact, number>>;
   greeting: string;
 }

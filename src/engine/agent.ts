@@ -2,11 +2,13 @@
 // ranks questions, waits for the freelancer's OK, turns answers into confirmed
 // items with receipts, prunes or adds follow-ups, and stops by rule. It never
 // sends anything itself; every share is a user action.
-import { clone, LINK_DAYS, recompute, selectRound, trace } from './brief';
+import { classifyAnswer, stripConfirmation } from './agentV2';
+import { clone, isV2, LINK_DAYS, recompute, selectRound, trace } from './brief';
 import { critique, type CriticIssue } from './critic';
 import { resolveSlot } from './extract';
 import { isExpired, newNonce, type QuestionPayload, type ReplyPayload } from './links';
 import { template } from './projects';
+import type { SlotTemplate } from './projects/types';
 import { uid } from './text';
 import type { Brief, BriefItem, Question } from './types';
 
@@ -79,6 +81,7 @@ export function shareRound(input: Brief, origin = '', now = new Date()): { brief
     x.round = brief.agent.round;
   }
   brief.agent.linkNonce = newNonce();
+  brief.askLog = [...(brief.askLog ?? []), ...approved.map((x) => ({ slot: x.slot, text: x.text, round: brief.agent.round }))];
   brief.agent.linkExpires = new Date(now.getTime() + LINK_DAYS * 864e5).toISOString();
   brief.agent.state = 'awaiting-client';
   trace(brief, 'send', `Round ${brief.agent.round} shared by you: ${approved.length} question(s). Link expires in ${LINK_DAYS} days.${origin ? '' : ''}`, 'info', now);
@@ -159,6 +162,13 @@ export function applyAnswers(input: Brief, answers: { questionId: string; value:
     const slotId = question.slot === 'custom' ? resolveSlot(tpl, 'features') : question.slot;
     const slot = tpl.slots.find((s) => s.id === slotId);
     brief.decisions.push({ id: uid('dec'), slot: slotId, questionId, question: question.text, answer: v, round: question.round, at: now.toISOString(), by });
+    if (isV2(brief) && slot && question.slot !== 'custom') {
+      const handled = applyV2Answer(brief, slot, question, v, by, now);
+      if (handled) {
+        applied++;
+        continue;
+      }
+    }
     const parts = question.multi ? v.split(/\s*[,;]\s*/).filter(Boolean) : [v];
     for (const part of parts) {
       const label = question.slot === 'custom' ? `${question.text.replace(/\?$/, '')}: ${part}` : slot?.answerLabel ? slot.answerLabel(part) : part;
@@ -238,4 +248,47 @@ export function unmarkAgreed(input: Brief): Brief {
   const brief = clone(input);
   brief.readiness.label = 'DRAFT';
   return recompute(brief);
+}
+
+/**
+ * v2 answer understanding (docs/AGENT.md §2.3). Returns true when the answer was fully handled
+ * here (delegated, vague, conflict); false lets the normal path record a clear answer.
+ */
+function applyV2Answer(brief: Brief, slot: SlotTemplate, question: Question, raw: string, by: 'client' | 'you', now: Date): boolean {
+  const value = question.kind === 'confirm' ? stripConfirmation(raw) : raw;
+  if (value !== raw) question.answer = value;
+  const cls = classifyAnswer(slot, value, question.options, brief.items);
+  const ref = { questionId: question.id, round: question.round ?? brief.agent.round, answer: value };
+  const source = by === 'client' ? 'client-answer' : 'you';
+  if (cls.kind === 'clear') {
+    // A clear answer replaces any proposal or earlier unclear answer for this decision.
+    brief.items = brief.items.filter((i) => !(i.slot === slot.id && i.source === 'agent'));
+    for (const i of brief.items) if (i.slot === slot.id && i.status === 'unclear' && i.source === 'client-answer') i.note = `clarified: ${value}`;
+    if (value !== raw) {
+      // Record the confirmed standard term through the normal path with the stripped value.
+      question.answer = value;
+      brief.items.push({ id: uid('it'), slot: slot.id, label: slot.answerLabel ? slot.answerLabel(value) : value, status: 'confirmed', source, answerRef: ref });
+      for (const i of brief.items) if (i.slot === slot.id && i.status === 'unclear' && !i.note?.startsWith('clarified')) i.note = `clarified: ${value}`;
+      return true;
+    }
+    return false;
+  }
+  if (cls.kind === 'delegated') {
+    if (slot.standard && !brief.items.some((i) => i.slot === slot.id && i.source === 'agent')) {
+      brief.items.push({ id: uid('it'), slot: slot.id, label: slot.answerLabel ? slot.answerLabel(slot.standard) : slot.standard, status: 'assumption', source: 'agent', note: 'standard', answerRef: ref });
+      trace(brief, 'update', `"${slot.label}": the client asked you to suggest. Proposed your standard term "${slot.standard}" to confirm.`, 'info', now);
+    } else if (!slot.standard) {
+      brief.items.push({ id: uid('it'), slot: slot.id, label: `${slot.label}: client asked you to suggest`, status: 'assumption', source: 'agent', note: 'delegated', answerRef: ref });
+      trace(brief, 'update', `"${slot.label}": the client asked you to suggest. It stays open for your proposal; it is not recorded as decided.`, 'info', now);
+    }
+    return true;
+  }
+  if (cls.kind === 'vague') {
+    brief.items.push({ id: uid('it'), slot: slot.id, label: `${slot.label}: "${value}"`, status: 'unclear', source, note: 'answer-vague', readings: cls.readings, answerRef: ref });
+    trace(brief, 'update', `"${slot.label}": the answer "${value}" is still vague, so the decision stays open for one narrower follow-up.`, 'warn', now);
+    return true;
+  }
+  brief.items.push({ id: uid('it'), slot: slot.id, label: `${slot.label}: "${value}"`, status: 'unclear', source, note: `conflict:${cls.messageQuote}`, answerRef: ref });
+  trace(brief, 'guard', `"${slot.label}": the answer "${value}" contradicts the message ("${cls.messageQuote}"). Kept open; one question will ask which is right.`, 'warn', now);
+  return true;
 }

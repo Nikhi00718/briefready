@@ -14,10 +14,11 @@ const NEXT_STEP: Record<BriefSummary['state'], string> = {
   ready: 'View brief',
   'round-limit': 'Settle the rest',
   stopped: 'Open brief',
+  'quote-ready': 'Send your quote',
 };
 
 function bucket(b: BriefSummary): Exclude<Filter, 'all'> {
-  if (b.readiness.label === 'AGREED' || b.state === 'ready') return 'ready';
+  if (b.readiness.label === 'AGREED' || b.state === 'ready' || b.state === 'quote-ready') return 'ready';
   if (b.state === 'awaiting-client') return 'client';
   return 'review';
 }
@@ -28,6 +29,7 @@ const STATE_LABEL: Record<BriefSummary['state'], string> = {
   ready: 'Ready',
   'round-limit': 'Your call',
   stopped: 'Stopped',
+  'quote-ready': 'Ready to quote',
 };
 
 export function Home() {

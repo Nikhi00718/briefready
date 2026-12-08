@@ -8,6 +8,7 @@ import { computeReadiness, computeSlots } from './gapMap';
 import { applyMask, findPrivate } from './privacy';
 import { template } from './projects';
 import { draftQuestion, PER_ROUND, rankQuestions } from './questions';
+import { draftQuestionV2, MAX_ASKS_PER_DECISION, MIN_VALUE } from './agentV2';
 import { cleanInput, sentences, uid } from './text';
 import type { Brief, ProjectType, Question, TraceStep } from './types';
 import { scanRisks, scanVagueness } from './vagueness';
@@ -20,6 +21,8 @@ export interface AnalyzeInput {
   freelancerName?: string;
   /** Reuse an id (used when the project type is changed). */
   id?: string;
+  /** Agent settings; defaults to the v2 agent with score ordering. */
+  agent?: { version?: 1 | 2; order?: 'score' | 'template' | 'random'; seed?: number };
 }
 
 export const MAX_ROUNDS = 3;
@@ -72,7 +75,15 @@ export function analyze(input: AnalyzeInput, now = new Date()): Brief {
     scopeFence: [],
     decisions: [],
     trace: [],
-    agent: { round: 0, maxRounds: MAX_ROUNDS, perRound: PER_ROUND, state: 'awaiting-approval' },
+    agent: {
+      round: 0,
+      maxRounds: MAX_ROUNDS,
+      perRound: PER_ROUND,
+      state: 'awaiting-approval',
+      version: input.agent?.version ?? 2,
+      order: input.agent?.order ?? 'score',
+      seed: input.agent?.seed,
+    },
     readiness: { settled: 0, total: 0, label: 'DRAFT' },
     injectionWarning: ex.injection ? ex.injection.text : undefined,
     clientName: input.clientName?.trim() ?? '',
@@ -108,7 +119,18 @@ export function analyze(input: AnalyzeInput, now = new Date()): Brief {
 
 /** Re-run the review on the same text with another project type (FR-2). */
 export function changeProjectType(brief: Brief, type: ProjectType, now = new Date()): Brief {
-  const next = analyze({ text: brief.original, projectType: type, title: brief.title, id: brief.id, clientName: brief.clientName, freelancerName: brief.freelancerName }, now);
+  const next = analyze(
+    {
+      text: brief.original,
+      projectType: type,
+      title: brief.title,
+      id: brief.id,
+      clientName: brief.clientName,
+      freelancerName: brief.freelancerName,
+      agent: { version: brief.agent.version ?? 1, order: brief.agent.order, seed: brief.agent.seed },
+    },
+    now,
+  );
   next.createdAt = brief.createdAt;
   next.version = brief.version + 1;
   return next;
@@ -118,8 +140,9 @@ export function recompute(input: Brief, now = new Date()): Brief {
   const brief = clone(input);
   const tpl = template(brief.projectType);
   brief.slots = computeSlots(tpl, brief);
+  if (isV2(brief) && proposeStandards(brief, now)) brief.slots = computeSlots(tpl, brief);
   brief.readiness = computeReadiness(brief.slots, brief.readiness.label === 'AGREED');
-  brief.questions = refreshQuestions(brief);
+  brief.questions = isV2(brief) ? refreshQuestionsV2(brief) : refreshQuestions(brief);
   brief.deliverables = buildDeliverables(tpl, brief, brief.slots);
   if (!brief.scopeFenceEdited) brief.scopeFence = buildScopeFence(tpl, brief, brief.deliverables);
   const open = brief.slots.some((s) => s.status !== 'settled');
@@ -129,6 +152,80 @@ export function recompute(input: Brief, now = new Date()): Brief {
   }
   brief.updatedAt = now.toISOString();
   return brief;
+}
+
+export function isV2(brief: Brief): boolean {
+  return (brief.agent.version ?? 1) === 2;
+}
+
+/** Impacts a quote depends on: what it costs, when it is delivered, what it includes. */
+const QUOTE_CRITICAL = new Set(['price', 'timeline', 'scope']);
+
+/** Open decisions that still change the quote (quote readiness). */
+function priceOpen(brief: Brief) {
+  return brief.slots.filter((s) => (s.status === 'unclear' || s.status === 'missing') && s.impacts.some((i) => QUOTE_CRITICAL.has(i)));
+}
+
+/** Importance used for the asking threshold: impact × information gain (answerability only orders). */
+function importance(q: Question): number {
+  return q.scoreParts.blocks * q.scoreParts.openness;
+}
+
+/**
+ * v2: once nothing open moves the price, propose the freelancer's standard term for each
+ * remaining open decision that has one, as an assumption (never a fact) to confirm in one tap.
+ * Returns true when it added proposals.
+ */
+function proposeStandards(brief: Brief, now: Date): boolean {
+  if (priceOpen(brief).length) return false;
+  const tpl = template(brief.projectType);
+  let added = 0;
+  for (const s of brief.slots) {
+    if (s.status !== 'missing' && s.status !== 'unclear') continue;
+    const slot = tpl.slots.find((x) => x.id === s.id);
+    if (!slot?.standard) continue;
+    if (brief.items.some((i) => i.slot === s.id && i.source === 'agent')) continue;
+    if (brief.questions.some((q) => q.slot === s.id && (q.status === 'sent' || q.status === 'skipped'))) continue;
+    brief.items.push({
+      id: uid('it'),
+      slot: s.id,
+      label: slot.answerLabel ? slot.answerLabel(slot.standard) : `${slot.label}: ${slot.standard}`,
+      status: 'assumption',
+      source: 'agent',
+      note: 'standard',
+    });
+    added++;
+  }
+  if (added) trace(brief, 'plan', `Enough is settled to quote. Proposed your standard terms for ${added} low-impact decision(s) as assumptions to confirm in one tap.`, 'info', now);
+  return added > 0;
+}
+
+/** v2: a decision gets a (new) question unless it is settled, waiting, skipped, delegated to you, or asked twice. */
+function refreshQuestionsV2(brief: Brief): Question[] {
+  const tpl = template(brief.projectType);
+  const planIds = new Set(brief.slots.map((s) => s.id));
+  const openStates = brief.slots.filter((s) => s.status !== 'settled');
+  const openIds = new Set(openStates.map((s) => s.id));
+  const fixed = brief.questions.filter((q) => q.status === 'sent' || q.status === 'answered' || q.status === 'skipped');
+  const kept: Question[] = brief.questions.filter((q) => (q.status === 'proposed' || q.status === 'approved') && (q.slot === 'custom' || (q.edited && openIds.has(q.slot))));
+  const askedTexts = (slotId: string) => (brief.askLog ?? []).filter((a) => a.slot === slotId).map((a) => a.text);
+  const ctx = { planIds, activated: new Set(brief.activated), openSlots: openIds };
+  const previous = new Map(brief.questions.filter((q) => q.status === 'approved').map((q) => [q.slot, q]));
+  for (const state of openStates) {
+    if (kept.some((q) => q.slot === state.id)) continue;
+    const history = fixed.filter((q) => q.slot === state.id);
+    if (history.some((q) => q.status === 'sent' || q.status === 'skipped')) continue;
+    if (history.filter((q) => q.status === 'answered').length >= MAX_ASKS_PER_DECISION) continue;
+    if (askedTexts(state.id).length >= MAX_ASKS_PER_DECISION) continue; // asked twice already, answered or not
+    const mine = brief.items.filter((i) => i.slot === state.id);
+    if (mine.some((i) => i.note === 'delegated')) continue; // the client asked you to propose it
+    const slot = tpl.slots.find((s) => s.id === state.id);
+    if (!slot) continue;
+    const q = draftQuestionV2(tpl, slot, state, brief.items, { ...ctx, asked: askedTexts(state.id) });
+    const prev = previous.get(state.id);
+    kept.push(prev ? { ...q, id: prev.id, status: 'approved' } : q);
+  }
+  return [...fixed, ...rankQuestions(kept, brief.slots, tpl, brief.agent.order, brief.agent.seed)];
 }
 
 function refreshQuestions(brief: Brief): Question[] {
@@ -158,12 +255,13 @@ function refreshQuestions(brief: Brief): Question[] {
     const slot = tpl.slots.find((s) => s.id === state.id);
     if (slot) kept.push(draftQuestion(tpl, slot, state, brief.items, openIds));
   }
-  return [...fixed, ...rankQuestions(kept, brief.slots, tpl)];
+  return [...fixed, ...rankQuestions(kept, brief.slots, tpl, brief.agent.order, brief.agent.seed)];
 }
 
 /** The agent pre-selects the top questions for the next round; nothing is shared yet (FR-13, FR-14). */
 export function selectRound(brief: Brief, now = new Date()): Brief {
   if (brief.agent.state === 'stopped') return brief;
+  if (isV2(brief)) return selectRoundV2(brief, now);
   const open = brief.questions.filter((q) => q.status === 'proposed' || q.status === 'approved');
   const already = open.filter((q) => q.status === 'approved').length;
   let picked = already;
@@ -186,6 +284,62 @@ export function selectRound(brief: Brief, now = new Date()): Brief {
   }
   brief.agent.state = 'awaiting-approval';
   trace(brief, 'draft', `Drafted ${open.length} question(s); picked the top ${Math.min(picked, brief.agent.perRound)} for round ${brief.agent.round + 1} by expected information gain × impact.`, 'info', now);
+  trace(brief, 'approve', 'Waiting for your OK. Nothing is sent until you share it.', 'wait', now);
+  return brief;
+}
+
+/**
+ * v2 round building: selective (value ≥ MIN_VALUE, repair questions always), at most perRound,
+ * and a quote-ready stop when nothing open moves the price.
+ */
+function selectRoundV2(brief: Brief, now: Date): Brief {
+  const pool = brief.questions.filter((q) => q.status === 'proposed' || q.status === 'approved');
+  const quoteReady = priceOpen(brief).length === 0;
+  const eligible = pool.filter((q) => {
+    if (q.status === 'approved' && q.edited) return true;
+    if (q.slot === 'custom') return q.status === 'approved';
+    if (quoteReady) return q.kind === 'confirm' || q.kind === 'conflict' || q.kind === 'followup';
+    return q.slot === 'goal' || q.kind === 'conflict' || q.kind === 'followup' || q.kind === 'confirm' || importance(q) >= MIN_VALUE;
+  });
+  for (const q of pool) if (q.status === 'approved' && !eligible.includes(q)) q.status = 'proposed';
+  let picked = eligible.filter((q) => q.status === 'approved').length;
+  for (const q of eligible) {
+    if (picked >= brief.agent.perRound) break;
+    if (q.status === 'proposed') {
+      q.status = 'approved';
+      picked++;
+    }
+  }
+  const allSettled = brief.slots.every((s) => s.status === 'settled');
+  if (picked === 0) {
+    if (allSettled) {
+      brief.agent.state = 'ready';
+      trace(brief, 'plan', 'Every decision is settled. The brief is READY.', 'info', now);
+    } else if (quoteReady) {
+      brief.agent.state = 'quote-ready';
+      const left = brief.slots.filter((s) => s.status !== 'settled').map((s) => s.label.toLowerCase());
+      trace(brief, 'stop', `Ready to quote: nothing open changes the price, timeline or scope. Left for you (low-impact or yours to propose): ${left.join(', ')}.`, 'info', now);
+    } else {
+      brief.agent.state = 'round-limit';
+      trace(brief, 'stop', 'No question is worth sending now; settle the remaining decisions yourself or add a question.', 'warn', now);
+    }
+    return brief;
+  }
+  if (brief.agent.round >= brief.agent.maxRounds) {
+    for (const q of brief.questions) if (q.status === 'approved') q.status = 'proposed';
+    brief.agent.state = quoteReady ? 'quote-ready' : 'round-limit';
+    trace(brief, 'stop', `Stopped after ${brief.agent.maxRounds} rounds so the client is not nagged; settle the rest yourself.`, 'warn', now);
+    return brief;
+  }
+  brief.agent.state = 'awaiting-approval';
+  const skipped = pool.length - eligible.length;
+  trace(
+    brief,
+    'draft',
+    `Round ${brief.agent.round + 1}: picked ${picked} question(s) by value of the answer${skipped ? `; ${skipped} low-value one(s) left for you to add if wanted` : ''}${quoteReady ? ' — quote-ready, so only confirmations' : ''}.`,
+    'info',
+    now,
+  );
   trace(brief, 'approve', 'Waiting for your OK. Nothing is sent until you share it.', 'wait', now);
   return brief;
 }

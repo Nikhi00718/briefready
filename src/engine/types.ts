@@ -13,7 +13,8 @@ export type Status = 'confirmed' | 'unclear' | 'missing' | 'assumption' | 'block
 
 export type Impact = 'price' | 'timeline' | 'scope' | 'design' | 'content' | 'tech' | 'legal';
 
-export type ItemSource = 'rules' | 'ai' | 'client-answer' | 'you';
+/** 'agent' = a standard term the Clarify Agent proposed; always an assumption until the client confirms. */
+export type ItemSource = 'rules' | 'ai' | 'client-answer' | 'you' | 'agent';
 
 export interface Span {
   start: number;
@@ -90,6 +91,11 @@ export interface Question {
   answer?: string;
   /** The client's own vague words this question asks about, if any. */
   about?: string;
+  /** v2: what this question does — decide an open decision, confirm a proposed standard term,
+   *  resolve a conflict between answer and message, or follow up a vague answer. */
+  kind?: 'decide' | 'confirm' | 'conflict' | 'followup';
+  /** v2: one-line explanation of why the agent chose it. */
+  reason?: string;
   /** True when the freelancer changed the wording or options. */
   edited?: boolean;
 }
@@ -147,7 +153,9 @@ export type AgentState =
   | 'awaiting-client'
   | 'ready'
   | 'round-limit'
-  | 'stopped';
+  | 'stopped'
+  /** v2: every price-affecting decision is settled; remaining ones are yours or low-impact. */
+  | 'quote-ready';
 
 export interface AgentStatus {
   round: number;
@@ -157,6 +165,12 @@ export interface AgentStatus {
   /** Nonce of the live answer link; replies must carry it. Cleared on revoke. */
   linkNonce?: string;
   linkExpires?: string;
+  /** Agent generation: 1 = Round 2 behaviour, 2 = value-of-information agent (docs/AGENT.md). Missing = 1. */
+  version?: 1 | 2;
+  /** Question ordering policy. 'score' in the product; others exist for AgentBench comparisons. */
+  order?: 'score' | 'template' | 'random';
+  /** Seed for the 'random' order (benchmark only). */
+  seed?: number;
 }
 
 export interface RiskFinding {
@@ -224,6 +238,8 @@ export interface Brief {
   /** Free-text document the freelancer edited by hand (null = generated). */
   documentOverride: string | null;
   aiUsed: boolean;
+  /** v2: every question text sent to the client, so wording is never repeated. */
+  askLog?: { slot: string; text: string; round: number }[];
 }
 
 /** An item the AI proposes. It is only a proposal until Quote Lock passes it. */
