@@ -127,7 +127,7 @@ src/storage/  BriefStore interface + localStorage adapter
 src/ai/       client for the optional AI second read
 server/       provider-agnostic AI handler (Web Request → Response)
 api/          Vercel function wrapper
-tests/        195+ unit, behaviour, security, quote, sign-off, invoice, agent, BriefBench and AgentBench tests (Vitest)
+tests/        237 unit, behaviour, security, quote, sign-off, invoice, history, follow-up, client-memory, agent, BriefBench and AgentBench tests (Vitest)
 bench/        BriefBench + AgentBench cases and the latest results
 docs/         spec, architecture, ADRs, security, research notes, submission answers
 ```

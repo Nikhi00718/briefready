@@ -68,7 +68,9 @@ def client_decides(ctx, link, name, verb):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="msedge")
-    ctx = browser.new_context(viewport={"width": 1360, "height": 860}, device_scale_factor=2)
+    ctx = browser.new_context(viewport={"width": 1360, "height": 860}, device_scale_factor=2, bypass_csp=True)  # only so the toast-hiding style below applies
+    # Toasts are transient; keep them out of the pictures.
+    ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.toast{display:none!important}'; document.head.appendChild(s); });")
     page = ctx.new_page()
     errors = []
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -125,6 +127,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Send for client sign-off").click()
     page.wait_for_timeout(800)
     c, _ = client_decides(ctx, link_in(page, "s"), "Meera Rao", "Sign")
+    c.evaluate("window.scrollTo(0,0)")
     shot(c, "08-sign-page")
     c.get_by_role("button", name="Sign →").click()
     c.wait_for_selector("text=now send it back")
@@ -204,7 +207,11 @@ with sync_playwright() as p:
     page.get_by_role("button", name=re.compile("^Propose all")).click()
     page.wait_for_timeout(400)
     tab(page, "Questions")
+    page.get_by_text(re.compile(r"^\d+\. Last time we agreed")).first.scroll_into_view_if_needed()
+    page.evaluate("window.scrollBy(0, -140)")
     shot(page, "14-memory-questions")
+    page.get_by_role("button", name=re.compile(r"^Share \d+ questions")).click()
+    page.wait_for_timeout(800)
 
     # ── 4. Waiting on clients: move the bakery round back three days (sample data in this browser) ──
     bid = bakery.split("/b/")[1]

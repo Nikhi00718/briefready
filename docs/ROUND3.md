@@ -3,6 +3,12 @@
 Each is a new capability on top of the Round 2 engine, not a visual change. Each lists what it adds,
 how it is built on existing modules, and how we will know it works.
 
+**Update (9 Dec, Round 2 submission):** improvement 1 below and the local part of improvement 2 were
+built before the Round 2 deadline, so they are part of the Round 2 product. The Round 3 list in the
+updated project PDF is now: **(A)** hands-free sending and the encrypted answer relay (the rest of
+improvement 2), **(B)** voice notes and screenshots (improvement 3), and **(C)** client pages in
+Indian languages (section 4 below).
+
 ## 1. Kick-off Pack with client sign-off, and Scope Guard v2 with change orders
 
 **What it adds.** When the brief is ready, the freelancer sends a Kick-off Pack: the agreed brief,
@@ -59,6 +65,21 @@ OCR service (server-side, on request only).
 
 **Measure.** Quote precision stays 100% on audio/image receipts; word error rate on a Hinglish test
 set; BriefBench extended with 10 voice and 10 screenshot cases.
+
+## 4. Client pages in Indian languages
+
+**What it adds.** The client answers questions, signs, approves change orders and pays in Hindi, Tamil,
+Kannada, Telugu, Marathi or Bengali. Question templates, options and the client-page wording are
+translated and reviewed by native speakers; an answer maps back to the same decision and option, so the
+freelancer's brief, quote and receipts stay in their language and stay exact. The agreement shows
+both language versions; the client signs the version they read, and the fingerprint covers both.
+
+**Built on.** Question templates and options as data (`projects/`), the client pages (`AnswerPage`,
+`SignPage`, `InvoicePage`), the link payloads (a language field), Question Critic (per-language rules),
+client memory (remember the client's language).
+
+**Measure.** Answer rate and sign-off rate by language versus English-only links; zero mismatches
+between language versions of an agreement (tested); native-speaker review of every template.
 
 ## Supporting work (needed to prove the above)
 
