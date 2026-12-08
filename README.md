@@ -67,6 +67,14 @@ it is **over the budget**: you learn that before you quote, not after you build.
 every line shows the client's words behind it. Design and evaluation: [docs/QUOTE.md](docs/QUOTE.md) ·
 [ADR-0007](docs/adr/0007-live-rupee-quote.md).
 
+## Client memory
+
+Name the client, and a returning client is recognised from your earlier briefs: what they agreed
+before (payment terms, rounds of changes, who writes the text…) with the receipt, and how they paid.
+One click proposes those terms; the agent then asks "Last time we agreed "50% advance". Same for this
+project?" in one tap. Nothing new is stored: it is worked out from the briefs in your browser.
+Details: [docs/CLIENTS.md](docs/CLIENTS.md) · [ADR-0012](docs/adr/0012-client-memory.md).
+
 ## Waiting on clients
 
 The home page lists everything your clients owe you: answers, a signature, a change-order approval,

@@ -64,6 +64,8 @@ export interface BriefItem {
   edited?: boolean;
   /** Added by a change order the client approved (receipt: their words in the later message). */
   changeOrder?: { id: string; n: number; quote: string };
+  /** Proposed from client memory (docs/CLIENTS.md): agreed with this client in an earlier brief. */
+  memory?: { briefId: string; title: string; receipt: string };
 }
 
 export type SlotStatus = 'settled' | 'unclear' | 'missing' | 'assumed';

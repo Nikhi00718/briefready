@@ -176,6 +176,8 @@ export function applyAnswers(input: Brief, answers: { questionId: string; value:
         continue;
       }
     }
+    // An answer replaces a term proposed from client memory for the same decision.
+    brief.items = brief.items.filter((i) => !(i.slot === slotId && i.memory));
     const parts = question.multi ? v.split(/\s*[,;]\s*/).filter(Boolean) : [v];
     for (const part of parts) {
       const label = question.slot === 'custom' ? `${question.text.replace(/\?$/, '')}: ${part}` : slot?.answerLabel ? slot.answerLabel(part) : part;
@@ -270,7 +272,7 @@ function applyV2Answer(brief: Brief, slot: SlotTemplate, question: Question, raw
   const source = by === 'client' ? 'client-answer' : 'you';
   if (cls.kind === 'clear') {
     // A clear answer replaces any proposal or earlier unclear answer for this decision.
-    brief.items = brief.items.filter((i) => !(i.slot === slot.id && i.source === 'agent'));
+    brief.items = brief.items.filter((i) => !(i.slot === slot.id && (i.source === 'agent' || i.memory)));
     for (const i of brief.items) if (i.slot === slot.id && i.status === 'unclear' && i.source === 'client-answer') i.note = `clarified: ${value}`;
     if (value !== raw) {
       // Record the confirmed standard term through the normal path with the stripped value.

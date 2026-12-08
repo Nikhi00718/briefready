@@ -70,6 +70,7 @@ export {
 } from './signoff';
 export { sha256Hex } from './sha256';
 export { changeOrderDays, deliveryText, requestDelivery, workDays } from './signoff';
+export { applyClientMemory, CARRY_SLOTS, clientKey, clientProfile, paymentSummary, usableTerms, type ClientProfile, type RememberedTerm } from './clients';
 export { NUDGE_AFTER_DAYS, nudgeMessage, PAYMENT_LEAD_DAYS, PAYMENT_REPEAT_DAYS, recordNudge, waitingBoard, waitingOn, type NudgeState, type WaitItem, type WaitKind } from './followups';
 export { COALESCE_MS, diffLines, MAX_VERSIONS, recordVersion, snapshotText, versionStatus, type BriefVersion, type DiffLine } from './history';
 export {

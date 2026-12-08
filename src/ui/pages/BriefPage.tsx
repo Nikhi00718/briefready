@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { aiSecondRead, aiStatus, type AiStatus } from '../../ai/client';
 import {
   changeProjectType,
@@ -12,6 +12,7 @@ import {
   toMarkdown,
   toPlainText,
   toWhatsApp,
+  clientProfile,
   unmarkAgreed,
   waitingOn,
   type Brief,
@@ -27,6 +28,7 @@ import { ReviewSections } from '../components/ReviewSections';
 import { ChangeOrdersPanel, SignoffPanel } from '../components/SignoffPanels';
 import { PaymentPanel } from '../components/PaymentPanel';
 import { WaitingBoard } from '../components/WaitingBoard';
+import { ClientMemoryCard } from '../components/ClientMemory';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
@@ -63,6 +65,9 @@ export function BriefPage({ id }: { id: string }) {
     aiStatus().then(setAi);
   }, []);
 
+  // The other briefs in this browser, for client memory (docs/CLIENTS.md). They do not change while this page is open.
+  const others = useMemo(() => store.list().flatMap((s) => (s.id === id ? [] : [store.get(s.id)].filter((b): b is Brief => b !== null))), [id]);
+
   const update = useCallback((next: Brief) => {
     store.save(next);
     setBrief(next);
@@ -82,6 +87,7 @@ export function BriefPage({ id }: { id: string }) {
   }
 
   const tpl = template(brief.projectType);
+  const memory = clientProfile(others, brief);
   const pct = brief.readiness.total ? Math.round((brief.readiness.settled / brief.readiness.total) * 100) : 0;
   // Open decisions that still move the Live Rupee Quote (falls back to the Gap Map when nothing is priced).
   const drivers = buildQuote(brief).drivers.filter((d) => d.rupees > 0);
@@ -285,6 +291,7 @@ export function BriefPage({ id }: { id: string }) {
 
         {tab === 'review' && (
           <>
+            {memory && <ClientMemoryCard brief={brief} profile={memory} update={update} />}
             {blockers.length > 0 && (
               <div className="notice" style={{ marginBottom: '1rem' }}>
                 <strong>Before you quote:</strong> {blockers.length} open decision{blockers.length === 1 ? '' : 's'} still change the price —{' '}

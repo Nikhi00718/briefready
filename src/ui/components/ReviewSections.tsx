@@ -9,6 +9,7 @@ type Update = (b: Brief) => void;
 function sourceText(i: BriefItem): string {
   if (i.source === 'client-answer') return `client's answer · round ${i.answerRef?.round ?? ''}`;
   if (i.source === 'ai') return 'AI, passed Quote Lock';
+  if (i.memory) return `remembered: ${i.memory.receipt}`;
   if (i.source === 'you') return 'added by you';
   return 'client message';
 }

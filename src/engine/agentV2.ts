@@ -76,7 +76,7 @@ const IMPACT_WORDS: Record<string, string> = { price: 'price', timeline: 'timeli
 export function reasonText(slot: SlotTemplate, options: string[], unlocks: string[], kind: string): string {
   if (kind === 'conflict') return 'The answer and the message disagree; one tap settles which is right.';
   if (kind === 'followup') return 'The answer was still vague; this narrower question pins it down.';
-  if (kind === 'confirm') return 'A standard term proposed instead of an open question; one tap to confirm.';
+  if (kind === 'confirm') return 'A proposed term (your standard, or what this client agreed before) instead of an open question; one tap to confirm.';
   const moves = slot.impacts.map((i) => IMPACT_WORDS[i]).filter(Boolean);
   const bits = [`moves ${[...new Set(moves)].join(' and ')}`, `${substantive(options).length} possible answers`];
   if (unlocks.length) bits.push(`answer also settles: ${unlocks.join(', ')}`);
@@ -179,6 +179,8 @@ export function draftQuestionV2(tpl: ProjectTemplate, slot: SlotTemplate, state:
   const conflict = mine.find((i) => i.status === 'unclear' && i.note?.startsWith('conflict:'));
   const vagueAnswer = mine.find((i) => i.status === 'unclear' && i.note === 'answer-vague');
   const proposed = mine.find((i) => i.status === 'assumption' && i.source === 'agent' && i.note === 'standard');
+  // Client memory (docs/CLIENTS.md): a term agreed with this client before, proposed for this project.
+  const remembered = mine.find((i) => i.status === 'assumption' && i.memory);
   const unclearRule = mine.find((i) => i.status === 'unclear' && i.quote && !i.note?.startsWith('clarified'));
   let kind: NonNullable<Question['kind']> = 'decide';
   let text = slot.question.missing;
@@ -198,6 +200,12 @@ export function draftQuestionV2(tpl: ProjectTemplate, slot: SlotTemplate, state:
     about = vagueAnswer.answerRef?.answer;
     text = `You answered "${about}". Which fits best?`;
     options = vagueAnswer.readings && vagueAnswer.readings.length >= 2 ? [...vagueAnswer.readings] : substantive(slot.question.options);
+    multi = false;
+  } else if (remembered) {
+    kind = 'confirm';
+    const value = remembered.label.replace(/^[^:]{1,40}:\s*/, '');
+    text = `Last time we agreed "${value}". Same for this project?`;
+    options = [`Yes — ${value}`, ...slot.question.options.filter((o) => o !== value)];
     multi = false;
   } else if (proposed && slot.standard) {
     kind = 'confirm';

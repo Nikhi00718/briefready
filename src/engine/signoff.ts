@@ -78,7 +78,9 @@ export function agreementText(brief: Brief, opts: { price?: number; mask?: boole
   if (!terms.length) L.push('- (none yet)');
   for (const t of terms) {
     const receipt = t.quote ? `"${one(t.quote.text)}"` : t.answerRef ? `your answer, round ${t.answerRef.round}` : t.source === 'you' ? 'added by me' : '';
-    L.push(`- ${m(one(t.label))}${t.status === 'assumption' ? ' (my proposal; agreed when you sign)' : receipt ? ` (${m(receipt)})` : ''}`);
+    // No earlier project title here: two clients can share a name, and this text goes to the client.
+    const proposal = t.memory ? ' (as on our earlier project; agreed when you sign)' : ' (my proposal; agreed when you sign)';
+    L.push(`- ${m(one(t.label))}${t.status === 'assumption' ? proposal : receipt ? ` (${m(receipt)})` : ''}`);
   }
   L.push('');
   L.push('PRICE');

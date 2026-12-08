@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, waitingBoard, type Brief, type ProjectType } from '../../engine';
+import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, waitingBoard, clientKey, type Brief, type ProjectType } from '../../engine';
 import { loadRates, store, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
@@ -47,6 +47,11 @@ export function Home() {
   // Waiting-on board: every brief's open requests to the client (docs/FOLLOWUPS.md).
   const full = useMemo(() => new Map(briefs.map((s) => [s.id, store.get(s.id)] as const).filter((e): e is [string, Brief] => e[1] !== null)), [briefs]);
   const waiting = useMemo(() => waitingBoard([...full.values()]), [full]);
+  // Client memory (docs/CLIENTS.md): earlier briefs for the name typed here.
+  const returning = useMemo(() => {
+    const k = clientKey(clientName);
+    return k ? [...full.values()].filter((b) => clientKey(b.clientName) === k).length : 0;
+  }, [clientName, full]);
   const chat = useMemo(() => parseChatExport(text), [text]);
   const [keep, setKeep] = useState<Set<string>>(new Set());
 
@@ -189,6 +194,11 @@ export function Home() {
               <label className="field grow">
                 Client name (optional)
                 <input className="input" value={clientName} onChange={(e) => setClientName(e.target.value)} maxLength={80} />
+                {returning > 0 && (
+                  <span className="hint" role="status">
+                    Returning client: {returning} earlier brief{returning === 1 ? '' : 's'}. What you agreed before will be offered on the brief.
+                  </span>
+                )}
               </label>
               <label className="field grow">
                 Your name (shown to the client)
