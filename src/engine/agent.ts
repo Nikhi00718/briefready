@@ -3,7 +3,7 @@
 // items with receipts, prunes or adds follow-ups, and stops by rule. It never
 // sends anything itself; every share is a user action.
 import { classifyAnswer, stripConfirmation } from './agentV2';
-import { clone, isV2, LINK_DAYS, recompute, selectRound, trace } from './brief';
+import { clone, isV2, LINK_DAYS, logQuote, recompute, selectRound, trace } from './brief';
 import { critique, type CriticIssue } from './critic';
 import { resolveSlot } from './extract';
 import { isExpired, newNonce, type QuestionPayload, type ReplyPayload } from './links';
@@ -217,6 +217,7 @@ export function applyAnswers(input: Brief, answers: { questionId: string; value:
     if (brief.agent.state !== 'stopped') brief.agent.state = 'awaiting-approval';
     selectRound(brief, now);
   }
+  logQuote(brief, 'answers', now);
   return brief;
 }
 

@@ -41,6 +41,7 @@ a clear request, a prompt-injection test, and a WhatsApp chat export.
 | Risk Radar | Flags "unlimited revisions", "until satisfied", "free support forever", "pay after launch" with a safer term |
 | Gap Map | Per-project-type decision checklist (website, app, design, custom) — finds what was never said |
 | Kick-off readiness + quote readiness | Settled/total decisions; which open decisions still change the price |
+| **Live Rupee Quote** | A price range from your own rates from the first message; each open decision shows how many rupees it can move; the range narrows as the client answers; budget fit; a ready quote message with receipts |
 | Clarify Agent | Ranks questions by impact × expected information gain, top 5 per round, max 3 rounds, Stop button, never re-asks |
 | Question Critic | Warns about jargon, double questions, length, leading wording, asking the client for solutions |
 | One-tap answer links | Client answers without login; data travels in the URL fragment; nonce, 14-day expiry, revoke |
@@ -54,6 +55,15 @@ a clear request, a prompt-injection test, and a WhatsApp chat export.
 | Agent Trace | Every step in plain words |
 | Optional AI second read | Gemini / Anthropic / OpenAI-compatible behind one env var; proposals pass Quote Lock |
 | Works offline, installable | Engine runs in the browser; service worker caches the app |
+
+## Live Rupee Quote
+
+Paste the bakery message and BriefReady says **₹18k – ₹70.2k, may exceed the budget "around ₹25k"**,
+and that the number of pages can move the quote by about ₹16.8k. The agent asks the questions worth the
+most rupees first; after one round of answers the range is **₹28.5k – ₹44k**, and with a fixed ₹25k budget
+it is **over the budget**: you learn that before you quote, not after you build. Set your own rates once;
+every line shows the client's words behind it. Design and evaluation: [docs/QUOTE.md](docs/QUOTE.md) ·
+[ADR-0007](docs/adr/0007-live-rupee-quote.md).
 
 ## Clarify Agent v2
 
@@ -79,7 +89,7 @@ src/storage/  BriefStore interface + localStorage adapter
 src/ai/       client for the optional AI second read
 server/       provider-agnostic AI handler (Web Request → Response)
 api/          Vercel function wrapper
-tests/        130+ unit, behaviour, security, agent, BriefBench and AgentBench tests (Vitest)
+tests/        160 unit, behaviour, security, quote, agent, BriefBench and AgentBench tests (Vitest)
 bench/        BriefBench + AgentBench cases and the latest results
 docs/         spec, architecture, ADRs, security, research notes, submission answers
 ```

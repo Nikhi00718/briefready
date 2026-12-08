@@ -110,6 +110,10 @@ What the numbers say, plainly:
 - Dev personas were used while building v2, and two benchmark labels were corrected after the first
   run (documented in `bench/agentbench.json`). Held-out personas were written after v2 and not tuned on.
 
+Update (Live Rupee Quote, docs/QUOTE.md): re-asks of skipped decisions now rank after new questions,
+and a rupee term is added to the score. Current numbers are in [bench/AGENT_RESULTS.md](../bench/AGENT_RESULTS.md);
+v2 without the rupee term now asks 10.2 questions on dev (was 10.0) with the same correctness.
+
 ## 5. What was found and fixed while building v2
 
 | Found | Fix |

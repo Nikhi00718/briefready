@@ -95,6 +95,18 @@ export function setMeta(input: Brief, patch: Partial<Pick<Brief, 'title' | 'note
   return brief;
 }
 
+/** Live Rupee Quote: set the freelancer's own rates (rate id → amount). Unknown ids and bad numbers are dropped. */
+export function setRates(input: Brief, rates: Record<string, number> | undefined, now = new Date()): Brief {
+  const brief = clone(input);
+  if (!rates) delete brief.rates;
+  else {
+    const clean: Record<string, number> = {};
+    for (const [k, v] of Object.entries(rates)) if (/^[\w-]{1,40}$/.test(k) && Number.isFinite(v) && v >= 0 && v <= 1e8) clean[k] = Math.round(v);
+    brief.rates = clean;
+  }
+  return recompute(brief, now);
+}
+
 /** Merge AI proposals through Quote Lock (FR-27, ADR-0002). */
 export function mergeAiProposals(input: Brief, proposals: AiProposal[], now = new Date()): Brief {
   const brief = clone(input);

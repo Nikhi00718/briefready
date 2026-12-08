@@ -584,3 +584,45 @@ label.field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Live Rupee Quote */
+.quote-strip {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem;
+  border: 1px solid var(--accent-m); border-radius: 999px; background: var(--accent-s); color: var(--ink);
+  font: inherit; cursor: pointer;
+}
+.quote-strip:hover { border-color: var(--accent); }
+.quote-strip-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #ff9cc0; }
+.quote-strip-range { font-weight: 650; font-variant-numeric: tabular-nums; }
+.quote .card + .card { margin-top: 1rem; }
+.quote-total { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; margin: 0.25rem 0 0.5rem; }
+.quote-range {
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.qbar { position: relative; height: 34px; margin: 1.4rem 0 0.4rem; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); }
+.qbar-ghost { position: absolute; top: 9px; bottom: 9px; border-radius: 6px; border: 1px dashed var(--faint); }
+.qbar-band { position: absolute; top: 5px; bottom: 5px; border-radius: 7px; background: var(--grad); box-shadow: 0 0 18px rgba(214, 59, 208, 0.45); transition: left 0.5s ease, width 0.5s ease; }
+.qbar-budget { position: absolute; top: -18px; bottom: -4px; width: 2px; background: var(--sage); }
+.qbar-budget span { position: absolute; top: -2px; left: 6px; font-size: 0.7rem; color: var(--sage); white-space: nowrap; }
+.quote-log { list-style: none; padding: 0; margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-variant-numeric: tabular-nums; }
+.quote-log li + li::before { content: '→'; color: var(--faint); margin-right: 1.1rem; }
+.drivers { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.55rem; }
+.drivers li { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr auto auto auto; align-items: center; gap: 0.6rem; }
+.driver-bar { height: 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.driver-bar span { display: block; height: 100%; background: var(--grad); border-radius: 6px; }
+.driver-amt { font-variant-numeric: tabular-nums; font-weight: 600; }
+.quote-lines { width: 100%; border-collapse: collapse; }
+.quote-lines td { padding: 0.6rem 0.4rem; border-top: 1px solid var(--line); vertical-align: top; }
+.quote-lines td.amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.quote-lines tr.total td { border-top: 2px solid var(--line); }
+.quote-lines .receipt { color: var(--sage); margin-top: 0.15rem; }
+.quote-lines ul.detail { margin: 0.25rem 0 0; padding-left: 1rem; }
+.rates { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.6rem 1rem; }
+.rate { display: grid; grid-template-columns: 1fr 7.5rem; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.tag.rupee { font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .drivers li { grid-template-columns: 1fr auto; }
+  .driver-bar { grid-column: 1 / -1; order: 3; }
+  .rate { grid-template-columns: 1fr 6rem; }
+}

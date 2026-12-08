@@ -94,3 +94,41 @@ export function memoryStorage(): Storage {
     setItem: (k, v) => void m.set(k, String(v)),
   };
 }
+
+// The freelancer's own rates for the Live Rupee Quote, per project type. Stays in this browser.
+const RATES_KEY = 'briefready.v1.rates';
+type SavedRates = Partial<Record<Brief['projectType'], Record<string, number>>>;
+
+function readRates(storage: Storage): SavedRates {
+  try {
+    const raw = JSON.parse(storage.getItem(RATES_KEY) ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out: SavedRates = {};
+    for (const [type, rates] of Object.entries(raw)) {
+      if (!['website', 'app', 'design', 'custom'].includes(type) || !rates || typeof rates !== 'object') continue;
+      const clean: Record<string, number> = {};
+      for (const [k, v] of Object.entries(rates as Record<string, unknown>)) if (typeof v === 'number' && Number.isFinite(v) && v >= 0) clean[k] = v;
+      out[type as Brief['projectType']] = clean;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+const ratesStorage = (): Storage => (typeof localStorage !== 'undefined' ? localStorage : memoryStorage());
+
+export function loadRates(type: Brief['projectType'], storage: Storage = ratesStorage()): Record<string, number> | undefined {
+  return readRates(storage)[type];
+}
+
+export function saveRates(type: Brief['projectType'], rates: Record<string, number> | undefined, storage: Storage = ratesStorage()): void {
+  const all = readRates(storage);
+  if (rates) all[type] = rates;
+  else delete all[type];
+  try {
+    storage.setItem(RATES_KEY, JSON.stringify(all));
+  } catch {
+    /* storage full or blocked: rates stay on this brief only */
+  }
+}

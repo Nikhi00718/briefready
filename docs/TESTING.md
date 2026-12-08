@@ -7,6 +7,7 @@
 | Security | no raw-HTML APIs in `src/`, hosting headers, masking in exports, corrupt storage, AI endpoint (method, content type, size, rate limit, key never echoed, prompt wraps data) | `tests/security.test.ts` |
 | Evaluation | BriefBench: 16 labelled requests (8 dev, 8 held-out) against the Round 1 targets; writes `bench/RESULTS.md` | `tests/briefbench.test.ts` |
 | Agent | v2 value model, answer classification (delegated / vague / conflict), standard-term confirmation, repair-first ranking, no repeated wording, Question Critic on generated questions, AgentBench guarantees (no wrong or falsely settled decisions; v2 ≥ v1) | `tests/agent-v2.test.ts` |
+| Quote | Price books match templates; quote ranges for samples; receipts; budget fit; once-only rates; answers never widen the range; rupee value per question; prices never in the client link; rates editing, storage and corrupt storage; quote message; AgentBench guarantees for the rupee term | `tests/pricing.test.ts` |
 | Agent evaluation | AgentBench: 12 messages, 17 simulated personas (dev + held-out), 4 policies; writes `bench/AGENT_RESULTS.md` | `tests/agentbench.test.ts`, `tests/agentbench.ts` |
 | End to end | Manual browser run on the live site: bakery sample → share → client page → answers → reply link → apply; injection sample; mobile width; console free of CSP errors | recorded in the handoff notes |
 

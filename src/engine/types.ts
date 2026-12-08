@@ -96,6 +96,10 @@ export interface Question {
   kind?: 'decide' | 'confirm' | 'conflict' | 'followup';
   /** v2: one-line explanation of why the agent chose it. */
   reason?: string;
+  /** Live Rupee Quote: expected narrowing of the quote range if the client answers (rupees). */
+  rupees?: number;
+  /** Some answers keep the quote within the client's budget and others push it over. */
+  decidesBudget?: boolean;
   /** True when the freelancer changed the wording or options. */
   edited?: boolean;
 }
@@ -171,6 +175,8 @@ export interface AgentStatus {
   order?: 'score' | 'template' | 'random';
   /** Seed for the 'random' order (benchmark only). */
   seed?: number;
+  /** v2: add the rupee value of an answer to a question's score (docs/QUOTE.md). Missing = on. */
+  rupee?: boolean;
 }
 
 export interface RiskFinding {
@@ -240,6 +246,10 @@ export interface Brief {
   aiUsed: boolean;
   /** v2: every question text sent to the client, so wording is never repeated. */
   askLog?: { slot: string; text: string; round: number }[];
+  /** Live Rupee Quote: the freelancer's own rates (rate id → rupees, or percent for 'rush'). Missing = sample rates. */
+  rates?: Record<string, number>;
+  /** Quote range after the message and after each round of answers (docs/QUOTE.md). */
+  quoteLog?: { round: number; lo: number; hi: number; at: string; cause: 'message' | 'answers' }[];
 }
 
 /** An item the AI proposes. It is only a proposal until Quote Lock passes it. */

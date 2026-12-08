@@ -100,19 +100,20 @@ export interface AnswerClass {
   readings?: string[];
 }
 
-interface Interval {
+export interface Interval {
   lo: number;
   hi: number;
 }
 
-function moneyInterval(text: string): Interval | null {
+export function moneyInterval(text: string): Interval | null {
   const qs = findMoney(text);
   if (!qs.length) return null;
   if (qs.length >= 2) return { lo: Math.min(...qs.map((q) => q.value)), hi: Math.max(...qs.map((q) => q.value)) };
   const q = qs[0];
   if (q.approx === 'upper') return { lo: 0, hi: q.value };
   if (q.approx === 'lower') return { lo: q.value, hi: Infinity };
-  if (/\b(?:under|below|less than|upto|up to)\b/i.test(text)) return { lo: 0, hi: q.value };
+  if (/\b(?:fixed|exactly|strict(?:ly)?|firm)\b/i.test(text)) return { lo: q.value, hi: q.value };
+  if (/\b(?:under|below|less than|upto|up to|the most|at most|max(?:imum)?|tak)\b/i.test(text)) return { lo: 0, hi: q.value };
   if (/\b(?:above|over|more than)\b/i.test(text)) return { lo: q.value, hi: Infinity };
   return { lo: q.value * 0.8, hi: q.value * 1.2 };
 }

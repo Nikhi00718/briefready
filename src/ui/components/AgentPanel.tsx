@@ -10,6 +10,7 @@ import {
   editQuestion,
   encodePayload,
   extractPayload,
+  fmtRange,
   LinkError,
   linkFor,
   questionsMessage,
@@ -60,6 +61,11 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
         <div className="qtext">
           {n}. {q.text}
         </div>
+        {q.rupees ? (
+          <span className="tag price rupee" title="Live Rupee Quote: how much this answer is expected to narrow your quote range">
+            {q.slot === 'budget' ? `${fmtRange([q.rupees * 2, q.rupees * 2])} at stake` : `±${fmtRange([q.rupees, q.rupees])}`}
+          </span>
+        ) : null}
         <span className={`tag ${priorityOf(q).tone}`}>{priorityOf(q).label}</span>
       </div>
       {editing ? (

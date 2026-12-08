@@ -2,7 +2,7 @@
 // Agent's questions from a hidden truth the engine never sees; the final brief is
 // scored against that truth. Shared by tests/agentbench.test.ts and the report.
 import bench from '../bench/agentbench.json';
-import { analyze, applyReply, shareRound, type Brief, type ProjectType, type ReplyPayload } from '../src/engine';
+import { analyze, applyReply, buildQuote, shareRound, type Brief, type ProjectType, type ReplyPayload } from '../src/engine';
 import type { LinkQuestion } from '../src/engine/links';
 
 export type Truth = Record<string, 'message' | string[]>;
@@ -25,10 +25,11 @@ export interface Case {
 
 export const CASES = bench.cases as Case[];
 
-export type Policy = { name: string; version: 1 | 2; order: 'score' | 'template' | 'random'; seed?: number };
+export type Policy = { name: string; version: 1 | 2; order: 'score' | 'template' | 'random'; seed?: number; rupee?: boolean };
 
 export const POLICIES: Policy[] = [
-  { name: 'v2 (value of information)', version: 2, order: 'score' },
+  { name: 'v2 + rupee value (Live Quote)', version: 2, order: 'score', rupee: true },
+  { name: 'v2 (value of information)', version: 2, order: 'score', rupee: false },
   { name: 'v1 (Round 2 agent)', version: 1, order: 'score' },
   { name: 'template order', version: 1, order: 'template' },
   { name: 'random order', version: 1, order: 'random', seed: 7 },
@@ -90,6 +91,9 @@ export interface Outcome {
   wrong: number;
   falseSettled: number;
   quoteReady: boolean;
+  /** Share of the starting quote range still open after round 1 / at the end (Live Rupee Quote). */
+  rangeLeft1: number;
+  rangeLeftEnd: number;
   /** correct decisions after each question asked (for the area-under-curve metric) */
   curve: number[];
 }
@@ -131,7 +135,10 @@ export function score(brief: Brief, persona: Persona): Pick<Outcome, 'known' | '
 }
 
 export function run(c: Case, persona: Persona, policy: Policy): Outcome {
-  let b = analyze({ text: c.text, projectType: c.type, agent: { version: policy.version, order: policy.order, seed: policy.seed } });
+  let b = analyze({ text: c.text, projectType: c.type, agent: { version: policy.version, order: policy.order, seed: policy.seed, rupee: policy.rupee } });
+  const width = (x: Brief) => { const t = buildQuote(x).total; return t[1] - t[0]; };
+  const range0 = width(b);
+  let range1 = range0;
   const slotOf = (id: string) => b.questions.find((q) => q.id === id)?.slot ?? '';
   const sim = new SimClient(persona, slotOf);
   let questions = 0;
@@ -156,11 +163,12 @@ export function run(c: Case, persona: Persona, policy: Policy): Outcome {
     const reply: ReplyPayload = { v: 1, b: b.id, r: b.agent.round, n: b.agent.linkNonce!, at: Date.now(), a: answers };
     const before = curve[curve.length - 1];
     b = applyReply(b, reply);
+    if (r === 0) range1 = width(b);
     const after = score(b, persona).correct;
     // spread the round's gain across its questions
     shared.payload.q.forEach((_, k) => curve.push(before + ((after - before) * (k + 1)) / shared.payload.q.length));
   }
-  return { persona: persona.id, policy: policy.name, questions, rounds, ...score(b, persona), curve };
+  return { persona: persona.id, policy: policy.name, questions, rounds, ...score(b, persona), curve, rangeLeft1: range0 > 0 ? range1 / range0 : 1, rangeLeftEnd: range0 > 0 ? width(b) / range0 : 1 };
 }
 
 export interface Summary {
@@ -174,6 +182,8 @@ export interface Summary {
   quoteReadyPct: number;
   correctPerQuestion: number;
   auc: number;
+  rangeLeft1: number;
+  rangeLeftEnd: number;
 }
 
 /** Area under correct-share vs questions, over a fixed budget of 15 questions (3 rounds × 5). */
@@ -200,6 +210,8 @@ export function summarise(policy: Policy, outcomes: Outcome[]): Summary {
     quoteReadyPct: outcomes.filter((o) => o.quoteReady).length / outcomes.length,
     correctPerQuestion: gained / Math.max(1, q),
     auc: sum(auc) / outcomes.length,
+    rangeLeft1: sum((o) => o.rangeLeft1) / outcomes.length,
+    rangeLeftEnd: sum((o) => o.rangeLeftEnd) / outcomes.length,
   };
 }
 

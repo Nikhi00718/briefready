@@ -18,7 +18,7 @@ export {
   AgentError,
   type ReplyCheck,
 } from './agent';
-export { addDeliverable, addItem, editItem, mergeAiProposals, removeDeliverable, removeItem, setDeliverable, setMeta, setScopeFence } from './edits';
+export { addDeliverable, addItem, editItem, mergeAiProposals, removeDeliverable, removeItem, setDeliverable, setMeta, setRates, setScopeFence } from './edits';
 export { critique, MAX_WORDS, type CriticIssue } from './critic';
 export { buildHandoff, currentRound, questionsMessage, toMarkdown, toPlainText, toWhatsApp, understoodMessage } from './export';
 export {
@@ -41,3 +41,6 @@ export { PROJECTS, PROJECT_TYPES, template } from './projects';
 export { detectProjectType } from './detect';
 export { MAX_INPUT_CHARS, findQuote } from './text';
 export { vagueWhy } from './vagueness';
+export { buildQuote, fmtRange, quoteMessage, ratesFor, rupeeValues } from './pricing/quote';
+export { priceBook, PRICE_BOOKS } from './pricing/books';
+export type { Quote, QuoteLine, QuoteDriver, Rate, PriceBook, BudgetFit } from './pricing/types';

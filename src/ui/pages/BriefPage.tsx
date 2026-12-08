@@ -4,6 +4,7 @@ import {
   changeProjectType,
   markAgreed,
   mergeAiProposals,
+  buildQuote,
   priceBlockers,
   PROJECT_TYPES,
   setMeta,
@@ -15,19 +16,21 @@ import {
   type Brief,
   type ProjectType,
 } from '../../engine';
-import { store } from '../../storage/store';
+import { loadRates, store } from '../../storage/store';
 import { AgentPanel } from '../components/AgentPanel';
 import { Markdown } from '../components/Markdown';
 import { MessagePanel } from '../components/MessagePanel';
 import { AgreedScope, DecisionLog, DeliverablesSection, DocumentModal, ExportPanel, ScopeFenceSection, ScopeGuardPanel, TracePanel } from '../components/MoreSections';
+import { QuotePanel, QuoteStrip } from '../components/QuotePanel';
 import { ReviewSections } from '../components/ReviewSections';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
-type Tab = 'review' | 'questions' | 'brief' | 'scope';
+type Tab = 'review' | 'questions' | 'quote' | 'brief' | 'scope';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'review', label: 'Review' },
   { id: 'questions', label: 'Questions' },
+  { id: 'quote', label: 'Quote' },
   { id: 'brief', label: 'Brief' },
   { id: 'scope', label: 'Scope changes' },
 ];
@@ -71,7 +74,9 @@ export function BriefPage({ id }: { id: string }) {
 
   const tpl = template(brief.projectType);
   const pct = brief.readiness.total ? Math.round((brief.readiness.settled / brief.readiness.total) * 100) : 0;
-  const blockers = priceBlockers(brief.slots);
+  // Open decisions that still move the Live Rupee Quote (falls back to the Gap Map when nothing is priced).
+  const drivers = buildQuote(brief).drivers.filter((d) => d.rupees > 0);
+  const blockers = drivers.length ? drivers : priceBlockers(brief.slots);
   const state = brief.agent.state;
   const live = brief.items.filter((i) => i.status !== 'blocked');
   const openUnclear = live.filter((i) => i.status === 'unclear' && !i.note?.startsWith('clarified')).length;
@@ -81,6 +86,7 @@ export function BriefPage({ id }: { id: string }) {
   const counts: Record<Tab, number | null> = {
     review: openUnclear + missing || null,
     questions: state === 'awaiting-client' ? sent : selected || null,
+    quote: null,
     brief: null,
     scope: brief.changeChecks.length || null,
   };
@@ -136,7 +142,7 @@ export function BriefPage({ id }: { id: string }) {
             onChange={(e) => {
               const t = e.target.value as ProjectType;
               if (brief.decisions.length && !window.confirm('Changing the project type re-runs the review and clears the answers recorded so far. Continue?')) return;
-              update(changeProjectType(brief, t));
+              update(changeProjectType(brief, t, new Date(), loadRates(t)));
               toast(`Re-reviewed as ${template(t).label}.`);
             }}
           >
@@ -185,6 +191,7 @@ export function BriefPage({ id }: { id: string }) {
               </>
             )}
           </Menu>
+          <QuoteStrip brief={brief} onOpen={() => open('quote')} />
           <span className="grow" />
           <Menu label="More" align="right">
             {(close) => (
@@ -282,6 +289,12 @@ export function BriefPage({ id }: { id: string }) {
         {tab === 'questions' && (
           <div style={{ maxWidth: 820 }}>
             <AgentPanel brief={brief} update={update} />
+          </div>
+        )}
+
+        {tab === 'quote' && (
+          <div style={{ maxWidth: 900 }}>
+            <QuotePanel brief={brief} update={update} onAsk={() => open('questions')} />
           </div>
         )}
 

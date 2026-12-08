@@ -18,6 +18,9 @@ payloads), `export.ts`. New: version snapshots in `BriefStore`, a rate-card modu
 **Measure.** In user tests, share of "small change" requests that become a paid change order;
 freelancer time from request to reply (< 2 minutes target).
 
+**Added after the Round 2 submission:** the Live Rupee Quote ([QUOTE.md](QUOTE.md)) gives the freelancer
+the rate card this improvement prices change orders from.
+
 ## 2. Hands-free sending: Gmail with passkey approval, an answer relay, and gentle follow-ups
 
 **What it adds.** (a) Send-only Gmail integration: the agent drafts the round's email; every send

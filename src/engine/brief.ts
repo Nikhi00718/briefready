@@ -9,6 +9,8 @@ import { applyMask, findPrivate } from './privacy';
 import { template } from './projects';
 import { draftQuestion, PER_ROUND, rankQuestions } from './questions';
 import { draftQuestionV2, MAX_ASKS_PER_DECISION, MIN_VALUE } from './agentV2';
+import { formatMoney } from './numbers';
+import { buildQuote, fmtRange, rupeeValues } from './pricing/quote';
 import { cleanInput, sentences, uid } from './text';
 import type { Brief, ProjectType, Question, TraceStep } from './types';
 import { scanRisks, scanVagueness } from './vagueness';
@@ -22,7 +24,9 @@ export interface AnalyzeInput {
   /** Reuse an id (used when the project type is changed). */
   id?: string;
   /** Agent settings; defaults to the v2 agent with score ordering. */
-  agent?: { version?: 1 | 2; order?: 'score' | 'template' | 'random'; seed?: number };
+  agent?: { version?: 1 | 2; order?: 'score' | 'template' | 'random'; seed?: number; rupee?: boolean };
+  /** The freelancer's own rates for the Live Rupee Quote (rate id → amount). */
+  rates?: Record<string, number>;
 }
 
 export const MAX_ROUNDS = 3;
@@ -83,7 +87,9 @@ export function analyze(input: AnalyzeInput, now = new Date()): Brief {
       version: input.agent?.version ?? 2,
       order: input.agent?.order ?? 'score',
       seed: input.agent?.seed,
+      rupee: input.agent?.rupee,
     },
+    rates: input.rates ? { ...input.rates } : undefined,
     readiness: { settled: 0, total: 0, label: 'DRAFT' },
     injectionWarning: ex.injection ? ex.injection.text : undefined,
     clientName: input.clientName?.trim() ?? '',
@@ -114,11 +120,24 @@ export function analyze(input: AnalyzeInput, now = new Date()): Brief {
   const out = recompute(brief, now);
   trace(out, 'plan', `Gap Map: ${out.readiness.settled} of ${out.readiness.total} decisions settled.`, 'info', now);
   selectRound(out, now);
+  logQuote(out, 'message', now);
   return out;
 }
 
+/** Record the quote range after the message or a round of answers, so the UI can show it narrowing. */
+export function logQuote(brief: Brief, cause: 'message' | 'answers', now = new Date()): void {
+  const q = buildQuote(brief);
+  const log = (brief.quoteLog ??= []);
+  log.push({ round: brief.agent.round, lo: Math.round(q.total[0]), hi: Math.round(q.total[1]), at: now.toISOString(), cause });
+  if (log.length > 20) log.splice(0, log.length - 20);
+  const before = log.length > 1 ? log[log.length - 2] : undefined;
+  if (cause === 'answers' && before && (before.lo !== log[log.length - 1].lo || before.hi !== log[log.length - 1].hi)) {
+    trace(brief, 'update', `Quote moved from ${fmtRange([before.lo, before.hi])} to ${fmtRange(q.total)} with your rates.`, 'info', now);
+  }
+}
+
 /** Re-run the review on the same text with another project type (FR-2). */
-export function changeProjectType(brief: Brief, type: ProjectType, now = new Date()): Brief {
+export function changeProjectType(brief: Brief, type: ProjectType, now = new Date(), rates?: Record<string, number>): Brief {
   const next = analyze(
     {
       text: brief.original,
@@ -127,7 +146,10 @@ export function changeProjectType(brief: Brief, type: ProjectType, now = new Dat
       id: brief.id,
       clientName: brief.clientName,
       freelancerName: brief.freelancerName,
-      agent: { version: brief.agent.version ?? 1, order: brief.agent.order, seed: brief.agent.seed },
+      agent: { version: brief.agent.version ?? 1, order: brief.agent.order, seed: brief.agent.seed, rupee: brief.agent.rupee },
+      // Rate ids mean different work in each project type, so rates are not carried across; pass the
+      // freelancer's saved rates for the new type instead.
+      rates,
     },
     now,
   );
@@ -222,10 +244,40 @@ function refreshQuestionsV2(brief: Brief): Question[] {
     const slot = tpl.slots.find((s) => s.id === state.id);
     if (!slot) continue;
     const q = draftQuestionV2(tpl, slot, state, brief.items, { ...ctx, asked: askedTexts(state.id) });
+    // A decision the client already skipped is less likely to be answered now (answerability, EVPI):
+    // its re-ask ranks below questions the client has not seen yet.
+    if (askedTexts(state.id).length && !history.some((h) => h.status === 'answered') && q.kind === 'decide') {
+      q.score = Math.round(q.score * SKIPPED_DISCOUNT * 100) / 100;
+      q.reason = `${q.reason ?? ''}${q.reason ? ' · ' : ''}skipped last time, so asked after new questions`;
+    }
     const prev = previous.get(state.id);
     kept.push(prev ? { ...q, id: prev.id, status: 'approved' } : q);
   }
+  addRupeeValue(brief, kept);
   return [...fixed, ...rankQuestions(kept, brief.slots, tpl, brief.agent.order, brief.agent.seed)];
+}
+
+/** Score multiplier for re-asking a decision the client skipped. */
+export const SKIPPED_DISCOUNT = 0.5;
+
+/** Weight of the rupee term: score += RUPEE_WEIGHT × log2(1 + rupees / 1000). */
+export const RUPEE_WEIGHT = 2;
+
+/** Live Rupee Quote: how much each question would narrow the quote, added to its value and its reason. */
+function addRupeeValue(brief: Brief, questions: Question[]): void {
+  const values = rupeeValues(brief);
+  for (const q of questions) {
+    const d = values.get(q.slot);
+    if (!d || d.rupees <= 0) continue;
+    q.rupees = d.rupees;
+    q.decidesBudget = d.decidesBudget;
+    if (brief.agent.rupee !== false) q.score = Math.round((q.score + RUPEE_WEIGHT * Math.log2(1 + d.rupees / 1000)) * 100) / 100;
+    const money =
+      q.slot === 'budget'
+        ? `up to ${formatMoney(d.rupees * 2)} of the quote may run past the budget; this shows whether it is firm`
+        : `could narrow your quote by about ${formatMoney(d.rupees)}${d.decidesBudget ? ' and decides whether it fits the budget' : ''}`;
+    q.reason = q.reason ? `${q.reason} · ${money}` : money;
+  }
 }
 
 function refreshQuestions(brief: Brief): Question[] {

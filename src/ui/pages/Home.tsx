@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, type ProjectType } from '../../engine';
-import { store, type BriefSummary } from '../../storage/store';
+import { loadRates, store, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
 import { Aurora } from '../components/Aurora';
@@ -63,7 +63,11 @@ export function Home() {
       return;
     }
     if (freelancerName) localStorage.setItem('briefready.name', freelancerName);
-    const brief = analyze({ text: input, projectType: type, clientName: clientName || (chat.isExport ? [...keep][0] : ''), freelancerName });
+    const args = { text: input, projectType: type, clientName: clientName || (chat.isExport ? [...keep][0] : ''), freelancerName };
+    let brief = analyze(args);
+    // Use the freelancer's saved rates for this project type in the Live Rupee Quote.
+    const rates = loadRates(brief.projectType);
+    if (rates) brief = analyze({ ...args, rates });
     store.save(brief);
     go(`/b/${brief.id}`);
   }
