@@ -259,6 +259,8 @@ export interface Brief {
   /** The client accepted delivery (docs/INVOICE.md); payment terms count from this day. */
   delivery?: { acceptedAt: string; by: string; agreementN: number };
   invoices?: Invoice[];
+  /** Follow-up reminders you sent (docs/FOLLOWUPS.md): one per waiting item. */
+  nudges?: { key: string; at: string }[];
 }
 
 /** Who gets paid. Kept in the freelancer's browser; copied onto each invoice. */

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, type ProjectType } from '../../engine';
+import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, waitingBoard, type Brief, type ProjectType } from '../../engine';
 import { loadRates, store, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
 import { Aurora } from '../components/Aurora';
+import { WaitingBoard } from '../components/WaitingBoard';
 import { timeAgo, useToast } from '../util';
 
 type Filter = 'all' | 'review' | 'client' | 'ready';
@@ -43,6 +44,9 @@ export function Home() {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [briefs, setBriefs] = useState<BriefSummary[]>(() => store.list());
+  // Waiting-on board: every brief's open requests to the client (docs/FOLLOWUPS.md).
+  const full = useMemo(() => new Map(briefs.map((s) => [s.id, store.get(s.id)] as const).filter((e): e is [string, Brief] => e[1] !== null)), [briefs]);
+  const waiting = useMemo(() => waitingBoard([...full.values()]), [full]);
   const chat = useMemo(() => parseChatExport(text), [text]);
   const [keep, setKeep] = useState<Set<string>>(new Set());
 
@@ -243,6 +247,15 @@ export function Home() {
           <p>A one-tap answer link, no login. Answers become confirmed items.</p>
         </div>
       </section>
+
+      <WaitingBoard
+        items={waiting}
+        briefs={full}
+        onUpdate={(b) => {
+          store.save(b);
+          setBriefs(store.list());
+        }}
+      />
 
       <section id="briefs" className="section">
         <div className="section-head">

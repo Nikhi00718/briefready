@@ -67,6 +67,14 @@ it is **over the budget**: you learn that before you quote, not after you build.
 every line shows the client's words behind it. Design and evaluation: [docs/QUOTE.md](docs/QUOTE.md) ·
 [ADR-0007](docs/adr/0007-live-rupee-quote.md).
 
+## Waiting on clients
+
+The home page lists everything your clients owe you: answers, a signature, a change-order approval,
+delivery acceptance, payment. After a few quiet days, **Draft a reminder** writes one polite message
+with the same link ("Just checking in on the 5 quick questions… 'Not sure' is a fine answer"). You send
+it yourself; one reminder per item, weekly for an unpaid invoice. Details: [docs/FOLLOWUPS.md](docs/FOLLOWUPS.md) ·
+[ADR-0011](docs/adr/0011-waiting-board-and-followups.md).
+
 ## From delivery to payment
 
 Tick what you delivered and the client accepts it in one tap. The invoice is built from what they

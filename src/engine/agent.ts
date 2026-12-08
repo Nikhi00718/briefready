@@ -88,6 +88,13 @@ export function shareRound(input: Brief, origin = '', now = new Date()): { brief
   return { brief, payload: payloadFor(brief, approved) };
 }
 
+/** The live round's link payload (same round and one-time code), to send the link again; none when no round is waiting. */
+export function currentRoundPayload(brief: Brief): QuestionPayload | undefined {
+  if (brief.agent.state !== 'awaiting-client' || !brief.agent.linkNonce) return undefined;
+  const sent = brief.questions.filter((x) => x.status === 'sent' && x.round === brief.agent.round);
+  return sent.length ? payloadFor(brief, sent) : undefined;
+}
+
 function payloadFor(brief: Brief, questions: Question[]): QuestionPayload {
   const tpl = template(brief.projectType);
   return {

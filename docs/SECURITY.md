@@ -38,6 +38,7 @@
 | T16 | Invoice link changed to pay someone else | invoice | The invoice text is fingerprinted; the amount and UPI ID used by the pay button must be the ones printed in that text; the page tells the client to check the payee name in their UPI app. Residual: anyone can craft a whole new invoice link, as with any UPI request | `tests/invoice.test.ts` |
 | T17 | Money handled by the app | invoice | None is: payment goes from the client's UPI app to the freelancer; the app only builds a `upi://pay` link and records "paid" when the freelancer says so | design |
 | T18 | Version history fills browser storage or is tampered with | storage | Agreement text only, 20 versions per brief, deleted with the brief and on wipe; on a full store, keep first and latest five; damaged entries ignored. Residual: the freelancer can edit their own stored history; the client's evidence is the signed text in their sent message | `tests/history.test.ts` |
+| T19 | Reminders used to pester the client, or a reminder carries a different link | follow-ups | One reminder per item (invoices: weekly), offered only after quiet days; drafted, never sent by the app; the link is rebuilt from the stored request (same round or agreement, same one-time code), so it cannot point elsewhere; expired links are not reminded | `tests/followups.test.ts` |
 | T12 | Freelancer sends something they did not approve | agent | Nothing is sent by the app; every share is a user action (copy, open WhatsApp, open link) | e2e |
 
 ## Headers (vercel.json)

@@ -13,6 +13,7 @@ import {
   toPlainText,
   toWhatsApp,
   unmarkAgreed,
+  waitingOn,
   type Brief,
   type ProjectType,
 } from '../../engine';
@@ -25,6 +26,7 @@ import { QuotePanel, QuoteStrip } from '../components/QuotePanel';
 import { ReviewSections } from '../components/ReviewSections';
 import { ChangeOrdersPanel, SignoffPanel } from '../components/SignoffPanels';
 import { PaymentPanel } from '../components/PaymentPanel';
+import { WaitingBoard } from '../components/WaitingBoard';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
@@ -265,6 +267,12 @@ export function BriefPage({ id }: { id: string }) {
             </button>
           </div>
         )}
+
+        {/* Shown when a reminder is due or a link expired; the full list is on the home page. */}
+        {(() => {
+          const due = waitingOn(brief).filter((i) => i.nudge.state === 'ready' || i.nudge.state === 'expired');
+          return due.length ? <WaitingBoard items={due} briefs={new Map([[brief.id, brief]])} onUpdate={update} title="Waiting on the client" showTitles={false} /> : null;
+        })()}
 
         <div className="tabs" role="tablist" aria-label="Brief sections">
           {TABS.map((t) => (

@@ -40,6 +40,11 @@ interface (sync adapter). New: OAuth (Gmail send scope only), WebAuthn, a small 
 
 **Measure.** Answer rate per round and time to answers versus Round 2 links; zero sends without a passkey signature (tested).
 
+**Status (9 Dec):** (c) gentle follow-ups and the local part of (d), a waiting-on board across briefs,
+are built ([FOLLOWUPS.md](FOLLOWUPS.md), [ADR-0011](adr/0011-waiting-board-and-followups.md)). Still to
+do: (a) Gmail sending with passkey approval and (b) the encrypted answer relay, which also gives (d)
+its cross-device sync; both need a Google OAuth app and a storage service.
+
 ## 3. Voice notes and chat screenshots as input, with timestamped receipts
 
 **What it adds.** Freelancers in India often get requirements as WhatsApp voice notes and
