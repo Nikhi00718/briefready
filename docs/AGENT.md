@@ -87,3 +87,42 @@ Each policy runs up to 3 rounds. Metrics (per CLAM, UoT, GATE/OPEN):
 - **efficiency** — correct decisions per question asked; and area under correct-vs-questions.
 
 Policies compared at equal limits: `v1` (Round 2 agent), `v2`, `template-order`, `random-order`.
+
+## 4. Results
+
+From `npm run agentbench` (full table: [bench/AGENT_RESULTS.md](../bench/AGENT_RESULTS.md)).
+
+| Split | Policy | Correct decisions | Wrong | "Not sure" recorded as settled | Questions | Quote-ready |
+| --- | --- | --- | --- | --- | --- | --- |
+| dev (12 personas) | **v2** | **99.3%** | **0** | **0** | 10.0 | **100%** |
+| dev | v1 | 98.6% | 2 | 12 | 9.7 | 83.3% |
+| dev | template order | 98.6% | 2 | 12 | 9.3 | 83.3% |
+| held-out (5 personas, not tuned) | **v2** | **84.3%** | **0** | **0** | 9.0 | 40% |
+| held-out | v1 | 82.4% | 1 | 7 | 8.0 | 40% |
+
+What the numbers say, plainly:
+- v2's gain is **correctness and safety**: it never records a wrong value or a "not sure" as a decision,
+  on both splits, and catches contradictions and vague answers (contradicting and vague personas reach
+  full marks with v2, not with v1).
+- v2 asks **about the same number of questions**, a little more on held-out, because it spends some on
+  repairs. Plain template order has the best speed metric (area under curve 0.819 vs v2 0.808 overall),
+  so "value ordering" did not make the agent faster on this set.
+- Dev personas were used while building v2, and two benchmark labels were corrected after the first
+  run (documented in `bench/agentbench.json`). Held-out personas were written after v2 and not tuned on.
+
+## 5. What was found and fixed while building v2
+
+| Found | Fix |
+| --- | --- |
+| Answerability discount pushed an important decision (website address) below the asking threshold | Threshold uses importance (impact × information gain); answerability only orders |
+| "Quote-ready" looked only at price and dropped timeline decisions | Quote-critical = price, timeline or scope |
+| Look/style weighted 1 even in design projects, where the look is the deliverable | Per-project-type impact weights (design: look = 2) |
+| The conflict question ranked 6th and missed the round | Repair questions (conflict, then follow-up) rank first |
+| Conflict wording "Which is right?" was flagged as leading by our own Question Critic | Reworded to "Which one should I use?" |
+
+## 6. Code map
+
+`src/engine/agentV2.ts` (value, lookahead, answer classification, conflict detection, drafting),
+`src/engine/brief.ts` (`refreshQuestionsV2`, `proposeStandards`, `selectRoundV2`),
+`src/engine/agent.ts` (`applyV2Answer`, ask log), templates' `answerability` / `standard` /
+`impactWeights`, tests in `tests/agent-v2.test.ts`, benchmark in `tests/agentbench.ts` + `bench/agentbench.json`.

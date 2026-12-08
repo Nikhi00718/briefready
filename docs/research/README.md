@@ -12,6 +12,19 @@ with the design decisions BriefReady takes from it. This page connects them into
 | 5 | [Gao et al., ALCE citations](05-gao-2023-alce-citations.md) | EMNLP 2023 | Evidence must be extracted with the fact; a citation gate raises trust; metrics for receipts |
 | 6 | [K C et al., Demystifying feature requests](06-kc-2025-feature-requests.md) | RE 2025 | LLM "missing info" precision ≈ 0.58 → missing items come from a checklist; spans not strings; ask goal first |
 
+## Second review (Round 3 prep): eight papers on clarifying-question agents
+
+| # | Paper | Venue | What it changed in the Clarify Agent (v2, docs/AGENT.md) |
+| --- | --- | --- | --- |
+| 7 | [Rao & Daumé, EVPI](07-rao-2018-evpi.md) | ACL 2018 | Value = expected usefulness of the answer; answerability; evaluate against sets of good questions |
+| 8 | [Kuhn et al., CLAM](08-kuhn-2023-clam.md) | 2023 | Ask selectively; penalise needless questions; simulated users with privileged information |
+| 9 | [Li et al., GATE](09-li-2023-gate.md) | 2023 | Low-effort yes/no confirmations; users contradict themselves; measure speed of settling |
+| 10 | [Andukuri et al., STaR-GATE](10-andukuri-2024-star-gate.md) | COLM 2024 | Persona styles + controls; an agent that only asks fails; never fill from un-elicited info |
+| 11 | [Zhang et al., future turns](11-zhang-2025-future-turns.md) | ICLR 2025 | Judge questions by the outcome after the answer; "Overton" defaults instead of asking |
+| 12 | [Hu et al., UoT](12-hu-2024-uncertainty-of-thoughts.md) | NeurIPS 2024 | One-step lookahead (follow-ups unlocked/pruned); partial answers; SR/MSC/MCL metrics |
+| 13 | [Handa et al., OPEN](13-handa-2024-open.md) | 2024 | Explicit state beats transcripts; never repeat a question in the same words |
+| 14 | [Mu et al., ClarifyGPT](14-mu-2023-clarifygpt.md) | FSE 2024 | Never ask what the input already answers; simulation is optimistic |
+
 ## Five findings that shape the product
 
 1. **Dictionary checks work only for some kinds of vagueness.** Femmer et al. measured 0.70–0.96

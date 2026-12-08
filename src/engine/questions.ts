@@ -102,6 +102,8 @@ export function rankQuestions(
   return [...questions].sort(
     (a, b) =>
       Number(b.slot === 'goal') - Number(a.slot === 'goal') ||
+      // v2: repair a decision the client already engaged with before opening new ones.
+      repairRank(b) - repairRank(a) ||
       b.score - a.score ||
       Number(status.get(b.slot) === 'unclear') - Number(status.get(a.slot) === 'unclear') ||
       (order.get(a.slot) ?? 99) - (order.get(b.slot) ?? 99),
@@ -116,4 +118,9 @@ function hash(s: string): number {
     h = Math.imul(h, 0x01000193);
   }
   return h >>> 0;
+}
+
+/** v2 repair priority: conflicts first, then follow-ups to vague answers (v1 questions have no kind). */
+function repairRank(q: Question): number {
+  return q.kind === 'conflict' ? 2 : q.kind === 'followup' ? 1 : 0;
 }

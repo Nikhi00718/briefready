@@ -55,6 +55,21 @@ a clear request, a prompt-injection test, and a WhatsApp chat export.
 | Optional AI second read | Gemini / Anthropic / OpenAI-compatible behind one env var; proposals pass Quote Lock |
 | Works offline, installable | Engine runs in the browser; service worker caches the app |
 
+## Clarify Agent v2
+
+The question agent was rebuilt after a second literature review (eight papers on clarifying-question
+agents, read in full) and is measured on **AgentBench**, a set of simulated clients with hidden true
+answers (clear, unsure, vague, contradicting, skipping). v2 ranks questions by the value of the answer,
+treats "Not sure" as a request to propose (never as a decision), catches answers that contradict the
+message, proposes your standard terms for low-impact decisions, never repeats a question word for word,
+and stops once the quote can be written. Result on dev / held-out personas: wrong decisions 2 → 0 and
+1 → 0, "not sure" recorded as decided 12 → 0 and 7 → 0, at about the same number of questions.
+Design, results and limits: [docs/AGENT.md](docs/AGENT.md) · [ADR-0006](docs/adr/0006-clarify-agent-v2.md).
+
+```powershell
+npm run agentbench
+```
+
 ## How it is built
 
 ```
@@ -64,8 +79,8 @@ src/storage/  BriefStore interface + localStorage adapter
 src/ai/       client for the optional AI second read
 server/       provider-agnostic AI handler (Web Request → Response)
 api/          Vercel function wrapper
-tests/        111+ unit, behaviour, security and BriefBench tests (Vitest)
-bench/        BriefBench labelled cases and the latest results
+tests/        130+ unit, behaviour, security, agent, BriefBench and AgentBench tests (Vitest)
+bench/        BriefBench + AgentBench cases and the latest results
 docs/         spec, architecture, ADRs, security, research notes, submission answers
 ```
 

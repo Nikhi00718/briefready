@@ -95,7 +95,10 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
         </div>
       )}
       <div className="row mt small">
-        <span className="why grow">Why: {q.why}</span>
+        <span className="why grow">
+          Why: {q.why}
+          {q.reason && <span className="tiny muted" style={{ display: 'block' }}>Chosen because: {q.reason}</span>}
+        </span>
         {editable && !editing && (
           <>
             <button className="btn sm ghost" onClick={() => setEditing(true)}>

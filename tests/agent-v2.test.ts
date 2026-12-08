@@ -153,3 +153,12 @@ describe('AgentBench guarantees (simulated clients)', () => {
     }
   });
 });
+
+describe('repair questions come first', () => {
+  it('a conflict on the budget is in the next round, ahead of new questions', () => {
+    let b = analyze({ text: BAKERY });
+    b = answerRound(b, (slot, o) => (slot === 'budget' ? 'Under ₹15k' : slot === 'revisions' ? SUGGEST_OPTION : o[0]));
+    const round = b.questions.filter((q) => q.status === 'approved');
+    expect(round[0].kind).toBe('conflict');
+  });
+});

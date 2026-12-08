@@ -21,3 +21,12 @@ every named improvement, but changes how parts are built, based on the literatur
 Nothing from the Round 1 "never" list changed: the app never states a fact without a quote, never
 reads an inbox, never re-asks an answered question, never promises a price or date, and never sends
 anything without the freelancer's action.
+
+## After the Round 2 submission: Clarify Agent v2
+
+| # | Round 2 agent | Agent v2 | Why |
+| --- | --- | --- | --- |
+| 12 | Every answer became a confirmed decision | Answers are classified first: clear, delegated ("Not sure"), vague or conflicting with the message; only clear answers become decisions ([ADR-0006](adr/0006-clarify-agent-v2.md)) | Li et al. (users contradict themselves), UoT (partial answers); AgentBench: v1 recorded 12 "not sure" answers as settled on dev personas |
+| 13 | Rounds filled up to 5 questions | Only questions worth asking (importance ≥ 3); stop at quote-ready; standard terms proposed and confirmed in one tap | Kuhn et al. (needless questions), Zhang et al. ("Overton" defaults), STaR-GATE |
+| 14 | Unanswered questions returned with the same words | No client sees the same question text twice; a decision is asked at most twice | Handa et al. (OPEN) user complaints |
+| 15 | No measurement of the agent | AgentBench: simulated clients with hidden answers, dev + held-out, four policies (`npm run agentbench`) | CLAM, STaR-GATE, Zhang et al. evaluate with simulated users |

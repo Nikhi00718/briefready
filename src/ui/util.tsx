@@ -195,7 +195,10 @@ export function Menu({ label, children, primary, align = 'left' }: { label: Reac
 }
 
 /** Plain-language priority for a question, instead of the raw score. */
-export function priorityOf(q: { slot: string; impacts: Impact[] }): { label: string; tone: 'price' | 'kickoff' | 'nice' | 'first' } {
+export function priorityOf(q: { slot: string; impacts: Impact[]; kind?: string }): { label: string; tone: 'price' | 'kickoff' | 'nice' | 'first' } {
+  if (q.kind === 'conflict') return { label: 'Answer conflicts', tone: 'price' };
+  if (q.kind === 'followup') return { label: 'Follow-up', tone: 'kickoff' };
+  if (q.kind === 'confirm') return { label: 'Confirm your term', tone: 'nice' };
   if (q.slot === 'goal') return { label: 'Asked first', tone: 'first' };
   if (q.impacts.includes('price')) return { label: 'Affects price', tone: 'price' };
   if (q.impacts.includes('timeline')) return { label: 'Affects timeline', tone: 'price' };
