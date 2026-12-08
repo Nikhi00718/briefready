@@ -173,6 +173,15 @@ export function pendingAgreement(brief: Brief, kind: Agreement['kind'] = 'brief'
     .find((a) => a.kind === kind && !a.signed && !a.declined && !a.revoked && (changeOrderId === undefined || a.changeOrderId === changeOrderId));
 }
 
+/**
+ * The title printed in a sent text ("AGREEMENT: …", "CHANGE ORDER 2: …", "DELIVERY: …"). The client's
+ * page shows this, not the brief's current title, so the heading matches the text even after a rename.
+ */
+export function titleInText(text: string): string | undefined {
+  const m = /^(?:AGREEMENT|CHANGE ORDER \d+|DELIVERY): (.+)$/.exec(text.split('\n', 1)[0]);
+  return m?.[1];
+}
+
 function request(brief: Brief, a: Agreement): SignRequest {
   return {
     v: 1,
@@ -182,7 +191,7 @@ function request(brief: Brief, a: Agreement): SignRequest {
     n: a.nonce,
     h: a.hash,
     e: Date.parse(a.expires),
-    t: brief.title.slice(0, 140) || 'Brief',
+    t: (titleInText(a.text) ?? brief.title).slice(0, 140) || 'Brief',
     ...(brief.freelancerName ? { f: brief.freelancerName.slice(0, 80) } : {}),
     ...(brief.clientName ? { c: brief.clientName.slice(0, 80) } : {}),
     d: a.text,

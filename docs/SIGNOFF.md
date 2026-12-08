@@ -25,6 +25,10 @@ budget**.
 Requests and replies live in the URL fragment (ADR-0003): no server stores them. The client's own
 sent message contains the fingerprint, so both sides keep the same evidence.
 
+The client's page is headed with the title printed in the text it shows ("AGREEMENT: …"), not the
+brief's current title, so a link sent again after a rename still matches what the client reads.
+Invoices do the same with their "For: …" line.
+
 After signing, **changes since signed** compares the agreement text now with the signed text, line
 by line; work added by an approved change order is not listed (its own signature covers it).
 

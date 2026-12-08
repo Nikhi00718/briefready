@@ -273,7 +273,9 @@ export interface InvoiceRequest {
 }
 
 export function invoiceRequest(brief: Brief, inv: Invoice): InvoiceRequest {
-  return { v: 1, no: inv.number, t: brief.title.slice(0, 140) || 'Invoice', d: inv.text, h: inv.hash, pa: inv.payee.upi, pn: inv.payee.name, am: inv.due, due: Date.parse(inv.dueAt), ...(inv.msme ? { m: 1 as const } : {}) };
+  // The project as printed on the invoice ("For: …"), so the page heading matches the text after a rename.
+  const printed = /^For: (.+)$/m.exec(inv.text)?.[1];
+  return { v: 1, no: inv.number, t: (printed ?? brief.title).slice(0, 140) || 'Invoice', d: inv.text, h: inv.hash, pa: inv.payee.upi, pn: inv.payee.name, am: inv.due, due: Date.parse(inv.dueAt), ...(inv.msme ? { m: 1 as const } : {}) };
 }
 
 export function validateInvoiceRequest(raw: unknown): InvoiceRequest {

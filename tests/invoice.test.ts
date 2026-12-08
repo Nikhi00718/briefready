@@ -164,3 +164,12 @@ describe('evidence pack', () => {
     expect(evidencePack(b)).toContain('paid ₹25,500');
   });
 });
+
+describe('invoice title', () => {
+  it('the client invoice page names the project as printed on the invoice, even after a rename', () => {
+    const b = createInvoice(signedBrief(), PAYEE, { number: 'INV-1' });
+    const renamed = { ...b, title: 'Smile Care website' };
+    expect(invoiceRequest(renamed, renamed.invoices![0]).t).toBe(b.title);
+    expect(b.invoices![0].text).toContain(`For: ${b.title}`);
+  });
+});

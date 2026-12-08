@@ -18,8 +18,10 @@ import {
   editChangeOrder,
   encodePayload,
   revokeAgreement,
+  requestFor,
   rupees,
   sendChangeOrder,
+  setMeta,
   setRates,
   sha256Hex,
   signReply,
@@ -254,5 +256,28 @@ describe('extra days per change order', () => {
     expect(changeOrderDays(old)).toBeUndefined();
     expect(changeOrderText(b, old)).not.toContain('EXTRA TIME');
     expect(changeOrderText(b, old)).not.toContain('working day');
+  });
+});
+
+describe('the title the client sees', () => {
+  it('a link sent again after a rename keeps the title of the text that was sent', async () => {
+    const { brief } = createSignoff(analyze({ text: CLEAR_WEBSITE }), { price: 25500 });
+    const renamed = setMeta(brief, { title: 'Smile Care website' });
+    const req = requestFor(renamed, 1)!;
+    expect(req.d.split('\n')[0]).toBe('AGREEMENT: Dental clinic website');
+    expect(req.t).toBe('Dental clinic website');
+    expect(validateSignRequest(await roundTrip(req)).t).toBe('Dental clinic website');
+  });
+  it('change orders and delivery requests too', async () => {
+    let { brief } = await signed(analyze({ text: CLEAR_WEBSITE }));
+    brief = checkChange(brief, 'Can you also add an online store?');
+    brief = draftChangeOrder(brief, brief.changeChecks[0].id);
+    const sent = sendChangeOrder(brief, brief.changeOrders![0].id);
+    const renamed = setMeta(sent.brief, { title: 'Smile Care website' });
+    expect(requestFor(renamed, sent.request.a)!.t).toBe('Dental clinic website');
+    // A new request after the rename carries the new title in its text and its heading.
+    const fresh = createSignoff(renamed, {});
+    expect(fresh.request.t).toBe('Smile Care website');
+    expect(fresh.request.d.split('\n')[0]).toBe('AGREEMENT: Smile Care website');
   });
 });
