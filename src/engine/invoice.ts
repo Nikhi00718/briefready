@@ -12,7 +12,7 @@ import { maskText } from './privacy';
 import { buildQuote } from './pricing/quote';
 import { sha256Hex } from './sha256';
 import { rupees, signedAgreement } from './signoff';
-import { uid } from './text';
+import { localDay, uid } from './text';
 import type { Brief, Invoice, PayeeProfile } from './types';
 
 export const MSME_MAX_DAYS = 45;
@@ -22,7 +22,7 @@ export const UDYAM_RE = /^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/;
 export const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
 const one = (s: string) => s.replace(/\s+/g, ' ').trim();
-const day = (iso: string) => iso.slice(0, 10);
+const day = (iso: string) => localDay(iso);
 
 export interface ProfileCheck {
   ok: boolean;

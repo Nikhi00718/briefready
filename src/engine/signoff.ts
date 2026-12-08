@@ -11,7 +11,7 @@ import { buildQuote, priceEffect, ratesFor } from './pricing/quote';
 import type { Effect, Rate } from './pricing/types';
 import { template } from './projects';
 import { sha256Hex } from './sha256';
-import { uid } from './text';
+import { localDay, uid } from './text';
 import type { Agreement, Brief, ChangeOrder, ChangeOrderLine } from './types';
 
 export const SIGN_DAYS = 14;
@@ -144,7 +144,7 @@ export function changeOrderText(brief: Brief, co: ChangeOrder, mask = true): str
   L.push(`CHANGE ORDER ${co.n}: ${one(brief.title)}`);
   L.push(
     base
-      ? `Adds to the agreement signed by ${one(base.signed!.name)} on ${base.signed!.at.slice(0, 10)} (fingerprint ${base.hash.slice(0, 12)})`
+      ? `Adds to the agreement signed by ${one(base.signed!.name)} on ${localDay(base.signed!.at)} (fingerprint ${base.hash.slice(0, 12)})`
       : `Adds to the brief (version ${brief.version}); not yet signed`,
   );
   L.push('');
@@ -378,7 +378,7 @@ export function deliveryText(brief: Brief, now = new Date(), mask = true): strin
   const signed = signedAgreement(brief);
   const L: string[] = [];
   L.push(`DELIVERY: ${one(brief.title)}`);
-  L.push(`Delivered on ${now.toISOString().slice(0, 10)}${signed ? ` for the agreement signed by ${one(signed.signed!.name)} on ${signed.signed!.at.slice(0, 10)} (fingerprint ${signed.hash.slice(0, 12)})` : ''}`);
+  L.push(`Delivered on ${localDay(now)}${signed ? ` for the agreement signed by ${one(signed.signed!.name)} on ${localDay(signed.signed!.at)} (fingerprint ${signed.hash.slice(0, 12)})` : ''}`);
   L.push('');
   L.push('WHAT WAS DELIVERED');
   const dels = brief.deliverables.filter((d) => d.text.trim());

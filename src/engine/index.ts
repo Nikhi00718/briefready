@@ -40,7 +40,7 @@ export { priceBlockers } from './gapMap';
 export { maskText } from './privacy';
 export { PROJECTS, PROJECT_TYPES, template } from './projects';
 export { detectProjectType } from './detect';
-export { MAX_INPUT_CHARS, findQuote } from './text';
+export { MAX_INPUT_CHARS, findQuote, localDay } from './text';
 export { vagueWhy } from './vagueness';
 export { buildQuote, fmtRange, quoteMessage, ratesFor, rupeeValues } from './pricing/quote';
 export { priceBook, PRICE_BOOKS } from './pricing/books';

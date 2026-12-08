@@ -2,6 +2,7 @@
 // client-facing "what I understood" summary, questions as a chat message, and a
 // Build Handoff for builders or AI coding tools.
 import { maskText } from './privacy';
+import { localDay } from './text';
 import { template } from './projects';
 import type { Brief, BriefItem, Question } from './types';
 
@@ -102,7 +103,7 @@ export function toMarkdown(b: Brief, opts: ExportOptions = {}): string {
   if (b.decisions.length) {
     L.push('## Decision log');
     L.push('');
-    for (const d of b.decisions) L.push(`- Round ${d.round} · ${slotLabel(b, d.slot)}: **${d.answer}** (${d.by === 'client' ? 'client' : 'recorded by you'}, ${d.at.slice(0, 10)})`);
+    for (const d of b.decisions) L.push(`- Round ${d.round} · ${slotLabel(b, d.slot)}: **${d.answer}** (${d.by === 'client' ? 'client' : 'recorded by you'}, ${localDay(d.at)})`);
     L.push('');
   }
   if (b.notes.trim()) {

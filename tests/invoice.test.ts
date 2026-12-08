@@ -13,6 +13,7 @@ import {
   encodePayload,
   evidencePack,
   invoiceRequest,
+  localDay,
   lateStatus,
   markPaid,
   reminderMessage,
@@ -171,5 +172,14 @@ describe('invoice title', () => {
     const renamed = { ...b, title: 'Smile Care website' };
     expect(invoiceRequest(renamed, renamed.invoices![0]).t).toBe(b.title);
     expect(b.invoices![0].text).toContain(`For: ${b.title}`);
+  });
+});
+
+describe('dates in documents', () => {
+  it('use the local calendar date, not UTC (an invoice made at 02:57 IST on 9 Dec says 9 Dec)', () => {
+    const lateNight = new Date(2026, 11, 9, 2, 57); // local time, whatever the machine's zone
+    expect(localDay(lateNight)).toBe('2026-12-09');
+    const b = createInvoice(signedBrief(), PAYEE, { number: 'INV-1' }, lateNight);
+    expect(b.invoices![0].text).toContain('Date: 2026-12-09');
   });
 });

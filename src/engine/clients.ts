@@ -8,7 +8,7 @@ import { clone, recompute, trace } from './brief';
 import { lateStatus } from './invoice';
 import { template } from './projects';
 import { rupees, signedAgreement } from './signoff';
-import { uid } from './text';
+import { localDay, uid } from './text';
 import type { Brief, BriefItem } from './types';
 
 /**
@@ -54,11 +54,7 @@ export function clientKey(name: string | undefined): string {
   return k.length >= 3 ? k : '';
 }
 
-/** The local calendar date (what the freelancer saw), not the UTC one. */
-const day = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const day = (iso: string) => localDay(iso);
 const one = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 function receiptOf(i: BriefItem, b: Brief): string {

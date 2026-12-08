@@ -150,3 +150,12 @@ export function uid(prefix: string): string {
   counter += 1;
   return `${prefix}_${Date.now().toString(36)}${counter}`;
 }
+
+/**
+ * The calendar date where the app runs (YYYY-MM-DD), not the UTC date: a document made at 02:00 IST
+ * on 9 Dec must say 9 Dec, not 8 Dec.
+ */
+export function localDay(at: string | Date): string {
+  const d = typeof at === 'string' ? new Date(at) : at;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
