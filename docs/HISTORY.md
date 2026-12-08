@@ -7,7 +7,7 @@ signed, and shows a line diff between any two. "Compare with the signed version"
 disputes start with: what changed after the client agreed?
 
 Demo (clear dental-clinic sample): version 1 is the first review → send for sign-off at ₹25,500
-(version 2, marked "Sent for sign-off", later "Signed by …") → rename the project (version 3, "Edited:
+(version 2, marked "Sent for sign-off", later "Signed by …") → rename the project (version 3, "Changed:
 AGREEMENT: Smile Care website") → the diff shows one line out, one line in, with the unchanged lines
 folded.
 
@@ -21,7 +21,7 @@ folded.
 | An edit undone within the window removes the merged version | No empty "changed and changed back" versions |
 | A version sent for sign-off is never merged or dropped | Its text must stay exactly as sent; its SHA-256 matches the agreement's fingerprint, which is how the tab marks it sent or signed |
 | At most 20 versions per brief; the first one and every sent one are kept | Browser storage is small (about 5 MB for the whole app) |
-| What changed: the last trace step since the previous version, else the first changed line | A label you can read in the list without opening the diff |
+| What changed: the first line added or removed ("Changed: …", "Added: …", "Removed: …") | A label you can read in the list without opening the diff; read from the text, because the latest step in the brief's log is often an action that did not change the text |
 
 The diff is a longest-common-subsequence line diff (`diffLines`, at most 600 lines per side), shown
 with two lines of context and the rest folded ("… 33 unchanged lines").

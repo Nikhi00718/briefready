@@ -48,8 +48,8 @@ describe('recordVersion', () => {
     const later = setMeta(b2, { title: 'Smile Care clinic website' });
     h = recordVersion(h, later, new Date(at(2).getTime() + COALESCE_MS + 1));
     expect(h.map((v) => v.n)).toEqual([1, 2, 3]);
-    // No trace step for a title edit: the label names the first changed line.
-    expect(h[2].cause).toBe('Edited: AGREEMENT: Smile Care clinic website');
+    // The label is read from the text: the first changed line.
+    expect(h[2].cause).toBe('Changed: AGREEMENT: Smile Care clinic website');
     // Back to version 2's text within the window: version 3 goes away.
     expect(recordVersion(h, b2, new Date(at(2).getTime() + COALESCE_MS + 60_000)).map((v) => v.n)).toEqual([1, 2]);
   });

@@ -12,7 +12,7 @@ export interface BriefVersion {
   at: string;
   /** The brief's own version counter when the snapshot was taken. */
   v: number;
-  /** What changed, from the brief's trace (or "Edited"). */
+  /** What changed: the first line added or removed ("Changed: …", "Added: …", "Removed: …"). */
   cause: string;
   text: string;
   hash: string;
@@ -36,16 +36,19 @@ function sentHashes(brief: Brief): Set<string> {
   return new Set((brief.agreements ?? []).filter((a) => a.kind === 'brief').map((a) => a.hash));
 }
 
-/** What changed: the latest trace step since the last version, or else the first changed line. */
-function causeSince(brief: Brief, since: string | undefined, before: string, after: string): string {
-  const steps = brief.trace.filter((t) => !since || t.at > since);
-  const last = steps[steps.length - 1];
-  if (last) return last.text.replace(/\s+/g, ' ').slice(0, 160);
+/**
+ * What changed, read from the text itself: the first line added (or removed). The brief's trace is not
+ * used, because its latest step is often an action that did not change the agreement text.
+ */
+function causeOf(before: string, after: string): string {
   const d = diffLines(before, after);
   const add = d.find((x) => x.op === 'add' && x.text.trim());
   const del = d.find((x) => x.op === 'del' && x.text.trim());
   const line = (x: DiffLine) => x.text.replace(/^[-\d.\s]+/, '').replace(/\s+/g, ' ').slice(0, 100);
-  return add ? `Edited: ${line(add)}` : del ? `Removed: ${line(del)}` : 'Edited';
+  if (add && del) return `Changed: ${line(add)}`;
+  if (add) return `Added: ${line(add)}`;
+  if (del) return `Removed: ${line(del)}`;
+  return 'Edited';
 }
 
 /**
@@ -63,9 +66,9 @@ export function recordVersion(history: readonly BriefVersion[], brief: Brief, no
     const prev = history[history.length - 2];
     // Merged back to the version before: the edit was undone.
     if (prev.hash === hash) return history.slice(0, -1);
-    return [...history.slice(0, -1), { ...last, at, text, hash, cause: causeSince(brief, prev.at, prev.text, text) }];
+    return [...history.slice(0, -1), { ...last, at, text, hash, cause: causeOf(prev.text, text) }];
   }
-  const next = [...history, { n: (last?.n ?? 0) + 1, at, v: brief.version, cause: last ? causeSince(brief, last.at, last.text, text) : 'First version', text, hash }];
+  const next = [...history, { n: (last?.n ?? 0) + 1, at, v: brief.version, cause: last ? causeOf(last.text, text) : 'First version', text, hash }];
   while (next.length > MAX_VERSIONS) {
     // Drop the oldest version that was never sent; keep the first one as the starting point.
     const i = next.findIndex((h, k) => k > 0 && !sent.has(h.hash));
