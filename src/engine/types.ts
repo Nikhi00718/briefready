@@ -256,13 +256,53 @@ export interface Brief {
   agreements?: Agreement[];
   /** Change orders drafted from Scope Guard checks and priced from the freelancer's rates. */
   changeOrders?: ChangeOrder[];
+  /** The client accepted delivery (docs/INVOICE.md); payment terms count from this day. */
+  delivery?: { acceptedAt: string; by: string; agreementN: number };
+  invoices?: Invoice[];
+}
+
+/** Who gets paid. Kept in the freelancer's browser; copied onto each invoice. */
+export interface PayeeProfile {
+  name: string;
+  /** UPI ID (VPA), e.g. name@okbank. */
+  upi: string;
+  /** Udyam registration number (micro/small enterprise), e.g. UDYAM-KR-03-0012345. */
+  udyam?: string;
+  gstin?: string;
+  /** RBI Bank Rate in percent, for the late-payment interest estimate (MSMED Act, Section 16). */
+  bankRate?: number;
+}
+
+export interface Invoice {
+  id: string;
+  number: string;
+  issuedAt: string;
+  /** Payment days counted from delivery acceptance (or from issue when not accepted in the app). */
+  dueDays: number;
+  dueAt: string;
+  basis: 'acceptance' | 'issue';
+  lines: { label: string; amount: number }[];
+  subtotal: number;
+  gstRate: number;
+  gst: number;
+  advance: number;
+  /** Amount the client pays now: subtotal + GST − advance received. */
+  due: number;
+  payee: PayeeProfile;
+  /** Udyam-registered: MSMED Act payment terms are printed and late interest is estimated. */
+  msme: boolean;
+  text: string;
+  hash: string;
+  status: 'issued' | 'paid';
+  paid?: { at: string; amount: number; ref: string };
+  reminders?: string[];
 }
 
 /** One exact text sent for approval: the agreed brief, or a change order. */
 export interface Agreement {
   /** 1, 2, 3 … in the order sent. */
   n: number;
-  kind: 'brief' | 'change';
+  kind: 'brief' | 'change' | 'delivery';
   changeOrderId?: string;
   at: string;
   /** The exact text the client sees and signs. */

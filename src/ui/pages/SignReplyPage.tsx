@@ -42,12 +42,14 @@ export function SignReplyPage({ payload }: { payload: string }) {
   if (!reply || !brief || !check) return <p className="muted">Opening the reply…</p>;
   const a = brief.agreements?.find((x) => x.n === reply.a);
   const co = a?.changeOrderId ? brief.changeOrders?.find((c) => c.id === a.changeOrderId) : undefined;
-  const what = co ? `change order ${co.n}` : `agreement ${reply.a}`;
+  const isDelivery = a?.kind === 'delivery';
+  const what = co ? `change order ${co.n}` : isDelivery ? 'the delivery' : `agreement ${reply.a}`;
+  const did = co ? 'approved' : isDelivery ? 'accepted' : 'signed';
 
   return (
     <div className="card" style={{ maxWidth: 760, margin: '0 auto' }}>
       <h2>
-        {reply.d === 'approve' ? `${reply.name} ${co ? 'approved' : 'signed'} ${what}` : `${reply.name} asked for changes to ${what}`} · “{brief.title}”
+        {reply.d === 'approve' ? `${reply.name} ${did} ${what}` : `${reply.name} asked for changes to ${what}`} · “{brief.title}”
       </h2>
       <p className="small muted">{new Date(reply.at).toLocaleString()}</p>
       {reply.note && <div className="notice">“{reply.note}”</div>}
@@ -68,11 +70,11 @@ export function SignReplyPage({ payload }: { payload: string }) {
               className="btn primary big"
               onClick={() => {
                 store.save(applySignReply(brief, reply));
-                toast(reply.d === 'approve' ? `Recorded: ${what} ${co ? 'approved' : 'signed'} by ${reply.name}.` : 'Change request recorded.');
+                toast(reply.d === 'approve' ? `Recorded: ${what} ${did} by ${reply.name}.` : 'Change request recorded.');
                 go(`/b/${brief.id}`);
               }}
             >
-              {reply.d === 'approve' ? (co ? 'Record approval' : 'Record signature') : 'Record change request'}
+              {reply.d === 'approve' ? (co ? 'Record approval' : isDelivery ? 'Record acceptance' : 'Record signature') : 'Record change request'}
             </button>
             <a className="btn" href={`#/b/${brief.id}`}>
               Not now

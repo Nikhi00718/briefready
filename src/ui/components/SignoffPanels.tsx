@@ -31,12 +31,14 @@ async function linkOf(req: SignRequest): Promise<string> {
 }
 
 function inviteText(req: SignRequest, link: string): string {
+  if (req.k === 'delivery')
+    return `Hi${req.c ? ' ' + req.c : ''}! The work for "${req.t}" is delivered. Please check the delivery list and accept it in one tap (no sign-in): ${link}`;
   return req.k === 'change'
     ? `Hi${req.c ? ' ' + req.c : ''}! Here is the change order for "${req.t}" with the price for the extra work. Please open it, check it and approve it in one tap (no sign-in): ${link}`
     : `Hi${req.c ? ' ' + req.c : ''}! Here is our agreement for "${req.t}": what I will deliver, the price and what is not included. Please read it and sign in one tap (no sign-in needed): ${link}`;
 }
 
-function ShareLink({ req }: { req: SignRequest }) {
+export function ShareLink({ req }: { req: SignRequest }) {
   const toast = useToast();
   const [link, setLink] = useState<string | null>(null);
   useEffect(() => {

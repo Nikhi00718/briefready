@@ -24,16 +24,18 @@ import { AgreedScope, DecisionLog, DeliverablesSection, DocumentModal, ExportPan
 import { QuotePanel, QuoteStrip } from '../components/QuotePanel';
 import { ReviewSections } from '../components/ReviewSections';
 import { ChangeOrdersPanel, SignoffPanel } from '../components/SignoffPanels';
+import { PaymentPanel } from '../components/PaymentPanel';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
-type Tab = 'review' | 'questions' | 'quote' | 'brief' | 'scope';
+type Tab = 'review' | 'questions' | 'quote' | 'brief' | 'scope' | 'payment';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'review', label: 'Review' },
   { id: 'questions', label: 'Questions' },
   { id: 'quote', label: 'Quote' },
   { id: 'brief', label: 'Brief' },
   { id: 'scope', label: 'Scope changes' },
+  { id: 'payment', label: 'Payment' },
 ];
 
 export function BriefPage({ id }: { id: string }) {
@@ -90,6 +92,7 @@ export function BriefPage({ id }: { id: string }) {
     quote: null,
     brief: null,
     scope: brief.changeChecks.length || null,
+    payment: (brief.invoices ?? []).filter((i) => i.status !== 'paid').length || null,
   };
 
   function open(t: Tab) {
@@ -290,6 +293,12 @@ export function BriefPage({ id }: { id: string }) {
         {tab === 'questions' && (
           <div style={{ maxWidth: 820 }}>
             <AgentPanel brief={brief} update={update} />
+          </div>
+        )}
+
+        {tab === 'payment' && (
+          <div style={{ maxWidth: 900 }}>
+            <PaymentPanel brief={brief} update={update} />
           </div>
         )}
 

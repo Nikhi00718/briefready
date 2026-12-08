@@ -197,12 +197,12 @@ export function newNonce(): string {
 }
 
 /** Build a full link for this origin. */
-export function linkFor(kind: 'a' | 'r' | 's' | 'k', encoded: string, base: string): string {
+export function linkFor(kind: 'a' | 'r' | 's' | 'k' | 'i', encoded: string, base: string): string {
   return `${base.replace(/#.*$/, '')}#/${kind}/${encoded}`;
 }
 
 /** Pull the payload out of a pasted link or raw code. */
-export function extractPayload(input: string, kind: 'a' | 'r' | 's' | 'k'): string | null {
+export function extractPayload(input: string, kind: 'a' | 'r' | 's' | 'k' | 'i'): string | null {
   const t = input.trim();
   const m = t.match(new RegExp(`#/${kind}/([A-Za-z0-9._%-]+)`));
   if (m) return m[1];

@@ -41,6 +41,7 @@ a clear request, a prompt-injection test, and a WhatsApp chat export.
 | Risk Radar | Flags "unlimited revisions", "until satisfied", "free support forever", "pay after launch" with a safer term |
 | Gap Map | Per-project-type decision checklist (website, app, design, custom) — finds what was never said |
 | Kick-off readiness + quote readiness | Settled/total decisions; which open decisions still change the price |
+| **Delivery to payment** | The client accepts delivery in one tap; the invoice bills exactly what they approved (signed price + change orders − advance), paid by UPI with one tap or a QR code; with a Udyam number it states MSMED Act terms, estimates late interest and drafts reminders; an evidence pack collects every fingerprinted approval |
 | **Client sign-off + change orders** | The client signs the exact agreement in one tap (name, time, SHA-256 fingerprint of the text); later "small changes" become change orders priced from your rates and approved the same way; edits after signing are shown as changes since signed |
 | **Live Rupee Quote** | A price range from your own rates from the first message; each open decision shows how many rupees it can move; the range narrows as the client answers; budget fit; a ready quote message with receipts |
 | Clarify Agent | Ranks questions by impact × expected information gain, top 5 per round, max 3 rounds, Stop button, never re-asks |
@@ -65,6 +66,16 @@ most rupees first; after one round of answers the range is **₹28.5k – ₹44k
 it is **over the budget**: you learn that before you quote, not after you build. Set your own rates once;
 every line shows the client's words behind it. Design and evaluation: [docs/QUOTE.md](docs/QUOTE.md) ·
 [ADR-0007](docs/adr/0007-live-rupee-quote.md).
+
+## From delivery to payment
+
+Tick what you delivered and the client accepts it in one tap. The invoice is built from what they
+signed: ₹25,500 agreed + ₹16,000 change order − ₹12,750 advance = **₹28,750**, due 15 days from acceptance.
+They open the invoice link and tap **Pay ₹28,750 with UPI** (or scan the QR code); the money goes straight
+to your UPI ID. Registered on Udyam? The invoice states your MSMED Act rights (payment within 45 days;
+after that, interest at three times the RBI bank rate), and if they pay late the app counts the days,
+estimates the interest, drafts the reminder, and exports an evidence pack with every fingerprinted approval.
+Details: [docs/INVOICE.md](docs/INVOICE.md) · [ADR-0009](docs/adr/0009-invoice-upi-msmed.md).
 
 ## Client sign-off and change orders
 
@@ -99,12 +110,12 @@ src/storage/  BriefStore interface + localStorage adapter
 src/ai/       client for the optional AI second read
 server/       provider-agnostic AI handler (Web Request → Response)
 api/          Vercel function wrapper
-tests/        180+ unit, behaviour, security, quote, sign-off, agent, BriefBench and AgentBench tests (Vitest)
+tests/        195+ unit, behaviour, security, quote, sign-off, invoice, agent, BriefBench and AgentBench tests (Vitest)
 bench/        BriefBench + AgentBench cases and the latest results
 docs/         spec, architecture, ADRs, security, research notes, submission answers
 ```
 
-Stack: TypeScript, React 19, Vite 8, Vitest, Vercel (static + one function). Two runtime dependencies.
+Stack: TypeScript, React 19, Vite 8, Vitest, Vercel (static + one function). Runtime libraries: React and a QR encoder (loaded only on the invoice page).
 Design and reasons: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [ADRs](docs/adr).
 
 ## Research behind the design

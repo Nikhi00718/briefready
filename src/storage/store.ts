@@ -132,3 +132,40 @@ export function saveRates(type: Brief['projectType'], rates: Record<string, numb
     /* storage full or blocked: rates stay on this brief only */
   }
 }
+
+// The freelancer's payee details for invoices (name, UPI ID, Udyam, GSTIN, bank rate). Stays in this browser.
+const PAYEE_KEY = 'briefready.v1.payee';
+
+export function loadPayee(storage: Storage = ratesStorage()): Partial<import('../engine').PayeeProfile> {
+  try {
+    const raw = JSON.parse(storage.getItem(PAYEE_KEY) ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out: Partial<import('../engine').PayeeProfile> = {};
+    for (const k of ['name', 'upi', 'udyam', 'gstin'] as const) if (typeof raw[k] === 'string') out[k] = raw[k].slice(0, 120);
+    if (typeof raw.bankRate === 'number' && Number.isFinite(raw.bankRate)) out.bankRate = raw.bankRate;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function savePayee(p: Partial<import('../engine').PayeeProfile>, storage: Storage = ratesStorage()): void {
+  try {
+    storage.setItem(PAYEE_KEY, JSON.stringify(p));
+  } catch {
+    /* storage blocked */
+  }
+}
+
+/** Next invoice number across every brief in this browser: INV-<year>-<nnn>. */
+export function nextInvoiceNumber(briefStore: BriefStore = store, now = new Date()): string {
+  const year = now.getFullYear();
+  let max = 0;
+  for (const s of briefStore.list()) {
+    for (const inv of briefStore.get(s.id)?.invoices ?? []) {
+      const m = inv.number.match(new RegExp(`^INV-${year}-([0-9]+)$`));
+      if (m) max = Math.max(max, Number(m[1]));
+    }
+  }
+  return `INV-${year}-${String(max + 1).padStart(3, '0')}`;
+}

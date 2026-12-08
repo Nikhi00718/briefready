@@ -9,6 +9,7 @@ export type Route =
   | { name: 'reply'; payload: string }
   | { name: 'sign'; payload: string }
   | { name: 'signed'; payload: string }
+  | { name: 'invoice'; payload: string }
   | { name: 'how' }
   | { name: 'notfound' };
 
@@ -21,6 +22,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'r' && parts[1]) return { name: 'reply', payload: parts.slice(1).join('/') };
   if (parts[0] === 's' && parts[1]) return { name: 'sign', payload: parts.slice(1).join('/') };
   if (parts[0] === 'k' && parts[1]) return { name: 'signed', payload: parts.slice(1).join('/') };
+  if (parts[0] === 'i' && parts[1]) return { name: 'invoice', payload: parts.slice(1).join('/') };
   if (parts[0] === 'how') return { name: 'how' };
   return { name: 'notfound' };
 }

@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import { lazy, Suspense, type MouseEvent } from 'react';
 import { AnswerPage } from './pages/AnswerPage';
 import { BriefPage } from './pages/BriefPage';
 import { Home } from './pages/Home';
@@ -9,9 +9,12 @@ import { SignReplyPage } from './pages/SignReplyPage';
 import { useRoute } from './router';
 import { Icon, Logo, ToastProvider } from './util';
 
+// The client invoice page carries the QR encoder; load it only when an invoice link is opened.
+const InvoicePage = lazy(() => import('./pages/InvoicePage').then((m) => ({ default: m.InvoicePage })));
+
 export function App() {
   const route = useRoute();
-  const clientView = route.name === 'answer' || route.name === 'sign';
+  const clientView = route.name === 'answer' || route.name === 'sign' || route.name === 'invoice';
   const inBriefs = route.name === 'brief' || route.name === 'reply' || route.name === 'signed';
 
   // Already on the start page: scroll to the list instead of jumping to the top.
@@ -63,6 +66,11 @@ export function App() {
           {route.name === 'reply' && <ReplyPage key={route.payload} payload={route.payload} />}
           {route.name === 'sign' && <SignPage key={route.payload} payload={route.payload} />}
           {route.name === 'signed' && <SignReplyPage key={route.payload} payload={route.payload} />}
+          {route.name === 'invoice' && (
+            <Suspense fallback={<div className="client muted">Opening…</div>}>
+              <InvoicePage key={route.payload} payload={route.payload} />
+            </Suspense>
+          )}
           {route.name === 'how' && <HowPage />}
           {route.name === 'notfound' && (
             <div className="card">

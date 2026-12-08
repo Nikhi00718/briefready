@@ -19,7 +19,7 @@ const MAX_TEXT = 12000;
 
 export interface SignRequest {
   v: 1;
-  k: 'brief' | 'change';
+  k: 'brief' | 'change' | 'delivery';
   b: string;
   /** Agreement number. */
   a: number;
@@ -224,7 +224,7 @@ export function changesSinceSigned(brief: Brief): { signed?: Agreement; added: s
 export function validateSignRequest(raw: unknown): SignRequest {
   const o = obj(raw);
   if (o.v !== 1) throw new LinkError('This link was made by a newer version of BriefReady.');
-  if (o.k !== 'brief' && o.k !== 'change') throw new LinkError('Invalid link (kind).');
+  if (o.k !== 'brief' && o.k !== 'change' && o.k !== 'delivery') throw new LinkError('Invalid link (kind).');
   const r: SignRequest = {
     v: 1,
     k: o.k,
@@ -298,6 +298,11 @@ export function applySignReply(input: Brief, r: SignReply, now = new Date()): Br
     return brief;
   }
   a.signed = { name: r.name, at, receivedAt: now.toISOString() };
+  if (a.kind === 'delivery') {
+    brief.delivery = { acceptedAt: at, by: r.name, agreementN: a.n };
+    trace(brief, 'approve', `${r.name} accepted delivery (fingerprint ${a.hash.slice(0, 12)}). Payment terms count from today.`, 'info', now);
+    return brief;
+  }
   if (co) {
     co.status = 'approved';
     for (const l of co.lines) {
@@ -320,6 +325,38 @@ export function applySignReply(input: Brief, r: SignReply, now = new Date()): Br
   brief.version += 1;
   trace(brief, 'approve', `${r.name} signed agreement ${a.n} (fingerprint ${a.hash.slice(0, 12)}). The brief is AGREED.`, 'info', now);
   return recompute(brief, now);
+}
+
+// ── delivery ───────────────────────────────────────────────────────────────
+
+/** The delivery note the client accepts: what was delivered against what was agreed. */
+export function deliveryText(brief: Brief, now = new Date(), mask = true): string {
+  const m = (s: string) => (mask ? maskText(s) : s);
+  const signed = signedAgreement(brief);
+  const L: string[] = [];
+  L.push(`DELIVERY: ${one(brief.title)}`);
+  L.push(`Delivered on ${now.toISOString().slice(0, 10)}${signed ? ` for the agreement signed by ${one(signed.signed!.name)} on ${signed.signed!.at.slice(0, 10)} (fingerprint ${signed.hash.slice(0, 12)})` : ''}`);
+  L.push('');
+  L.push('WHAT WAS DELIVERED');
+  const dels = brief.deliverables.filter((d) => d.text.trim());
+  dels.forEach((d, i) => L.push(`${d.done ? '[x]' : '[ ]'} ${i + 1}. ${m(one(d.text))}${d.done ? '' : ' (not yet delivered)'}`));
+  if (!dels.length) L.push('- (nothing listed)');
+  L.push('');
+  const terms = brief.items.find((i) => i.slot === 'paymentTerms' && i.status === 'confirmed');
+  if (terms) L.push(`Payment terms: ${m(one(terms.label.replace(/^Payment terms: /, '')))}`);
+  L.push('By accepting, you confirm the work marked [x] was delivered as agreed. Payment terms count from the day you accept.');
+  return L.join('\n').slice(0, MAX_TEXT);
+}
+
+/** Ask the client to accept delivery. A previous unanswered delivery request is withdrawn. */
+export function requestDelivery(input: Brief, now = new Date()): { brief: Brief; request: SignRequest } {
+  const brief = clone(input);
+  for (const a of brief.agreements ?? []) if (a.kind === 'delivery' && !a.signed && !a.declined) a.revoked = true;
+  const a = push(brief, 'delivery', deliveryText(brief, now), now, {});
+  const done = brief.deliverables.filter((d) => d.text.trim() && d.done).length;
+  const all = brief.deliverables.filter((d) => d.text.trim()).length;
+  trace(brief, 'send', `Asked the client to accept delivery: ${done} of ${all} items marked delivered (fingerprint ${a.hash.slice(0, 12)}).`, 'wait', now);
+  return { brief, request: request(brief, a) };
 }
 
 // ── change orders ──────────────────────────────────────────────────────────

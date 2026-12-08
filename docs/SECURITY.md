@@ -30,11 +30,13 @@
 | T7 | Abuse of the AI endpoint (cost, DoS) | function | POST only, JSON only, 8,000-char cap, per-IP rate limit, 20 s provider timeout, output size cap, generic errors | `tests/server.test.ts` |
 | T8 | Key leakage | function | Key read from server env only; never returned, never logged; no client-side key option | code review + `tests/server.test.ts` |
 | T9 | Clickjacking | hosting | `frame-ancestors 'none'`, `X-Frame-Options: DENY` | header check |
-| T10 | Supply chain | build | Two runtime dependencies (react, react-dom); `npm audit` in CI; lockfile committed | CI |
+| T10 | Supply chain | build | Three runtime libraries (react, react-dom, qrcode-generator, the last lazy-loaded on the invoice page only) plus a font package; versions pinned in the lockfile; `npm audit` in CI | CI |
 | T11 | Data loss / unwanted retention in the browser | storage | Versioned schema with safe parse; one-click wipe; delete per brief | `tests/storage.test.ts` |
 | T13 | Client signs a text other than the one sent (edited link) | sign-off | The request carries the SHA-256 fingerprint of its text; the client page refuses a text whose fingerprint differs; rendered as plain text | `tests/signoff.test.ts` |
 | T14 | Forged, replayed or stale signature recorded | sign-off | Reply must match the brief, the agreement number, a 128-bit one-time code and the fingerprint; expiry 14 days; withdraw; one record per agreement; preview before recording | `tests/signoff.test.ts` |
 | T15 | A typed name is taken as proof of identity | sign-off | Stated in the UI and docs/SIGNOFF.md: a record of approval, not a certified e-signature | docs |
+| T16 | Invoice link changed to pay someone else | invoice | The invoice text is fingerprinted; the amount and UPI ID used by the pay button must be the ones printed in that text; the page tells the client to check the payee name in their UPI app. Residual: anyone can craft a whole new invoice link, as with any UPI request | `tests/invoice.test.ts` |
+| T17 | Money handled by the app | invoice | None is: payment goes from the client's UPI app to the freelancer; the app only builds a `upi://pay` link and records "paid" when the freelancer says so | design |
 | T12 | Freelancer sends something they did not approve | agent | Nothing is sent by the app; every share is a user action (copy, open WhatsApp, open link) | e2e |
 
 ## Headers (vercel.json)

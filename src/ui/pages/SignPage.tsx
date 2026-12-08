@@ -39,7 +39,8 @@ export function SignPage({ payload }: { payload: string }) {
   }
   if (!req) return <div className="client muted">Opening…</div>;
 
-  const what = req.k === 'change' ? 'change order' : 'agreement';
+  const what = req.k === 'change' ? 'change order' : req.k === 'delivery' ? 'delivery' : 'agreement';
+  const verb = req.k === 'brief' ? 'Sign' : req.k === 'delivery' ? 'Accept delivery' : 'Approve';
 
   async function finish(decision: 'approve' | 'changes') {
     try {
@@ -47,7 +48,7 @@ export function SignPage({ payload }: { payload: string }) {
       const link = linkFor('k', await encodePayload(r), baseUrl());
       const message =
         decision === 'approve'
-          ? `I ${req!.k === 'change' ? 'approve the change order' : 'sign the agreement'} for "${req!.t}" (fingerprint ${fp(req!.h)}). — ${r.name}\n\nOpen to record it: ${link}`
+          ? `I ${req!.k === 'change' ? 'approve the change order' : req!.k === 'delivery' ? 'accept the delivery' : 'sign the agreement'} for "${req!.t}" (fingerprint ${fp(req!.h)}). — ${r.name}\n\nOpen to record it: ${link}`
           : `I'd like changes to the ${what} for "${req!.t}": ${note.trim() || '(no note)'} — ${r.name}\n\nOpen to see it: ${link}`;
       setDone({ message, approved: decision === 'approve' });
       window.scrollTo(0, 0);
@@ -60,7 +61,7 @@ export function SignPage({ payload }: { payload: string }) {
     return (
       <div className="client">
         <div className="qcard">
-          <h1 style={{ marginTop: 0 }}>{done.approved ? (req.k === 'change' ? 'Approved — now send it back' : 'Signed — now send it back') : 'Your request is ready — send it back'}</h1>
+          <h1 style={{ marginTop: 0 }}>{done.approved ? `${req.k === 'brief' ? 'Signed' : req.k === 'delivery' ? 'Accepted' : 'Approved'} — now send it back` : 'Your request is ready — send it back'}</h1>
           <p>One last step: it reaches {req.f ?? 'the sender'} only when you send this message. Nothing was saved on any server.</p>
           <div className="row mt" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
             <a className="btn primary big wa" href={whatsappUrl(done.message)} target="_blank" rel="noopener noreferrer">
@@ -80,10 +81,16 @@ export function SignPage({ payload }: { payload: string }) {
 
   return (
     <div className="client">
-      <h1>{req.k === 'change' ? `Change order for ${req.t}` : `Agreement for ${req.t}`}</h1>
+      <h1>{req.k === 'change' ? `Change order for ${req.t}` : req.k === 'delivery' ? `Delivery of ${req.t}` : `Agreement for ${req.t}`}</h1>
       {req.f && <p className="muted small">From {req.f}</p>}
       <p className="small">
-        Please read it. {req.k === 'change' ? 'Approving adds this work and price to what you already agreed.' : 'Signing means you agree to this exact version.'} You can also ask for changes.
+        Please read it.{' '}
+        {req.k === 'change'
+          ? 'Approving adds this work and price to what you already agreed.'
+          : req.k === 'delivery'
+            ? 'Accepting confirms the items marked [x] were delivered as agreed; payment terms count from today.'
+            : 'Signing means you agree to this exact version.'}{' '}
+        You can also ask for changes.
       </p>
       {error && <div className="notice bad">{error}</div>}
       <pre className="agreement">{req.d}</pre>
@@ -98,11 +105,11 @@ export function SignPage({ payload }: { payload: string }) {
           </label>
           <label className="row mt small" style={{ gap: '0.5rem', alignItems: 'flex-start' }}>
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-            <span>I have read this {what} and agree to this exact version.</span>
+            <span>{req.k === 'delivery' ? 'I have checked this delivery list and confirm the items marked [x] were delivered.' : `I have read this ${what} and agree to this exact version.`}</span>
           </label>
           <div className="row mt" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
             <button className="btn primary big" disabled={!agree || !name.trim() || Boolean(error)} onClick={() => finish('approve')}>
-              {req.k === 'change' ? 'Approve' : 'Sign'} →
+              {verb} →
             </button>
             <button className="btn ghost" onClick={() => setAsking(true)}>
               Ask for changes
