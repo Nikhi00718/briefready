@@ -4,6 +4,7 @@ import {
   buildQuote,
   changesSinceSigned,
   createSignoff,
+  changeOrderDays,
   draftChangeOrder,
   editChangeOrder,
   encodePayload,
@@ -13,6 +14,7 @@ import {
   revokeAgreement,
   rupees,
   sendChangeOrder,
+  workDays,
   signedAgreement,
   type Brief,
   type ChangeOrder,
@@ -161,19 +163,26 @@ export function SignoffPanel({ brief, update }: { brief: Brief; update: Update }
 }
 
 function ChangeOrderCard({ brief, co, update }: { brief: Brief; co: ChangeOrder; update: Update }) {
-  const [draft, setDraft] = useState(() => co.lines.map((l) => ({ label: l.label, amount: String(l.amount) })));
+  const [draft, setDraft] = useState(() => co.lines.map((l) => ({ label: l.label, amount: String(l.amount), days: l.days === undefined ? '' : String(l.days) })));
   const editable = co.status === 'draft' || co.status === 'declined';
   const pending = pendingAgreement(brief, 'change', co.id);
   const done = brief.agreements?.find((a) => a.changeOrderId === co.id && (a.signed || a.declined) && !a.revoked && a.n === Math.max(...brief.agreements!.filter((x) => x.changeOrderId === co.id).map((x) => x.n)));
   const total = co.lines.reduce((s, l) => s + l.amount, 0);
+  const extra = changeOrderDays(co);
+  const hasDays = extra !== undefined || editable;
   const tag: Record<ChangeOrder['status'], [string, string]> = {
     draft: ['neutral', 'Draft'],
     sent: ['blue', 'Waiting for approval'],
     approved: ['confirmed', 'Approved'],
     declined: ['risk', 'Changes asked'],
   };
+  const edits = () =>
+    draft.map((d, i) => {
+      const days = d.days.trim() === '' ? undefined : Number(d.days.replace(/[^\d.]/g, ''));
+      return { label: d.label, amount: Number(d.amount.replace(/[^\d]/g, '')), days: days === co.lines[i]?.days ? undefined : days };
+    });
   function save() {
-    update(editChangeOrder(brief, co.id, draft.map((d) => ({ label: d.label, amount: Number(d.amount.replace(/[^\d]/g, '')) }))));
+    update(editChangeOrder(brief, co.id, edits()));
   }
   return (
     <div className="co card-inner mt">
@@ -209,6 +218,23 @@ function ChangeOrderCard({ brief, co, update }: { brief: Brief; co: ChangeOrder;
                   rupees(l.amount)
                 )}
               </td>
+              {hasDays && (
+                <td className="amt" style={{ width: '6.5rem' }}>
+                  {editable ? (
+                    <input
+                      className="input"
+                      inputMode="decimal"
+                      value={draft[i]?.days ?? ''}
+                      placeholder="days"
+                      onChange={(e) => setDraft((d) => d.map((x, k) => (k === i ? { ...x, days: e.target.value } : x)))}
+                      onBlur={save}
+                      aria-label={`Extra working days for ${l.label}`}
+                    />
+                  ) : l.days !== undefined ? (
+                    <span className="small">{workDays(l.days)}</span>
+                  ) : null}
+                </td>
+              )}
             </tr>
           ))}
           <tr className="total">
@@ -218,6 +244,7 @@ function ChangeOrderCard({ brief, co, update }: { brief: Brief; co: ChangeOrder;
             <td className="amt">
               <strong>{rupees(total)}</strong>
             </td>
+            {hasDays && <td className="amt small">{extra !== undefined ? <strong>+{workDays(extra)}</strong> : null}</td>}
           </tr>
         </tbody>
       </table>
@@ -244,7 +271,7 @@ function ChangeOrderCard({ brief, co, update }: { brief: Brief; co: ChangeOrder;
           className="btn sm primary mt"
           disabled={total <= 0}
           onClick={() => {
-            const next = editChangeOrder(brief, co.id, draft.map((d) => ({ label: d.label, amount: Number(d.amount.replace(/[^\d]/g, '')) })));
+            const next = editChangeOrder(brief, co.id, edits());
             update(sendChangeOrder(next, co.id).brief);
           }}
         >
@@ -272,7 +299,7 @@ export function ChangeOrdersPanel({ brief, update }: { brief: Brief; update: Upd
         </button>
       )}
       {list.map((co) => (
-        <ChangeOrderCard key={`${co.id}-${co.status}-${co.lines.map((l) => l.amount).join('-')}`} brief={brief} co={co} update={update} />
+        <ChangeOrderCard key={`${co.id}-${co.status}-${co.lines.map((l) => `${l.amount}:${l.days ?? ''}`).join('-')}`} brief={brief} co={co} update={update} />
       ))}
     </section>
   );

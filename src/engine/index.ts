@@ -68,7 +68,8 @@ export {
   type SignRequest,
 } from './signoff';
 export { sha256Hex } from './sha256';
-export { deliveryText, requestDelivery } from './signoff';
+export { changeOrderDays, deliveryText, requestDelivery, workDays } from './signoff';
+export { COALESCE_MS, diffLines, MAX_VERSIONS, recordVersion, snapshotText, versionStatus, type BriefVersion, type DiffLine } from './history';
 export {
   billableLines,
   checkProfile,

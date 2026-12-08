@@ -1,6 +1,6 @@
 // Storage adapter (FR-26, NFR-6). The UI depends on the BriefStore interface, so
 // Round 3 can add cloud sync without touching pages. Data never leaves the browser.
-import type { Brief } from '../engine';
+import { recordVersion, type Brief, type BriefVersion } from '../engine';
 
 export interface BriefSummary {
   id: string;
@@ -18,9 +18,12 @@ export interface BriefStore {
   save(brief: Brief): void;
   remove(id: string): void;
   wipe(): void;
+  /** Saved versions of a brief, oldest first (docs/HISTORY.md). */
+  history(id: string): BriefVersion[];
 }
 
 const KEY = 'briefready.v1.briefs';
+const HISTORY_PREFIX = 'briefready.v1.history.';
 const MAX_BRIEFS = 50;
 
 function isBrief(x: unknown): x is Brief {
@@ -45,6 +48,7 @@ export class LocalBriefStore implements BriefStore {
 
   private writeAll(briefs: Brief[]) {
     try {
+      for (const b of briefs.slice(MAX_BRIEFS)) this.storage.removeItem(HISTORY_PREFIX + b.id);
       this.storage.setItem(KEY, JSON.stringify(briefs.slice(0, MAX_BRIEFS)));
     } catch {
       // Storage full or blocked (private mode): keep working in memory.
@@ -61,20 +65,60 @@ export class LocalBriefStore implements BriefStore {
     return this.readAll().find((b) => b.id === id) ?? null;
   }
 
-  save(brief: Brief): void {
+  save(brief: Brief, now = new Date()): void {
     const all = this.readAll().filter((b) => b.id !== brief.id);
     this.writeAll([brief, ...all]);
+    const before = this.history(brief.id);
+    const after = recordVersion(before, brief, now);
+    if (after !== before) this.writeHistory(brief.id, after);
   }
 
   remove(id: string): void {
     this.writeAll(this.readAll().filter((b) => b.id !== id));
+    try {
+      this.storage.removeItem(HISTORY_PREFIX + id);
+    } catch {
+      /* ignore */
+    }
   }
 
   wipe(): void {
     try {
+      const keys: string[] = [];
+      for (let i = 0; i < this.storage.length; i++) {
+        const k = this.storage.key(i);
+        if (k?.startsWith(HISTORY_PREFIX)) keys.push(k);
+      }
+      for (const k of keys) this.storage.removeItem(k);
       this.storage.removeItem(KEY);
     } catch {
       /* ignore */
+    }
+  }
+
+  history(id: string): BriefVersion[] {
+    try {
+      const data = JSON.parse(this.storage.getItem(HISTORY_PREFIX + id) ?? '[]');
+      if (!Array.isArray(data)) return [];
+      return data.filter(
+        (v): v is BriefVersion =>
+          v && typeof v === 'object' && Number.isInteger(v.n) && typeof v.at === 'string' && typeof v.text === 'string' && typeof v.hash === 'string' && typeof v.cause === 'string' && Number.isInteger(v.v),
+      );
+    } catch {
+      return [];
+    }
+  }
+
+  private writeHistory(id: string, versions: BriefVersion[]) {
+    try {
+      this.storage.setItem(HISTORY_PREFIX + id, JSON.stringify(versions));
+    } catch {
+      // Storage full: keep the first and the latest few versions rather than none.
+      try {
+        this.storage.setItem(HISTORY_PREFIX + id, JSON.stringify([versions[0], ...versions.slice(-5)].filter((v, i, a) => a.indexOf(v) === i)));
+      } catch {
+        /* history is a convenience; the brief itself is saved */
+      }
     }
   }
 }

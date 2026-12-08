@@ -8,7 +8,7 @@ import { id, int, LinkError, newNonce, NONCE, obj, str } from './links';
 import { maskText } from './privacy';
 import { priceBook } from './pricing/books';
 import { buildQuote, priceEffect, ratesFor } from './pricing/quote';
-import type { Effect } from './pricing/types';
+import type { Effect, Rate } from './pricing/types';
 import { template } from './projects';
 import { sha256Hex } from './sha256';
 import { uid } from './text';
@@ -86,7 +86,10 @@ export function agreementText(brief: Brief, opts: { price?: number; mask?: boole
   else L.push(`${Math.round(q.total[0]) === Math.round(q.total[1]) ? '' : 'Estimate '}${priceText(q.total[0], q.total[1])}`);
   if (q.monthly[1] > 0) L.push(`Plus ${priceText(q.monthly[0], q.monthly[1])} per month`);
   const approved = (brief.changeOrders ?? []).filter((c) => c.status === 'approved');
-  for (const c of approved) L.push(`Includes change order ${c.n}: ${rupees(c.lines.reduce((s, l) => s + l.amount, 0))}`);
+  for (const c of approved) {
+    const d = changeOrderDays(c);
+    L.push(`Includes change order ${c.n}: ${rupees(c.lines.reduce((s, l) => s + l.amount, 0))}${d !== undefined ? ` and about ${workDays(d)} more` : ''}`);
+  }
   L.push('');
   if (brief.scopeFence.length) {
     L.push('NOT INCLUDED UNLESS AGREED');
@@ -101,6 +104,33 @@ export function agreementText(brief: Brief, opts: { price?: number; mask?: boole
   }
   L.push('Changes to this agreement need a new version or a change order approved by both of us.');
   return L.join('\n').slice(0, MAX_TEXT);
+}
+
+/** "1 working day", "2.5 working days". */
+export function workDays(n: number): string {
+  return `${n} working day${n === 1 ? '' : 's'}`;
+}
+
+/** Half days, rounded up; nothing to do is 0. */
+const halfUp = (x: number) => (x > 0 ? Math.ceil(x * 2 - 1e-9) / 2 : 0);
+
+/** Extra working days a change order adds: the sum of its lines; undefined when no line has an estimate (older orders). */
+export function changeOrderDays(co: ChangeOrder): number | undefined {
+  if (!co.lines.some((l) => l.days !== undefined)) return undefined;
+  return co.lines.reduce((s, l) => s + (l.days ?? 0), 0);
+}
+
+/** Work in an effect divided by the day rate. Costs passed on at cost (domain, hosting) and monthly work add no days. */
+function effortDays(e: Effect, rates: Map<string, Rate>): number | undefined {
+  const dayRate = rates.get('day')?.amount;
+  if (!dayRate) return undefined;
+  let work = 0;
+  for (const l of e.lines ?? []) {
+    const r = rates.get(l.rate);
+    if (!r || r.atCost || r.unit === 'percent' || r.unit === 'per month' || r.unit === 'per day') continue;
+    work += (Array.isArray(l.qty) ? l.qty[1] : (l.qty as number)) * r.amount;
+  }
+  return halfUp(work / dayRate);
 }
 
 /** The exact text of a change order. */
@@ -119,9 +149,11 @@ export function changeOrderText(brief: Brief, co: ChangeOrder, mask = true): str
   L.push(`You asked: "${m(one(co.message)).slice(0, 600)}"`);
   L.push('');
   L.push('ADDED WORK');
-  co.lines.forEach((l, i) => L.push(`${i + 1}. ${m(one(l.label))} ("${m(one(l.quote))}"): ${rupees(l.amount)}`));
+  co.lines.forEach((l, i) => L.push(`${i + 1}. ${m(one(l.label))} ("${m(one(l.quote))}"): ${rupees(l.amount)}${l.days !== undefined ? ` · about ${workDays(l.days)}` : ''}`));
   L.push('');
   L.push(`TOTAL ADDED: ${rupees(sum)}`);
+  const extra = changeOrderDays(co);
+  if (extra !== undefined) L.push(`EXTRA TIME: about ${workDays(extra)}. The delivery date moves by the same.`);
   if (base?.price !== undefined) L.push(`New total price: ${rupees(base.price + sum)}`);
   else if (base) L.push(`New total: ${priceText(base.total[0] + sum, base.total[1] + sum)}`);
   L.push('');
@@ -372,7 +404,8 @@ function priceRequest(brief: Brief, req: { label: string; quote: string; slot?: 
   if (!effect && sp?.multi && sp.defaultKeyRate && !sp.freeKeys?.includes(req.key ?? '')) effect = { lines: [{ rate: sp.defaultKeyRate, qty: 1 }] };
   if (!effect) return { label: req.label, quote: req.quote, slot: req.slot, key: req.key, amount: 0, priced: 'none' };
   const p = priceEffect(effect, rates);
-  return { label: req.label, quote: req.quote, slot: req.slot, key: req.key, amount: Math.round(p.hi), priced: 'rates' };
+  const days = effortDays(effect, rates);
+  return { label: req.label, quote: req.quote, slot: req.slot, key: req.key, amount: Math.round(p.hi), priced: 'rates', ...(days !== undefined ? { days, daysBy: 'rates' as const } : {}) };
 }
 
 /** Draft a change order from a Scope Guard check: every new request, priced from your rates. */
@@ -393,20 +426,34 @@ export function draftChangeOrder(input: Brief, checkId: string, now = new Date()
   };
   (brief.changeOrders ??= []).push(co);
   const sum = co.lines.reduce((s, l) => s + l.amount, 0);
-  trace(brief, 'guard', `Drafted change order ${co.n}: ${co.lines.length} new item(s), ${rupees(sum)} from your rates.`, 'info', now);
+  const extra = changeOrderDays(co);
+  trace(brief, 'guard', `Drafted change order ${co.n}: ${co.lines.length} new item(s), ${rupees(sum)} from your rates${extra !== undefined ? `, about ${workDays(extra)}` : ''}.`, 'info', now);
   return brief;
 }
 
-export function editChangeOrder(input: Brief, coId: string, lines: { label: string; amount: number }[]): Brief {
+/**
+ * Edit a draft change order. An amount you change keeps its days in step (amount ÷ day rate) unless you
+ * set the days yourself; days you set stay as you set them.
+ */
+export function editChangeOrder(input: Brief, coId: string, lines: { label: string; amount: number; days?: number }[]): Brief {
   const brief = clone(input);
   const co = brief.changeOrders?.find((c) => c.id === coId);
   if (!co || (co.status !== 'draft' && co.status !== 'declined')) return brief;
+  const dayRate = ratesFor(priceBook(brief.projectType), brief.rates).get('day')?.amount;
   co.lines = co.lines
     .map((l, i) => {
       const e = lines[i];
       if (!e) return l;
       const amount = Number.isFinite(e.amount) && e.amount >= 0 ? Math.round(Math.min(e.amount, 1e8)) : l.amount;
-      return { ...l, label: one(e.label).slice(0, 120) || l.label, amount, priced: amount !== l.amount ? ('you' as const) : l.priced };
+      const next: ChangeOrderLine = { ...l, label: one(e.label).slice(0, 120) || l.label, amount, priced: amount !== l.amount ? 'you' : l.priced };
+      if (e.days !== undefined && Number.isFinite(e.days) && e.days >= 0 && e.days !== l.days) {
+        next.days = Math.min(halfUp(e.days), 365);
+        next.daysBy = 'you';
+      } else if (amount !== l.amount && l.daysBy !== 'you' && dayRate) {
+        next.days = halfUp(amount / dayRate);
+        next.daysBy = 'rates';
+      }
+      return next;
     })
     .filter((l) => l.label);
   co.status = 'draft';

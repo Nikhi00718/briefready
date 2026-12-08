@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { aiSecondRead, aiStatus, type AiStatus } from '../../ai/client';
 import {
   changeProjectType,
@@ -28,7 +28,10 @@ import { PaymentPanel } from '../components/PaymentPanel';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
-type Tab = 'review' | 'questions' | 'quote' | 'brief' | 'scope' | 'payment';
+// Opened rarely; loaded only when the History tab is opened.
+const HistoryPanel = lazy(() => import('../components/HistoryPanel').then((m) => ({ default: m.HistoryPanel })));
+
+type Tab = 'review' | 'questions' | 'quote' | 'brief' | 'scope' | 'payment' | 'history';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'review', label: 'Review' },
   { id: 'questions', label: 'Questions' },
@@ -36,6 +39,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'brief', label: 'Brief' },
   { id: 'scope', label: 'Scope changes' },
   { id: 'payment', label: 'Payment' },
+  { id: 'history', label: 'History' },
 ];
 
 export function BriefPage({ id }: { id: string }) {
@@ -93,6 +97,7 @@ export function BriefPage({ id }: { id: string }) {
     brief: null,
     scope: brief.changeChecks.length || null,
     payment: (brief.invoices ?? []).filter((i) => i.status !== 'paid').length || null,
+    history: null,
   };
 
   function open(t: Tab) {
@@ -300,6 +305,12 @@ export function BriefPage({ id }: { id: string }) {
           <div style={{ maxWidth: 900 }}>
             <PaymentPanel brief={brief} update={update} />
           </div>
+        )}
+
+        {tab === 'history' && (
+          <Suspense fallback={<div className="muted small">Opening history…</div>}>
+            <HistoryPanel brief={brief} versions={store.history(brief.id)} />
+          </Suspense>
         )}
 
         {tab === 'quote' && (

@@ -25,7 +25,7 @@ export interface Rate {
   label: string;
   /** Rupees per unit; for the 'rush' rate, a percentage. */
   amount: number;
-  unit: 'each' | 'per page' | 'per post' | 'per month' | 'percent' | 'one-time';
+  unit: 'each' | 'per page' | 'per post' | 'per month' | 'per day' | 'percent' | 'one-time';
   /** Passed on to the client at cost (domain, hosting). */
   atCost?: boolean;
   /** Counted once per brief even when two decisions ask for it (copywriting, online payments). */

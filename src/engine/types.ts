@@ -328,6 +328,9 @@ export interface ChangeOrderLine {
   key?: string;
   /** How the amount was found: from your rates, or set by you. */
   priced: 'rates' | 'you' | 'none';
+  /** Extra working days this work adds (its work divided by your day rate, in half days), or set by you. */
+  days?: number;
+  daysBy?: 'rates' | 'you';
 }
 
 export interface ChangeOrder {

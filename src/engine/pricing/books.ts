@@ -48,6 +48,8 @@ const revisions: SlotPrice = {
 };
 
 const rush: Rate = { id: 'rush', label: 'Rush surcharge (within 1 week)', amount: 30, unit: 'percent' };
+/** Your day rate. Not billed by itself: a change order's extra days are its work divided by this rate. */
+const day = (amount: number): Rate => ({ id: 'day', label: 'Your day rate (for extra-days estimates)', amount, unit: 'per day' });
 
 const website: PriceBook = {
   type: 'website',
@@ -75,6 +77,7 @@ const website: PriceBook = {
     { id: 'cms', label: 'Simple editing for prices and photos', amount: 3000, unit: 'one-time' },
     { id: 'care', label: 'Monthly updates', amount: 1500, unit: 'per month' },
     { id: 'revision', label: 'Extra round of changes', amount: 1500, unit: 'each' },
+    day(4000),
     rush,
   ],
   slots: [
@@ -177,6 +180,7 @@ const app: PriceBook = {
     { id: 'store-help', label: 'Help creating Play Store / App Store accounts', amount: 2000, unit: 'one-time' },
     { id: 'care', label: 'Monthly support plan', amount: 5000, unit: 'per month' },
     { id: 'revision', label: 'Extra round of changes', amount: 3000, unit: 'each' },
+    day(5000),
     rush,
   ],
   slots: [
@@ -271,6 +275,7 @@ const design: PriceBook = {
     { id: 'copy', label: 'Short text writing', amount: 1500, unit: 'one-time' },
     { id: 'source', label: 'Editable source files', amount: 2000, unit: 'one-time' },
     { id: 'revision', label: 'Extra round of changes', amount: 1000, unit: 'each' },
+    day(3000),
     rush,
   ],
   slots: [
@@ -336,6 +341,7 @@ const custom: PriceBook = {
     { id: 'extras', label: 'Extra feature the client names later', amount: 5000, unit: 'each' },
     { id: 'content', label: 'Preparing content and data', amount: 4000, unit: 'one-time' },
     { id: 'revision', label: 'Extra round of changes', amount: 2000, unit: 'each' },
+    day(4000),
     rush,
   ],
   slots: [

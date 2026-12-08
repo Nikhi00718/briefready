@@ -647,3 +647,21 @@ ul.checklist label { display: flex; gap: 0.55rem; align-items: flex-start; }
 .pay-box .btn.big { width: 100%; justify-content: center; }
 svg.qr { display: block; margin: 1rem auto 0; border-radius: 10px; }
 code.upi-id { padding: 0.3rem 0.55rem; border-radius: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); }
+
+/* Version history (docs/HISTORY.md) */
+.history { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: 1rem; align-items: start; }
+@media (max-width: 860px) { .history { grid-template-columns: 1fr; } }
+.versions { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; max-height: 70vh; overflow: auto; }
+.versions li { padding: 0.5rem 0.6rem; border: 1px solid var(--line2); border-radius: 10px; }
+.versions li.active { border-color: var(--accent-m); background: var(--accent-s); }
+.versions .tag { margin-left: 0.35rem; }
+.linklike { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.linklike:hover strong, .linklike:focus-visible strong { text-decoration: underline; }
+pre.diff div { white-space: pre-wrap; }
+pre.diff .sign { display: inline-block; width: 1.2em; user-select: none; }
+/* On the white paper: dark text on light tints. */
+pre.diff .add { background: #e3f5ea; color: #0d4a2b; }
+pre.diff .del { background: #fdeceb; color: #86211a; text-decoration: line-through; }
+pre.diff .same { color: var(--paper-muted); }
+pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; padding: 0.15rem 0 0.15rem 1.2em; }
+.history .select { width: auto; padding-top: 0.3rem; padding-bottom: 0.3rem; }

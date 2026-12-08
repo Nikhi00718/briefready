@@ -82,9 +82,10 @@ Details: [docs/INVOICE.md](docs/INVOICE.md) · [ADR-0009](docs/adr/0009-invoice-
 Send the agreement; the client reads the exact text and signs by name, with no sign-in. Their reply
 carries the text's SHA-256 fingerprint, so a signature always names the version they saw. When they
 later write "can you also add 2 more pages and an online store? small change only", Scope Guard prices
-the new work from your rates (₹4,000 + ₹12,000), the client approves change order 1 in one tap, and the
-quote shows it now runs past their "₹40,000 fixed" budget. Not a certified e-signature; a shared record
-of who approved which text, and when. Details: [docs/SIGNOFF.md](docs/SIGNOFF.md) · [ADR-0008](docs/adr/0008-signoff-and-change-orders.md).
+the new work from your rates (₹4,000 + ₹12,000) and your day rate (about 4 more working days), the client
+approves change order 1 in one tap, and the quote shows it now runs past their "₹40,000 fixed" budget.
+The History tab keeps every version of the agreement text and shows what changed since they signed. Not a certified e-signature; a shared record
+of who approved which text, and when. Details: [docs/SIGNOFF.md](docs/SIGNOFF.md) · [docs/HISTORY.md](docs/HISTORY.md) · [ADR-0008](docs/adr/0008-signoff-and-change-orders.md) · [ADR-0010](docs/adr/0010-change-days-and-version-history.md).
 
 ## Clarify Agent v2
 

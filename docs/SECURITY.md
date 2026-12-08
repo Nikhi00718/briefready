@@ -37,6 +37,7 @@
 | T15 | A typed name is taken as proof of identity | sign-off | Stated in the UI and docs/SIGNOFF.md: a record of approval, not a certified e-signature | docs |
 | T16 | Invoice link changed to pay someone else | invoice | The invoice text is fingerprinted; the amount and UPI ID used by the pay button must be the ones printed in that text; the page tells the client to check the payee name in their UPI app. Residual: anyone can craft a whole new invoice link, as with any UPI request | `tests/invoice.test.ts` |
 | T17 | Money handled by the app | invoice | None is: payment goes from the client's UPI app to the freelancer; the app only builds a `upi://pay` link and records "paid" when the freelancer says so | design |
+| T18 | Version history fills browser storage or is tampered with | storage | Agreement text only, 20 versions per brief, deleted with the brief and on wipe; on a full store, keep first and latest five; damaged entries ignored. Residual: the freelancer can edit their own stored history; the client's evidence is the signed text in their sent message | `tests/history.test.ts` |
 | T12 | Freelancer sends something they did not approve | agent | Nothing is sent by the app; every share is a user action (copy, open WhatsApp, open link) | e2e |
 
 ## Headers (vercel.json)

@@ -7,6 +7,8 @@ import {
   analyze,
   applySignReply,
   buildQuote,
+  changeOrderDays,
+  changeOrderText,
   changesSinceSigned,
   checkChange,
   checkSignReply,
@@ -18,6 +20,7 @@ import {
   revokeAgreement,
   rupees,
   sendChangeOrder,
+  setRates,
   sha256Hex,
   signReply,
   validateSignReply,
@@ -196,5 +199,60 @@ describe('change orders', () => {
     const sent = sendChangeOrder(b, b.changeOrders![0].id);
     const n = sent.brief.agreements!.length;
     expect(revokeAgreement(sent.brief, n).changeOrders![0].status).toBe('draft');
+  });
+});
+
+describe('extra days per change order', () => {
+  async function withChange(message: string, rates?: Record<string, number>) {
+    let { brief } = await signed(analyze({ text: CLEAR_WEBSITE }));
+    if (rates) brief = setRates(brief, rates);
+    let b = checkChange(brief, message);
+    b = draftChangeOrder(b, b.changeChecks[0].id);
+    return b;
+  }
+
+  it('each line takes its work divided by your day rate, in half days rounded up', async () => {
+    const b = await withChange('Can you also add 2 more pages and an online store?');
+    const co = b.changeOrders![0];
+    // Sample website day rate ₹4,000: 2 pages = ₹4,000 → 1 day; store ₹12,000 → 3 days.
+    expect(co.lines.find((l) => l.slot === 'pages')).toMatchObject({ days: 1, daysBy: 'rates' });
+    expect(co.lines.find((l) => l.key === 'shop')).toMatchObject({ days: 3, daysBy: 'rates' });
+    expect(changeOrderDays(co)).toBe(4);
+    const text = changeOrderText(b, co);
+    expect(text).toContain('₹12,000 · about 3 working days');
+    expect(text).toContain('EXTRA TIME: about 4 working days. The delivery date moves by the same.');
+  });
+
+  it('uses your own day rate', async () => {
+    const b = await withChange('Can you also add an online store?', { day: 8000 });
+    expect(b.changeOrders![0].lines[0]).toMatchObject({ amount: 12000, days: 1.5 });
+  });
+
+  it('a changed amount keeps its days in step unless you set the days yourself', async () => {
+    let b = await withChange('Can you also add an online store?');
+    const co = b.changeOrders![0];
+    b = editChangeOrder(b, co.id, [{ label: co.lines[0].label, amount: 8000 }]);
+    expect(b.changeOrders![0].lines[0]).toMatchObject({ amount: 8000, days: 2, daysBy: 'rates' });
+    b = editChangeOrder(b, co.id, [{ label: co.lines[0].label, amount: 8000, days: 5 }]);
+    expect(b.changeOrders![0].lines[0]).toMatchObject({ days: 5, daysBy: 'you' });
+    b = editChangeOrder(b, co.id, [{ label: co.lines[0].label, amount: 20000 }]);
+    expect(b.changeOrders![0].lines[0]).toMatchObject({ amount: 20000, days: 5, daysBy: 'you' });
+  });
+
+  it('approved days are part of the signed text and of the agreement afterwards', async () => {
+    let b = await withChange('Can you also add an online store?');
+    const sent = sendChangeOrder(b, b.changeOrders![0].id);
+    expect(sent.request.d).toContain('EXTRA TIME: about 3 working days');
+    b = applySignReply(sent.brief, signReply(sent.request, 'approve', 'Ravi'));
+    expect(agreementText(b)).toContain('Includes change order 1: ₹12,000 and about 3 working days more');
+  });
+
+  it('a change order saved before this feature keeps its text (no days line)', async () => {
+    const b = await withChange('Can you also add an online store?');
+    const co = b.changeOrders![0];
+    const old = { ...co, lines: co.lines.map(({ days: _d, daysBy: _b, ...l }) => l) };
+    expect(changeOrderDays(old)).toBeUndefined();
+    expect(changeOrderText(b, old)).not.toContain('EXTRA TIME');
+    expect(changeOrderText(b, old)).not.toContain('working day');
   });
 });

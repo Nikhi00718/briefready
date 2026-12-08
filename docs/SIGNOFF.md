@@ -37,6 +37,14 @@ a number in the words ("2 more pages" → 2 × page), or the standard feature ra
 cannot read are marked "set the amount". The freelancer edits amounts before sending; a declined
 order can be edited and sent again.
 
+**Extra days.** Each line also carries the working days it adds: its work divided by the
+freelancer's day rate (a rate in the Quote card, never billed), rounded up to half days; costs passed
+on at cost and monthly work add none. With the sample website day rate of ₹4,000, "2 more pages"
+(₹4,000) is 1 day and the online store (₹12,000) is 3 days, so the order says "EXTRA TIME: about 4
+working days. The delivery date moves by the same." The freelancer can set any line's days; days they
+set stay when they change the amount. After approval the agreement lists the order "and about 4
+working days more" (ADR-0010).
+
 ## 3. What it is not (stated plainly)
 
 - **Not a certified electronic signature** (for example Aadhaar eSign under the IT Act). It records
@@ -53,3 +61,4 @@ order can be edited and sent again.
 `src/engine/sha256.ts` (FIPS 180-4, tested against Node's crypto), `scope.ts` (extra quantity is new
 work), `pricing/quote.ts` (approved orders in the quote), `src/ui/pages/SignPage.tsx` (client),
 `SignReplyPage.tsx` (freelancer), `src/ui/components/SignoffPanels.tsx`; tests in `tests/signoff.test.ts`.
+Every version of the agreement text, and which one was signed, is in the History tab (docs/HISTORY.md).
