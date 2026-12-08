@@ -44,3 +44,27 @@ export { vagueWhy } from './vagueness';
 export { buildQuote, fmtRange, quoteMessage, ratesFor, rupeeValues } from './pricing/quote';
 export { priceBook, PRICE_BOOKS } from './pricing/books';
 export type { Quote, QuoteLine, QuoteDriver, Rate, PriceBook, BudgetFit } from './pricing/types';
+export {
+  agreementText,
+  applySignReply,
+  changeOrderText,
+  changesSinceSigned,
+  checkSignReply,
+  createSignoff,
+  draftChangeOrder,
+  editChangeOrder,
+  pendingAgreement,
+  requestFor,
+  revokeAgreement,
+  rupees,
+  sendChangeOrder,
+  signedAgreement,
+  signReply,
+  validateSignReply,
+  validateSignRequest,
+  SIGN_DAYS,
+  type SignCheck,
+  type SignReply,
+  type SignRequest,
+} from './signoff';
+export { sha256Hex } from './sha256';

@@ -51,6 +51,12 @@ export function checkChange(input: Brief, rawMessage: string, now = new Date()):
   for (const r of requests) {
     const quote = r.quote?.text ?? r.label;
     let match: string | undefined;
+    // "2 more pages", "one extra concept": more of something already agreed is still new work.
+    const countSlot = tpl.slots.find((s) => s.id === r.slot)?.unit;
+    if (countSlot && /\b(?:more|extra|additional|another|plus)\b/i.test(quote)) {
+      outOfScope.push({ label: r.label, quote, slot: r.slot, key: r.key });
+      continue;
+    }
     if (r.key && r.key !== 'need-clause' && agreedKeys.has(r.key)) match = agreed.find((i) => i.key === r.key)?.label;
     if (!match) {
       const best = [...deliverables.map((d) => d.text), ...agreed.map((i) => i.label)]
@@ -59,7 +65,7 @@ export function checkChange(input: Brief, rawMessage: string, now = new Date()):
       if (best && best.s >= 0.6) match = best.t;
     }
     if (match) inScope.push({ label: r.label, quote, matchedItem: match });
-    else outOfScope.push({ label: r.label, quote });
+    else outOfScope.push({ label: r.label, quote, slot: r.slot, key: r.key });
   }
   const flags = [
     ...risks.map((r) => `"${r.term}" — ${r.risk}`),

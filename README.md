@@ -41,6 +41,7 @@ a clear request, a prompt-injection test, and a WhatsApp chat export.
 | Risk Radar | Flags "unlimited revisions", "until satisfied", "free support forever", "pay after launch" with a safer term |
 | Gap Map | Per-project-type decision checklist (website, app, design, custom) — finds what was never said |
 | Kick-off readiness + quote readiness | Settled/total decisions; which open decisions still change the price |
+| **Client sign-off + change orders** | The client signs the exact agreement in one tap (name, time, SHA-256 fingerprint of the text); later "small changes" become change orders priced from your rates and approved the same way; edits after signing are shown as changes since signed |
 | **Live Rupee Quote** | A price range from your own rates from the first message; each open decision shows how many rupees it can move; the range narrows as the client answers; budget fit; a ready quote message with receipts |
 | Clarify Agent | Ranks questions by impact × expected information gain, top 5 per round, max 3 rounds, Stop button, never re-asks |
 | Question Critic | Warns about jargon, double questions, length, leading wording, asking the client for solutions |
@@ -64,6 +65,15 @@ most rupees first; after one round of answers the range is **₹28.5k – ₹44k
 it is **over the budget**: you learn that before you quote, not after you build. Set your own rates once;
 every line shows the client's words behind it. Design and evaluation: [docs/QUOTE.md](docs/QUOTE.md) ·
 [ADR-0007](docs/adr/0007-live-rupee-quote.md).
+
+## Client sign-off and change orders
+
+Send the agreement; the client reads the exact text and signs by name, with no sign-in. Their reply
+carries the text's SHA-256 fingerprint, so a signature always names the version they saw. When they
+later write "can you also add 2 more pages and an online store? small change only", Scope Guard prices
+the new work from your rates (₹4,000 + ₹12,000), the client approves change order 1 in one tap, and the
+quote shows it now runs past their "₹40,000 fixed" budget. Not a certified e-signature; a shared record
+of who approved which text, and when. Details: [docs/SIGNOFF.md](docs/SIGNOFF.md) · [ADR-0008](docs/adr/0008-signoff-and-change-orders.md).
 
 ## Clarify Agent v2
 
@@ -89,7 +99,7 @@ src/storage/  BriefStore interface + localStorage adapter
 src/ai/       client for the optional AI second read
 server/       provider-agnostic AI handler (Web Request → Response)
 api/          Vercel function wrapper
-tests/        160 unit, behaviour, security, quote, agent, BriefBench and AgentBench tests (Vitest)
+tests/        180+ unit, behaviour, security, quote, sign-off, agent, BriefBench and AgentBench tests (Vitest)
 bench/        BriefBench + AgentBench cases and the latest results
 docs/         spec, architecture, ADRs, security, research notes, submission answers
 ```

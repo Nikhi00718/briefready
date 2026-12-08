@@ -23,6 +23,7 @@ import { MessagePanel } from '../components/MessagePanel';
 import { AgreedScope, DecisionLog, DeliverablesSection, DocumentModal, ExportPanel, ScopeFenceSection, ScopeGuardPanel, TracePanel } from '../components/MoreSections';
 import { QuotePanel, QuoteStrip } from '../components/QuotePanel';
 import { ReviewSections } from '../components/ReviewSections';
+import { ChangeOrdersPanel, SignoffPanel } from '../components/SignoffPanels';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
@@ -320,6 +321,7 @@ export function BriefPage({ id }: { id: string }) {
               </article>
             </div>
             <div>
+              <SignoffPanel brief={brief} update={update} />
               <DeliverablesSection brief={brief} update={update} />
               <ScopeFenceSection brief={brief} update={update} />
               <section className="card section" id="notes">
@@ -342,6 +344,7 @@ export function BriefPage({ id }: { id: string }) {
             </div>
             <div>
               <ScopeGuardPanel brief={brief} update={update} />
+              <ChangeOrdersPanel brief={brief} update={update} />
             </div>
           </div>
         )}

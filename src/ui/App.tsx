@@ -4,13 +4,15 @@ import { BriefPage } from './pages/BriefPage';
 import { Home } from './pages/Home';
 import { HowPage } from './pages/HowPage';
 import { ReplyPage } from './pages/ReplyPage';
+import { SignPage } from './pages/SignPage';
+import { SignReplyPage } from './pages/SignReplyPage';
 import { useRoute } from './router';
 import { Icon, Logo, ToastProvider } from './util';
 
 export function App() {
   const route = useRoute();
-  const clientView = route.name === 'answer';
-  const inBriefs = route.name === 'brief' || route.name === 'reply';
+  const clientView = route.name === 'answer' || route.name === 'sign';
+  const inBriefs = route.name === 'brief' || route.name === 'reply' || route.name === 'signed';
 
   // Already on the start page: scroll to the list instead of jumping to the top.
   function toBriefs(e: MouseEvent) {
@@ -56,9 +58,11 @@ export function App() {
         </header>
         <main>
           {route.name === 'home' && <Home />}
-          {route.name === 'brief' && <BriefPage id={route.id} />}
-          {route.name === 'answer' && <AnswerPage payload={route.payload} />}
-          {route.name === 'reply' && <ReplyPage payload={route.payload} />}
+          {route.name === 'brief' && <BriefPage key={route.id} id={route.id} />}
+          {route.name === 'answer' && <AnswerPage key={route.payload} payload={route.payload} />}
+          {route.name === 'reply' && <ReplyPage key={route.payload} payload={route.payload} />}
+          {route.name === 'sign' && <SignPage key={route.payload} payload={route.payload} />}
+          {route.name === 'signed' && <SignReplyPage key={route.payload} payload={route.payload} />}
           {route.name === 'how' && <HowPage />}
           {route.name === 'notfound' && (
             <div className="card">

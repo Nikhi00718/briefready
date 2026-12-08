@@ -6,6 +6,7 @@ import { uid } from './text';
 import type { Brief, BriefItem, Deliverable, SlotState } from './types';
 
 function receiptOf(item: BriefItem, questionText?: string): string {
+  if (item.changeOrder) return `change order ${item.changeOrder.n}: "${item.changeOrder.quote.replace(/\s+/g, ' ').trim()}"`;
   if (item.quote) return `"${item.quote.text.replace(/\s+/g, ' ').trim()}"`;
   if (item.answerRef) return `client's answer, round ${item.answerRef.round}${questionText ? ` (${questionText})` : ''}`;
   if (item.source === 'you') return 'added by you';

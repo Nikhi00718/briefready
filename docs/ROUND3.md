@@ -18,6 +18,10 @@ payloads), `export.ts`. New: version snapshots in `BriefStore`, a rate-card modu
 **Measure.** In user tests, share of "small change" requests that become a paid change order;
 freelancer time from request to reply (< 2 minutes target).
 
+**Status (8 Dec): core built early** — sign-off by fingerprint, change orders priced from the rate card,
+changes since signed ([SIGNOFF.md](SIGNOFF.md)). Still to do in Round 3: extra-days estimate per
+change, version history in `BriefStore`, and the user tests above.
+
 **Added after the Round 2 submission:** the Live Rupee Quote ([QUOTE.md](QUOTE.md)) gives the freelancer
 the rate card this improvement prices change orders from.
 

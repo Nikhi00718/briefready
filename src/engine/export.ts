@@ -18,6 +18,7 @@ function q(text: string, mask: boolean): string {
 }
 
 function receipt(item: BriefItem, mask: boolean): string {
+  if (item.changeOrder) return `change order ${item.changeOrder.n}: "${q(item.changeOrder.quote, mask)}"`;
   if (item.quote) return `"${q(item.quote.text.replace(/\s+/g, ' ').trim(), mask)}"`;
   if (item.answerRef) return `client's answer (round ${item.answerRef.round})`;
   if (item.source === 'you') return 'added by you';

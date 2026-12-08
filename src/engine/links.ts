@@ -117,10 +117,10 @@ export async function decodePayload(s: string): Promise<unknown> {
 }
 
 // ── validation ─────────────────────────────────────────────────────────────
-const ID = /^[A-Za-z0-9_-]{1,40}$/;
-const NONCE = /^[A-Za-z0-9_-]{16,64}$/;
+export const ID = /^[A-Za-z0-9_-]{1,40}$/;
+export const NONCE = /^[A-Za-z0-9_-]{16,64}$/;
 
-function str(v: unknown, max: number, field: string, allowEmpty = false): string {
+export function str(v: unknown, max: number, field: string, allowEmpty = false): string {
   if (typeof v !== 'string') throw new LinkError(`Invalid link (${field}).`);
   const t = v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F‪-‮⁦-⁩]/g, '');
   if (!allowEmpty && !t.trim()) throw new LinkError(`Invalid link (${field}).`);
@@ -128,17 +128,17 @@ function str(v: unknown, max: number, field: string, allowEmpty = false): string
   return t;
 }
 
-function int(v: unknown, min: number, max: number, field: string): number {
+export function int(v: unknown, min: number, max: number, field: string): number {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < min || v > max) throw new LinkError(`Invalid link (${field}).`);
   return v;
 }
 
-function id(v: unknown, field: string, re = ID): string {
+export function id(v: unknown, field: string, re = ID): string {
   if (typeof v !== 'string' || !re.test(v)) throw new LinkError(`Invalid link (${field}).`);
   return v;
 }
 
-function obj(v: unknown): Record<string, unknown> {
+export function obj(v: unknown): Record<string, unknown> {
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw new LinkError('Invalid link.');
   return v as Record<string, unknown>;
 }
@@ -197,12 +197,12 @@ export function newNonce(): string {
 }
 
 /** Build a full link for this origin. */
-export function linkFor(kind: 'a' | 'r', encoded: string, base: string): string {
+export function linkFor(kind: 'a' | 'r' | 's' | 'k', encoded: string, base: string): string {
   return `${base.replace(/#.*$/, '')}#/${kind}/${encoded}`;
 }
 
 /** Pull the payload out of a pasted link or raw code. */
-export function extractPayload(input: string, kind: 'a' | 'r'): string | null {
+export function extractPayload(input: string, kind: 'a' | 'r' | 's' | 'k'): string | null {
   const t = input.trim();
   const m = t.match(new RegExp(`#/${kind}/([A-Za-z0-9._%-]+)`));
   if (m) return m[1];

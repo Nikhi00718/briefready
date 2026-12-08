@@ -62,6 +62,8 @@ export interface BriefItem {
   key?: string;
   /** True when the freelancer edited this item by hand. */
   edited?: boolean;
+  /** Added by a change order the client approved (receipt: their words in the later message). */
+  changeOrder?: { id: string; n: number; quote: string };
 }
 
 export type SlotStatus = 'settled' | 'unclear' | 'missing' | 'assumed';
@@ -196,7 +198,7 @@ export interface ChangeCheck {
   /** Requests found in the new message that the brief already covers. */
   inScope: { label: string; quote: string; matchedItem: string }[];
   /** Requests that are new work. */
-  outOfScope: { label: string; quote: string }[];
+  outOfScope: { label: string; quote: string; slot?: string; key?: string }[];
   /** Vague or risky words in the new message ("small change only"). */
   flags: string[];
   reply: string;
@@ -250,6 +252,54 @@ export interface Brief {
   rates?: Record<string, number>;
   /** Quote range after the message and after each round of answers (docs/QUOTE.md). */
   quoteLog?: { round: number; lo: number; hi: number; at: string; cause: 'message' | 'answers' }[];
+  /** Sign-off (docs/SIGNOFF.md): every version sent for the client's approval, with its fingerprint. */
+  agreements?: Agreement[];
+  /** Change orders drafted from Scope Guard checks and priced from the freelancer's rates. */
+  changeOrders?: ChangeOrder[];
+}
+
+/** One exact text sent for approval: the agreed brief, or a change order. */
+export interface Agreement {
+  /** 1, 2, 3 … in the order sent. */
+  n: number;
+  kind: 'brief' | 'change';
+  changeOrderId?: string;
+  at: string;
+  /** The exact text the client sees and signs. */
+  text: string;
+  /** SHA-256 of `text` (hex); the client's signature names this fingerprint. */
+  hash: string;
+  /** Agreed fixed price, if the freelancer set one; otherwise the quote range at sending time. */
+  price?: number;
+  total: [number, number];
+  nonce: string;
+  expires: string;
+  revoked?: boolean;
+  signed?: { name: string; at: string; receivedAt: string };
+  declined?: { name: string; note: string; at: string; receivedAt: string };
+}
+
+export interface ChangeOrderLine {
+  label: string;
+  /** The client's words in the later message. */
+  quote: string;
+  amount: number;
+  slot?: string;
+  key?: string;
+  /** How the amount was found: from your rates, or set by you. */
+  priced: 'rates' | 'you' | 'none';
+}
+
+export interface ChangeOrder {
+  id: string;
+  n: number;
+  at: string;
+  checkId: string;
+  message: string;
+  lines: ChangeOrderLine[];
+  status: 'draft' | 'sent' | 'approved' | 'declined';
+  /** The signed agreement this change order adds to, if any. */
+  basedOn?: number;
 }
 
 /** An item the AI proposes. It is only a proposal until Quote Lock passes it. */

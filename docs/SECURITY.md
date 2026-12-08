@@ -32,6 +32,9 @@
 | T9 | Clickjacking | hosting | `frame-ancestors 'none'`, `X-Frame-Options: DENY` | header check |
 | T10 | Supply chain | build | Two runtime dependencies (react, react-dom); `npm audit` in CI; lockfile committed | CI |
 | T11 | Data loss / unwanted retention in the browser | storage | Versioned schema with safe parse; one-click wipe; delete per brief | `tests/storage.test.ts` |
+| T13 | Client signs a text other than the one sent (edited link) | sign-off | The request carries the SHA-256 fingerprint of its text; the client page refuses a text whose fingerprint differs; rendered as plain text | `tests/signoff.test.ts` |
+| T14 | Forged, replayed or stale signature recorded | sign-off | Reply must match the brief, the agreement number, a 128-bit one-time code and the fingerprint; expiry 14 days; withdraw; one record per agreement; preview before recording | `tests/signoff.test.ts` |
+| T15 | A typed name is taken as proof of identity | sign-off | Stated in the UI and docs/SIGNOFF.md: a record of approval, not a certified e-signature | docs |
 | T12 | Freelancer sends something they did not approve | agent | Nothing is sent by the app; every share is a user action (copy, open WhatsApp, open link) | e2e |
 
 ## Headers (vercel.json)

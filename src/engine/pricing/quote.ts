@@ -175,8 +175,16 @@ interface SlotEval {
   outcomes: Part[];
 }
 
+/** Rupees for one effect with these rates (used to price change-order lines). */
+export function priceEffect(e: Effect, rates: Map<string, Rate>): { lo: number; hi: number; rush: boolean } {
+  const p = evalEffect(e, rates, new Set());
+  return { lo: p.one[0], hi: p.one[1], rush: p.rush[1] > 0 };
+}
+
 /** Build the quote for a brief. Pure; the brief is not changed. */
-export function buildQuote(brief: Brief): Quote {
+export function buildQuote(input: Brief): Quote {
+  // Work added by approved change orders is priced by the change order, not again by the book.
+  const brief: Brief = { ...input, items: input.items.filter((i) => !i.changeOrder) };
   const book = priceBook(brief.projectType);
   const rates = ratesFor(book, brief.rates);
   const rushPct = rates.get('rush')?.amount ?? 0;
@@ -272,7 +280,29 @@ export function buildQuote(brief: Brief): Quote {
   evals.sort((a, b) => (slotOrder.get(a.sp.slot) ?? 0) - (slotOrder.get(b.sp.slot) ?? 0));
 
   const parts = evals.map((e) => e.part);
-  const total = totalOf(base, parts, rushPct);
+  const approved = (input.changeOrders ?? []).filter((c) => c.status === 'approved');
+  const coSum = approved.reduce((s, c) => s + c.lines.reduce((a, l) => a + l.amount, 0), 0);
+  const total0 = totalOf(base, parts, rushPct);
+  const total: Range = [total0[0] + coSum, total0[1] + coSum];
+  if (approved.length) {
+    const signedBy = (c: (typeof approved)[number]) => input.agreements?.find((a) => a.changeOrderId === c.id && a.signed)?.signed?.name;
+    evals.push({
+      sp: { slot: 'change-orders', options: {} },
+      part: { one: [coSum, coSum], monthly: [0, 0], rush: [0, 0], detail: [] },
+      outcomes: [],
+      line: {
+        slot: 'change-orders',
+        label: 'Approved change orders',
+        state: 'known',
+        lo: coSum,
+        hi: coSum,
+        monthly: [0, 0],
+        rush: [0, 0],
+        detail: approved.map((c) => `Change order ${c.n}: ${c.lines.map((l) => `${l.label} (${formatMoney(l.amount)})`).join(', ')}`),
+        receipt: approved.map((c) => (signedBy(c) ? `approved by ${signedBy(c)}` : 'approved')).join(' · '),
+      },
+    });
+  }
   const sub = sumParts(parts);
   const budget = budgetOf(brief);
   const fit: Quote['fit'] = !budget ? 'unknown' : total[1] <= budget.hi ? 'fits' : total[0] > budget.hi ? 'over' : 'may-exceed';
@@ -280,7 +310,10 @@ export function buildQuote(brief: Brief): Quote {
   const drivers: QuoteDriver[] = [];
   evals.forEach((e, idx) => {
     if (!e.outcomes.length) return;
-    const totals = e.outcomes.map((o) => totalOf(base, parts.map((p, j) => (j === idx ? o : p)), rushPct));
+    const totals = e.outcomes.map((o) => {
+      const t = totalOf(base, parts.map((p, j) => (j === idx ? o : p)), rushPct);
+      return [t[0] + coSum, t[1] + coSum] as Range;
+    });
     const after = totals.reduce((s, t) => s + width(t), 0) / totals.length;
     const rupees = Math.max(0, width(total) - after);
     const decidesBudget = Boolean(budget) && totals.some((t) => t[1] <= budget!.hi) && totals.some((t) => t[0] > budget!.hi);
@@ -351,7 +384,9 @@ function budgetOf(brief: Brief): Quote['budget'] {
   const answers = items.filter((i) => i.answerRef && i.status === 'confirmed').reverse();
   const rules = items.filter((i) => i.quote);
   for (const it of [...answers, ...rules]) {
-    for (const text of [it.answerRef?.answer, it.label, it.quote?.text]) {
+    // The words around the amount in the message ("₹40,000 fixed", "up to 50k") decide how firm it is.
+    const around = it.quote ? brief.original.slice(Math.max(0, it.quote.span.start - 16), it.quote.span.end + 12) : undefined;
+    for (const text of [it.answerRef?.answer, around, it.label, it.quote?.text]) {
       const iv = text ? moneyInterval(text) : null;
       if (iv && Number.isFinite(iv.hi)) return { lo: iv.lo, hi: iv.hi, text: it.quote?.text ?? it.answerRef?.answer ?? text! };
     }
