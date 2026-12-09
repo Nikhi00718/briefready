@@ -15,7 +15,7 @@ message. The Round 2 plan named faster-whisper and server-side OCR.
    its character span and either its time (`t0`, `t1`) or its box. The text is placed in the message
    under a header (`[Voice note 1]`). The engine and Quote Lock run unchanged; `receiptOf(brief, span)`
    maps any quote back to times or boxes.
-2. **Voice notes: an OpenAI-compatible speech API** (Groq's `whisper-large-v3-turbo` by default) through
+2. **Voice notes: an OpenAI-compatible speech API** (OpenAI's `whisper-1` by default; Groq works by changing two settings) through
    one Vercel function, called only when the freelancer adds a voice note.
 3. **Screenshots: OCR in the browser** with tesseract.js (Apache-2.0) and English + Hindi data, all
    served from this site. Personal details found in the read text, and faces where the browser can

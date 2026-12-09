@@ -4,9 +4,10 @@
 //
 // Enabled only when BRIEFREADY_STT_KEY is set. Configuration (server env only):
 //   BRIEFREADY_STT_KEY       provider key — never sent to the browser, never logged
-//   BRIEFREADY_STT_BASE_URL  OpenAI-compatible API (default Groq: https://api.groq.com/openai/v1;
-//                            OpenAI: https://api.openai.com/v1)
-//   BRIEFREADY_STT_MODEL     default whisper-large-v3-turbo (Groq); whisper-1 for OpenAI
+//   BRIEFREADY_STT_BASE_URL  OpenAI-compatible API (default OpenAI: https://api.openai.com/v1;
+//                            Groq: https://api.groq.com/openai/v1)
+//   BRIEFREADY_STT_MODEL     default whisper-1 (OpenAI; word timings need a Whisper model);
+//                            whisper-large-v3-turbo for Groq
 //
 // Security (SECURITY.md T22): POST only, audio content types only, 4 MB cap (Vercel's request limit is
 // 4.5 MB), per-IP rate limit, 60 s timeout, generic errors, the provider's answer is validated and capped.
@@ -90,9 +91,11 @@ export async function handleTranscribe(request: Request, env: SttEnv, ip: string
   if (audio.byteLength === 0) return json({ error: 'The file is empty.' }, 400);
   if (audio.byteLength > MAX_AUDIO_BYTES) return json({ error: 'That voice note is too large (4 MB at most).' }, 413);
 
-  const base = (env.BRIEFREADY_STT_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
-  const model = env.BRIEFREADY_STT_MODEL || 'whisper-large-v3-turbo';
-  const ext = (type.match(/^audio\/(?:x-)?([a-z0-9]+)/i)?.[1] ?? 'ogg').replace('mpeg', 'mp3');
+  const base = (env.BRIEFREADY_STT_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
+  const model = env.BRIEFREADY_STT_MODEL || 'whisper-1';
+  // Providers check the file name's extension: WhatsApp's .opus is Ogg, and audio/mpeg is .mp3.
+  const sub = (type.match(/^audio\/(?:x-)?([a-z0-9]+)/i)?.[1] ?? 'ogg').toLowerCase();
+  const ext = ({ opus: 'ogg', mpeg: 'mp3' } as Record<string, string>)[sub] ?? sub;
   const form = new FormData();
   form.append('file', new Blob([audio], { type: type.split(';')[0] }), `voice-note.${ext}`);
   form.append('model', model);

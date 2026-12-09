@@ -103,11 +103,21 @@ describe('transcription endpoint', () => {
     const body = await res.json();
     expect(res.status).toBe(200);
     expect(body.words).toEqual([{ w: 'Mujhe', t0: 0, t1: 0.4 }, { w: 'website', t0: 0.4, t1: 0.9 }, { w: 'chahiye', t0: 0.9, t1: 1.4 }]);
-    expect(body.via).toBe('api.groq.com · whisper-large-v3-turbo');
+    expect(body.via).toBe('api.openai.com · whisper-1');
     expect(JSON.stringify(body)).not.toContain('test-key-not-real');
-    expect(sent!.url).toBe('https://api.groq.com/openai/v1/audio/transcriptions');
+    expect(sent!.url).toBe('https://api.openai.com/v1/audio/transcriptions');
     expect(sent!.auth).toBe('Bearer test-key-not-real');
     expect(sent!.fields).toEqual(expect.arrayContaining(['file', 'model', 'response_format', 'timestamp_granularities[]', 'prompt']));
+  });
+
+  it('names the file so the provider accepts it: WhatsApp .opus goes as .ogg, audio/mpeg as .mp3', async () => {
+    const names: string[] = [];
+    const spy = async (_u: string | URL | Request, init?: RequestInit) => {
+      names.push(((init!.body as FormData).get('file') as File).name);
+      return ok();
+    };
+    for (const t of ['audio/opus', 'audio/ogg; codecs=opus', 'audio/mpeg', 'audio/x-m4a', 'audio/webm']) await handleTranscribe(audio(100, t), env, `n-${t}`, spy as typeof fetch);
+    expect(names).toEqual(['voice-note.ogg', 'voice-note.ogg', 'voice-note.mp3', 'voice-note.m4a', 'voice-note.webm']);
   });
 
   it('rate-limits per address and hides provider errors', async () => {
