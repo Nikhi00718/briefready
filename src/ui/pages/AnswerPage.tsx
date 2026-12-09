@@ -118,7 +118,7 @@ export function AnswerPage({ payload }: { payload: string }) {
 
   if (reply) {
     return (
-      <div className="client">
+      <div className="client" lang={lang.english ? 'en' : data.l}>
         <Steps at={3} t={t} />
         <div className="qcard">
           <h1>{t('ui.readyTitle')}</h1>
@@ -150,7 +150,7 @@ export function AnswerPage({ payload }: { payload: string }) {
   const picked = q ? answers[q.i] ?? [] : [];
 
   return (
-    <div className="client">
+    <div className="client" lang={lang.english ? 'en' : data.l}>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
         <Steps at={q ? 1 : 2} t={t} />
         {toggleButton}

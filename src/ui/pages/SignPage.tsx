@@ -67,7 +67,7 @@ export function SignPage({ payload }: { payload: string }) {
 
   if (done) {
     return (
-      <div className="client">
+      <div className="client" lang={lang.english ? 'en' : req.l}>
         <div className="qcard">
           <h1 style={{ marginTop: 0 }}>{done.approved ? t(k('sign.done')) : t('sign.doneRequest')}</h1>
           <p>{t('sign.doneBody', { name: req.f ?? t('ui.theSender') })}</p>
@@ -88,7 +88,7 @@ export function SignPage({ payload }: { payload: string }) {
   }
 
   return (
-    <div className="client">
+    <div className="client" lang={lang.english ? 'en' : req.l}>
       {lang.local && (
         <div className="row" style={{ justifyContent: 'flex-end' }}>
           <button className="btn sm ghost lang-toggle" onClick={lang.toggle}>

@@ -38,7 +38,7 @@ export function InvoicePage({ payload }: { payload: string }) {
   const secondary = parts.translated ? (lang.english ? parts.translated.text : parts.english) : undefined;
 
   return (
-    <div className="client">
+    <div className="client" lang={lang.english ? 'en' : inv.l}>
       {lang.local && (
         <div className="row" style={{ justifyContent: 'flex-end' }}>
           <button className="btn sm ghost lang-toggle" onClick={lang.toggle}>
