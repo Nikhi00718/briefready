@@ -13,6 +13,8 @@ import {
   type WaitItem,
 } from '../../engine';
 import { catalogFor, questionShare } from '../lang';
+import { withRelay } from '../relay';
+import { EmailButton } from './EmailButton';
 import { baseUrl, go } from '../router';
 import { copyText, useToast, whatsappUrl } from '../util';
 
@@ -39,7 +41,7 @@ async function linkForItem(brief: Brief, item: WaitItem): Promise<string | null>
     return inv ? linkFor('i', await encodePayload(invoiceRequest(brief, inv)), baseUrl()) : null;
   }
   const req = item.ref.agreement !== undefined ? requestFor(brief, item.ref.agreement) : undefined;
-  return req ? linkFor('s', await encodePayload(req), baseUrl()) : null;
+  return req ? linkFor('s', await encodePayload(await withRelay(req, brief.id)), baseUrl()) : null;
 }
 
 function WaitRow({ brief, item, onUpdate, showTitle }: { brief: Brief; item: WaitItem; onUpdate: (b: Brief) => void; showTitle: boolean }) {
@@ -107,6 +109,16 @@ function WaitRow({ brief, item, onUpdate, showTitle }: { brief: Brief; item: Wai
             <button className="btn sm" onClick={async () => toast((await copyText(draft)) ? 'Copied. Paste it in your chat or email.' : 'Copy failed.')}>
               Copy
             </button>
+            <EmailButton
+              brief={brief}
+              subject={`Reminder: ${brief.title || 'our project'}`}
+              body={draft}
+              kind={`reminder ${item.key}`}
+              onSent={(b) => {
+                onUpdate(recordNudge(b, item));
+                setDraft(null);
+              }}
+            />
             <button
               className="btn sm ghost"
               onClick={() => {

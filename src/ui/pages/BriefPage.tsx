@@ -25,13 +25,15 @@ import { MessagePanel } from '../components/MessagePanel';
 import { AgreedScope, DecisionLog, DeliverablesSection, DocumentModal, ExportPanel, ScopeFenceSection, ScopeGuardPanel, TracePanel } from '../components/MoreSections';
 import { QuoteStrip } from '../components/QuoteStrip';
 import { ReviewSections } from '../components/ReviewSections';
-import { ChangeOrdersPanel, SignoffPanel } from '../components/SignoffPanels';
 import { WaitingBoard } from '../components/WaitingBoard';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
 // Opened rarely; loaded only when the History tab is opened.
 const ClientMemoryCard = lazy(() => import('../components/ClientMemory').then((m) => ({ default: m.ClientMemoryCard })));
+const ArrivedReplies = lazy(() => import('../components/Arrived').then((m) => ({ default: m.ArrivedReplies })));
+const SignoffPanel = lazy(() => import('../components/SignoffPanels').then((m) => ({ default: m.SignoffPanel })));
+const ChangeOrdersPanel = lazy(() => import('../components/SignoffPanels').then((m) => ({ default: m.ChangeOrdersPanel })));
 const QuotePanel = lazy(() => import('../components/QuotePanel').then((m) => ({ default: m.QuotePanel })));
 const PaymentPanel = lazy(() => import('../components/PaymentPanel').then((m) => ({ default: m.PaymentPanel })));
 const HistoryPanel = lazy(() => import('../components/HistoryPanel').then((m) => ({ default: m.HistoryPanel })));
@@ -275,6 +277,11 @@ export function BriefPage({ id }: { id: string }) {
           </div>
         )}
 
+        {/* Client replies that arrived through the answer relay (docs/SENDING.md). */}
+        <Suspense fallback={null}>
+          <ArrivedReplies briefs={[brief]} compact />
+        </Suspense>
+
         {/* Shown when a reminder is due or a link expired; the full list is on the home page. */}
         {(() => {
           const due = waitingOn(brief).filter((i) => i.nudge.state === 'ready' || i.nudge.state === 'expired');
@@ -365,7 +372,9 @@ export function BriefPage({ id }: { id: string }) {
               </article>
             </div>
             <div>
-              <SignoffPanel brief={brief} update={update} />
+              <Suspense fallback={<p className="muted">Opening…</p>}>
+                <SignoffPanel brief={brief} update={update} />
+              </Suspense>
               <DeliverablesSection brief={brief} update={update} />
               <ScopeFenceSection brief={brief} update={update} />
               <section className="card section" id="notes">
@@ -388,7 +397,9 @@ export function BriefPage({ id }: { id: string }) {
             </div>
             <div>
               <ScopeGuardPanel brief={brief} update={update} />
-              <ChangeOrdersPanel brief={brief} update={update} />
+              <Suspense fallback={<p className="muted">Opening…</p>}>
+                <ChangeOrdersPanel brief={brief} update={update} />
+              </Suspense>
             </div>
           </div>
         )}

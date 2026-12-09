@@ -22,6 +22,7 @@ import {
   type QuestionPayload,
 } from '../engine';
 import { baseUrl } from './router';
+import { withRelay } from './relay';
 
 const ENGLISH_ONLY: Catalog | null = null;
 
@@ -48,7 +49,8 @@ export const catalogFor = async (brief: Brief): Promise<Catalog | undefined> => 
 /** A question link and its WhatsApp message, in the client's language when the brief has one. */
 export async function questionShare(brief: Brief, payload: QuestionPayload, questions: Question[]): Promise<{ link: string; message: string }> {
   const cat = await catalogFor(brief);
-  const p = cat ? localizeQuestions(payload, cat) : payload;
+  // With the answer relay on, the link also carries this brief's mailbox (docs/SENDING.md).
+  const p = await withRelay(cat ? localizeQuestions(payload, cat) : payload, brief.id);
   const link = linkFor('a', await encodePayload(p), baseUrl());
   return { link, message: cat ? questionsMessageFor(p, link, cat) : questionsMessage(brief, questions, link) };
 }

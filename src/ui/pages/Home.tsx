@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, waitingBoard, clientKey, type Brief, type ProjectType } from '../../engine';
-import { loadRates, store, type BriefSummary } from '../../storage/store';
+import { CHANGED, loadRates, store, touchSettings, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
 import { Aurora } from '../components/Aurora';
@@ -9,6 +9,8 @@ import type { MediaItem } from '../components/MediaInputs';
 import { saveMedia } from '../../storage/media';
 import { timeAgo, useToast } from '../util';
 
+const ArrivedReplies = lazy(() => import('../components/Arrived').then((m) => ({ default: m.ArrivedReplies })));
+const SyncCard = lazy(() => import('../components/SyncCard').then((m) => ({ default: m.SyncCard })));
 // Voice notes and screenshots load on demand (the OCR engine is fetched only when a screenshot is added).
 const MediaInputs = lazy(() => import('../components/MediaInputs').then((m) => ({ default: m.MediaInputs })));
 
@@ -67,6 +69,13 @@ export function Home() {
     if (chat.isExport) setKeep(new Set(chat.senders.filter((s) => !/^(me|you)$/i.test(s.name)).map((s) => s.name)));
   }, [chat.isExport, chat.senders.map((s) => s.name).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Briefs can change from another device (sync) or a reply page: keep the lists current.
+  useEffect(() => {
+    const on = () => setBriefs(store.list());
+    addEventListener(CHANGED, on);
+    return () => removeEventListener(CHANGED, on);
+  }, []);
+
   useEffect(() => {
     if (window.location.hash.includes('briefs')) document.getElementById('briefs')?.scrollIntoView();
   }, []);
@@ -79,7 +88,10 @@ export function Home() {
       toast('Paste a client message, add a voice note or screenshot, or try an example.');
       return;
     }
-    if (freelancerName) localStorage.setItem('briefready.name', freelancerName);
+    if (freelancerName && freelancerName !== localStorage.getItem('briefready.name')) {
+      localStorage.setItem('briefready.name', freelancerName);
+      touchSettings();
+    }
     const args = { text: input, projectType: type, clientName: clientName || (chat.isExport ? [...keep][0] : ''), freelancerName, sources: media.map((m) => m.source) };
     let brief = analyze(args);
     // Use the freelancer's saved rates for this project type in the Live Rupee Quote.
@@ -271,6 +283,10 @@ export function Home() {
         </div>
       </section>
 
+      <Suspense fallback={null}>
+        <ArrivedReplies briefs={[...new Set(waiting.map((w) => w.briefId))].map((id) => full.get(id)!).filter(Boolean)} />
+      </Suspense>
+
       <WaitingBoard
         items={waiting}
         briefs={full}
@@ -350,6 +366,10 @@ export function Home() {
           </>
         )}
       </section>
+
+      <Suspense fallback={null}>
+        <SyncCard onSynced={() => setBriefs(store.list())} />
+      </Suspense>
     </>
   );
 }

@@ -34,6 +34,9 @@ export {
   type LinkQuestion,
   type QuestionPayload,
   type ReplyPayload,
+  type RelayRef,
+  fromB64url,
+  toB64url,
 } from './links';
 export { checkChange } from './scope';
 export { parseChatExport, joinMessages, type ChatExport } from './whatsapp';
@@ -114,3 +117,5 @@ export {
   type Lang,
 } from './i18n';
 export { clock, composeMessage, fromBoxedLines, fromTimedWords, receiptLabel, receiptOf, sourceHeader, type InputSource, type SourceReceipt, type SourceWord } from './sources';
+// Relay, sync and mail are imported from their modules directly (./relay, ./sync, ./mail), so the code
+// that only lazy-loaded screens use stays out of the main bundle.

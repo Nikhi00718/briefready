@@ -208,6 +208,17 @@ export interface ChangeCheck {
   reply: string;
 }
 
+/** One email sent from the freelancer's Gmail: what, to whom, and the fingerprint the passkey signed. */
+export interface SentEmail {
+  at: string;
+  to: string;
+  subject: string;
+  /** SHA-256 of recipient, subject and body: the passkey challenge. */
+  fingerprint: string;
+  /** What it was for (questions round, agreement, reminder…). */
+  kind: string;
+}
+
 export interface Brief {
   /** Schema version of the stored object. */
   schema: 1;
@@ -248,6 +259,10 @@ export interface Brief {
   freelancerName: string;
   /** The language the client reads questions, agreements and invoices in (docs/LANGUAGES.md). Missing = English. */
   clientLang?: Lang;
+  /** The client's email address, once the freelancer has emailed them (docs/SENDING.md). */
+  clientEmail?: string;
+  /** Emails sent from the freelancer's Gmail, each approved with a passkey over its exact text. */
+  emails?: SentEmail[];
   notes: string;
   /** Free-text document the freelancer edited by hand (null = generated). */
   documentOverride: string | null;

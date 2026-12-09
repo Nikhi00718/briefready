@@ -75,6 +75,14 @@ English alongside; their answers come back in English, so your brief and quote s
 fingerprint covers both versions, so they sign exactly what they read. Draft translations, pending
 native review. Details: [docs/LANGUAGES.md](docs/LANGUAGES.md) · [ADR-0013](docs/adr/0013-client-pages-in-indian-languages.md).
 
+## Replies that come back by themselves, sync, and Gmail
+
+With the answer relay on, the client's answers and signatures arrive in BriefReady without them sending
+anything back: sealed in their browser, opened only by yours, and applied only when you review them. Turn
+on sync to use the same briefs on your phone and laptop. Send by email goes from your own Gmail, and your
+passkey approves each exact email. Details: [docs/SENDING.md](docs/SENDING.md) ·
+[ADR-0015](docs/adr/0015-relay-sync-and-gmail.md).
+
 ## Voice notes and screenshots
 
 Add the client's WhatsApp voice notes and screenshots next to (or instead of) typed text. Voice notes are

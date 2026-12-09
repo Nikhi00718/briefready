@@ -35,7 +35,12 @@ describe('hosting headers (T3, T6, T9)', () => {
     expect(headers['Referrer-Policy']).toBe('no-referrer');
     expect(headers['X-Content-Type-Options']).toBe('nosniff');
     expect(headers['X-Frame-Options']).toBe('DENY');
-  });  it('the app pages are covered by the strict policy and the OCR exception is scoped to /ocr/ (T23)', () => {
+  });
+  it('the only outside address the app may call is the Gmail send API (T26)', () => {
+    const connect = headers['Content-Security-Policy'].match(/connect-src ([^;]+)/)![1].trim().split(/\s+/);
+    expect(connect).toEqual(["'self'", 'https://gmail.googleapis.com']);
+  });
+  it('the app pages are covered by the strict policy and the OCR exception is scoped to /ocr/ (T23)', () => {
     expect(new RegExp(`^${cfg.headers[0].source}$`).test('/')).toBe(true);
     expect(new RegExp(`^${cfg.headers[0].source}$`).test('/assets/index.js')).toBe(true);
     expect(new RegExp(`^${cfg.headers[0].source}$`).test('/ocr/worker.min.js')).toBe(false);

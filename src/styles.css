@@ -697,3 +697,11 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .shot-receipt { position: relative; max-height: 70vh; overflow: auto; }
 .shot-receipt img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
 .shot-box { position: absolute; border: 2px solid var(--accent); border-radius: 4px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); pointer-events: none; }
+
+/* Answer relay, sync and email (docs/SENDING.md) */
+.arrived.compact { margin: 0.5rem 0 1rem; }
+.arrived .tag.ok { background: color-mix(in srgb, var(--green, #2e9e6a) 18%, transparent); }
+.send-steps { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+.send-steps li.done { color: var(--muted); }
+.send-steps li.done::marker { content: '✓  '; }
+

@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { decodePayload, encodePayload, isExpired, langName, LinkError, linkFor, signReply, splitBilingual, validateSignRequest, type Key, type SignRequest } from '../../engine';
 import { useClientLang } from '../lang';
+import { postReply } from '../relay';
 import { baseUrl } from '../router';
 import { copyText, useToast, whatsappUrl } from '../util';
 
@@ -18,7 +19,7 @@ export function SignPage({ payload }: { payload: string }) {
   const [agree, setAgree] = useState(false);
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState('');
-  const [done, setDone] = useState<{ message: string; approved: boolean } | null>(null);
+  const [done, setDone] = useState<{ message: string; approved: boolean; relayed: boolean } | null>(null);
   const lang = useClientLang(req?.l);
   const { t } = lang;
 
@@ -53,12 +54,15 @@ export function SignPage({ payload }: { payload: string }) {
   async function finish(decision: 'approve' | 'changes') {
     try {
       const r = signReply(req!, decision, name, note);
-      const link = linkFor('k', await encodePayload(r), baseUrl());
+      const encoded = await encodePayload(r);
+      const link = linkFor('k', encoded, baseUrl());
+      // With the answer relay, the decision reaches the freelancer now, sealed (docs/SENDING.md).
+      const relayed = req!.x ? await postReply(req!.x, 'k', encoded) : false;
       const vars = { title: req!.t, fp: fp(req!.h), name: r.name, note: note.trim() || '…' };
       const line = decision === 'approve' ? t(k('sign.msg'), vars) : t('sign.msgRequest', vars);
       // The freelancer gets the client's words and the link; the link carries the decision itself.
       const message = `${line}\n\n${decision === 'approve' ? 'Open to record it' : 'Open to see it'}: ${link}`;
-      setDone({ message, approved: decision === 'approve' });
+      setDone({ message, approved: decision === 'approve', relayed });
       window.scrollTo(0, 0);
     } catch (e) {
       toast(e instanceof LinkError ? e.message : 'Something went wrong.');
@@ -70,7 +74,7 @@ export function SignPage({ payload }: { payload: string }) {
       <div className="client" lang={lang.english ? 'en' : req.l}>
         <div className="qcard">
           <h1 style={{ marginTop: 0 }}>{done.approved ? t(k('sign.done')) : t('sign.doneRequest')}</h1>
-          <p>{t('sign.doneBody', { name: req.f ?? t('ui.theSender') })}</p>
+          <p>{t(done.relayed ? 'sign.relaySentBody' : 'sign.doneBody', { name: req.f ?? t('ui.theSender') })}</p>
           <div className="row mt" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
             <a className="btn primary big wa" href={whatsappUrl(done.message)} target="_blank" rel="noopener noreferrer">
               {t('ui.sendWa')}

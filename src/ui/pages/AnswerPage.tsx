@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { decodePayload, encodePayload, isExpired, LinkError, linkFor, validateQuestionPayload, type LinkQuestion, type QuestionPayload, type ReplyPayload } from '../../engine';
 import { useClientLang } from '../lang';
+import { postReply } from '../relay';
 import { baseUrl } from '../router';
 import { copyText, useToast, whatsappUrl } from '../util';
 
@@ -33,7 +34,7 @@ export function AnswerPage({ payload }: { payload: string }) {
   const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [other, setOther] = useState<Record<string, string>>({});
-  const [reply, setReply] = useState<{ link: string; message: string } | null>(null);
+  const [reply, setReply] = useState<{ link: string; message: string; relayed: boolean } | null>(null);
   const [step, setStep] = useState(0); // 0..n-1 = a question, n = review
   const lang = useClientLang(data?.l);
   const { t } = lang;
@@ -96,7 +97,10 @@ export function AnswerPage({ payload }: { payload: string }) {
   async function submit() {
     const p = data!;
     const r: ReplyPayload = { v: 1, b: p.b, r: p.r, n: p.n, at: Date.now(), a: p.q.filter((q) => valueOf(q.i)).map((q) => ({ i: q.i, v: valueOf(q.i).slice(0, 500) })) };
-    const link = linkFor('r', await encodePayload(r), baseUrl());
+    const encoded = await encodePayload(r);
+    const link = linkFor('r', encoded, baseUrl());
+    // With the answer relay, the answers reach the freelancer now, sealed (docs/SENDING.md).
+    const relayed = p.x ? await postReply(p.x, 'r', encoded) : false;
     // The message is in the language the client read; the English answer is added for the freelancer.
     const lines = p.q
       .filter((q) => valueOf(q.i))
@@ -106,7 +110,7 @@ export function AnswerPage({ payload }: { payload: string }) {
         return `${n + 1}. ${qText(q)}\n   → ${shown}${shown !== english ? ` (${english})` : ''}`;
       });
     const message = `${t('ui.msgHeader')}\n\n${lines.join('\n')}\n\n${t('ui.msgOpen')} ${link}`;
-    setReply({ link, message });
+    setReply({ link, message, relayed });
     window.scrollTo(0, 0);
   }
 
@@ -121,8 +125,8 @@ export function AnswerPage({ payload }: { payload: string }) {
       <div className="client" lang={lang.english ? 'en' : data.l}>
         <Steps at={3} t={t} />
         <div className="qcard">
-          <h1>{t('ui.readyTitle')}</h1>
-          <p>{t('ui.readyBody', { name: data.f || t('ui.theSender') })}</p>
+          <h1>{reply.relayed ? t('ui.relaySent', { name: data.f || t('ui.theSender') }) : t('ui.readyTitle')}</h1>
+          <p>{t(reply.relayed ? 'ui.relaySentBody' : 'ui.readyBody', { name: data.f || t('ui.theSender') })}</p>
           <div className="stack mt">
             <a className="btn wa big" href={whatsappUrl(reply.message)} target="_blank" rel="noopener noreferrer">
               {t('ui.sendWa')}
@@ -229,7 +233,7 @@ export function AnswerPage({ payload }: { payload: string }) {
             ))}
           </ul>
           <button className="btn primary big mt" style={{ width: '100%' }} disabled={answeredCount === 0 || Boolean(error)} onClick={submit}>
-            {t('ui.prepare', { a: answeredCount, n: total })}
+            {t(data.x ? 'ui.sendAnswers' : 'ui.prepare', { a: answeredCount, n: total })}
           </button>
           {answeredCount === 0 && <p className="tiny muted mt">{t('ui.answerOne')}</p>}
         </div>

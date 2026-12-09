@@ -22,6 +22,7 @@ import {
   type Question,
 } from '../../engine';
 import { LanguagePicker, questionShare } from '../lang';
+import { EmailButton } from './EmailButton';
 import { copyText, Modal, priorityOf, recordChange, useToast, whatsappUrl } from '../util';
 
 type Update = (b: Brief) => void;
@@ -306,7 +307,7 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
       {share && (
         <Modal title={`Round ${brief.agent.round} is ready — now send it`} onClose={() => setShare(null)}>
           <p className="small">
-            Nothing has been sent yet. Send this link to the client yourself. They tap their answers (no login) and send a reply link back to you.
+            Nothing has been sent yet. Send this link to the client yourself. They tap their answers (no login); with the answer relay on, the answers come back here by themselves, sealed so only you can read them.
           </p>
           <div className="share-link">
             <input className="input grow" readOnly value={share.link} aria-label="Answer link" onFocus={(e) => e.currentTarget.select()} />
@@ -321,6 +322,7 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
             <button className="btn" onClick={async () => toast((await copyText(share.message)) ? 'Message copied.' : 'Copy failed.')}>
               Copy as a message
             </button>
+            <EmailButton className="btn" brief={brief} subject={`A few quick questions about "${brief.title}"`} body={share.message} kind={`questions round ${brief.agent.round}`} onSent={update} />
             <a className="btn ghost" href={share.link} target="_blank" rel="noopener noreferrer">
               Preview client page
             </a>

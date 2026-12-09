@@ -47,9 +47,11 @@ interface (sync adapter). New: OAuth (Gmail send scope only), WebAuthn, a small 
 **Measure.** Answer rate per round and time to answers versus Round 2 links; zero sends without a passkey signature (tested).
 
 **Status (9 Dec):** (c) gentle follow-ups and the local part of (d), a waiting-on board across briefs,
-are built ([FOLLOWUPS.md](FOLLOWUPS.md), [ADR-0011](adr/0011-waiting-board-and-followups.md)). Still to
-do: (a) Gmail sending with passkey approval and (b) the encrypted answer relay, which also gives (d)
-its cross-device sync; both need a Google OAuth app and a storage service.
+are built ([FOLLOWUPS.md](FOLLOWUPS.md), [ADR-0011](adr/0011-waiting-board-and-followups.md)).
+**Round 3, on branch `round3/sending`:** (a) Gmail sending with passkey approval, (b) the sealed answer
+relay and (d) sync across devices are built ([SENDING.md](SENDING.md),
+[ADR-0015](adr/0015-relay-sync-and-gmail.md)). They switch on when the site has an Upstash store and a
+Google OAuth client. Answer rate and time to answers are not measured yet.
 
 ## 3. Voice notes and chat screenshots as input, with timestamped receipts
 

@@ -1,8 +1,8 @@
-import { lazy, Suspense, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, type MouseEvent } from 'react';
 import { BriefPage } from './pages/BriefPage';
 import { Home } from './pages/Home';
 import { useRoute } from './router';
-import { Icon, Logo, ToastProvider } from './util';
+import { Icon, Logo, ToastProvider, useToast } from './util';
 
 // Pages opened from a link or rarely are loaded on demand, keeping the main bundle under 500 kB. The
 // client invoice page also carries the QR encoder. The start page and the brief stay in the main bundle.
@@ -11,7 +11,18 @@ const AnswerPage = lazy(() => import('./pages/AnswerPage').then((m) => ({ defaul
 const SignPage = lazy(() => import('./pages/SignPage').then((m) => ({ default: m.SignPage })));
 const SignReplyPage = lazy(() => import('./pages/SignReplyPage').then((m) => ({ default: m.SignReplyPage })));
 const ReplyPage = lazy(() => import('./pages/ReplyPage').then((m) => ({ default: m.ReplyPage })));
+const SyncJoin = lazy(() => import('./components/SyncCard').then((m) => ({ default: m.SyncJoin })));
 const HowPage = lazy(() => import('./pages/HowPage').then((m) => ({ default: m.HowPage })));
+
+/** Freelancer-side start-up: finish a Gmail sign-in that just came back, and keep devices in sync. */
+function Boot() {
+  const toast = useToast();
+  useEffect(() => {
+    void import('./gmail').then(({ finishGmail }) => finishGmail()).then((msg) => msg && toast(msg));
+    void import('./sync').then(({ startAutoSync, syncSecret }) => syncSecret() && startAutoSync());
+  }, []);
+  return null;
+}
 
 export function App() {
   const route = useRoute();
@@ -27,6 +38,7 @@ export function App() {
 
   return (
     <ToastProvider>
+      {!clientView && <Boot />}
       <div className={clientView ? 'shell' : 'shell has-tabbar'}>
         <header className="topbar no-print">
           <a className="brand" href={clientView ? undefined : '#/'} aria-label="BriefReady">
@@ -70,6 +82,7 @@ export function App() {
             {route.name === 'signed' && <SignReplyPage key={route.payload} payload={route.payload} />}
             {route.name === 'invoice' && <InvoicePage key={route.payload} payload={route.payload} />}
             {route.name === 'how' && <HowPage />}
+            {route.name === 'sync' && <SyncJoin secret={route.secret} />}
             {route.name === 'notfound' && (
               <div className="card">
                 <h2>Page not found</h2>

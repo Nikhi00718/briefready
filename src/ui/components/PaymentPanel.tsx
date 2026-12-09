@@ -72,7 +72,7 @@ function DeliveryCard({ brief, update }: { brief: Brief; update: Update }) {
               <p className="small">
                 <span className="tag blue">Waiting for the client</span> sent {date(pending.at)}
               </p>
-              <ShareLink req={requestFor(brief, pending.n)!} />
+              <ShareLink req={requestFor(brief, pending.n)!} brief={brief} update={update} />
               <button className="btn sm ghost mt" onClick={() => update(revokeAgreement(brief, pending.n))}>
                 Withdraw
               </button>

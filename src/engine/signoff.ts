@@ -5,7 +5,7 @@
 // Like answer links (ADR-0003), requests and replies live in the URL fragment: no server stores them.
 import { clone, recompute, trace } from './brief';
 import { composeBilingual, translateDoc, type Catalog, type Lang } from './i18n';
-import { id, int, lang, LinkError, newNonce, NONCE, obj, str } from './links';
+import { id, int, lang, LinkError, newNonce, NONCE, obj, relayRef, str, type RelayRef } from './links';
 import { maskText } from './privacy';
 import { priceBook } from './pricing/books';
 import { buildQuote, priceEffect, ratesFor } from './pricing/quote';
@@ -34,6 +34,8 @@ export interface SignRequest {
   d: string;
   /** The client's language when the text carries a translation. */
   l?: Lang;
+  /** Answer relay mailbox and key (docs/SENDING.md). */
+  x?: RelayRef;
 }
 
 export interface SignReply {
@@ -290,6 +292,7 @@ export function validateSignRequest(raw: unknown): SignRequest {
     c: o.c === undefined ? undefined : str(o.c, 80, 'client', true),
     d: str(o.d, MAX_TEXT, 'text'),
     ...(o.l !== undefined ? { l: lang(o.l) } : {}),
+    ...(o.x !== undefined ? { x: relayRef(o.x) } : {}),
   };
   // The text shown must be the text fingerprinted: a damaged or edited link cannot be signed.
   if (sha256Hex(r.d) !== r.h) throw new LinkError('This agreement link was changed after it was sent. Ask for a new one.');

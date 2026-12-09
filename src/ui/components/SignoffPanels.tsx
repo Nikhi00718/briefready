@@ -24,6 +24,8 @@ import {
 } from '../../engine';
 import { catalogFor, LanguagePicker, useCatalog } from '../lang';
 import { baseUrl } from '../router';
+import { withRelay } from '../relay';
+import { EmailButton } from './EmailButton';
 import { copyText, useToast, whatsappUrl } from '../util';
 
 type Update = (b: Brief) => void;
@@ -32,7 +34,7 @@ const fp = (h: string) => h.slice(0, 12).replace(/(.{4})/g, '$1 ').trim();
 const day = (iso: string) => new Date(iso).toLocaleString();
 
 async function linkOf(req: SignRequest): Promise<string> {
-  return linkFor('s', await encodePayload(req), baseUrl());
+  return linkFor('s', await encodePayload(await withRelay(req, req.b)), baseUrl());
 }
 
 function inviteText(req: SignRequest, link: string, cat?: Catalog | null): string {
@@ -48,7 +50,7 @@ function inviteText(req: SignRequest, link: string, cat?: Catalog | null): strin
     : `Hi${req.c ? ' ' + req.c : ''}! Here is our agreement for "${req.t}": what I will deliver, the price and what is not included. Please read it and sign in one tap (no sign-in needed): ${link}`;
 }
 
-export function ShareLink({ req }: { req: SignRequest }) {
+export function ShareLink({ req, brief, update }: { req: SignRequest; brief: Brief; update: Update }) {
   const toast = useToast();
   const cat = useCatalog(req.l);
   const [link, setLink] = useState<string | null>(null);
@@ -68,6 +70,13 @@ export function ShareLink({ req }: { req: SignRequest }) {
       <button className="btn sm" onClick={async () => toast((await copyText(inviteText(req, link, cat))) ? 'Message with the link copied.' : 'Copy failed.')}>
         Copy message
       </button>
+      <EmailButton
+        brief={brief}
+        subject={req.k === 'delivery' ? `Delivery of "${req.t}": please check and accept` : req.k === 'change' ? `Change order for "${req.t}"` : `Our agreement for "${req.t}"`}
+        body={inviteText(req, link, cat)}
+        kind={`${req.k === 'brief' ? 'agreement' : req.k === 'change' ? 'change order' : 'delivery'} ${req.a}`}
+        onSent={update}
+      />
       <a className="btn sm ghost" href={link} target="_blank" rel="noopener noreferrer">
         Preview client page
       </a>
@@ -137,7 +146,7 @@ export function SignoffPanel({ brief, update }: { brief: Brief; update: Update }
           <p className="small">
             <span className="tag blue">Waiting for signature</span> Agreement {pending.n} sent {day(pending.at)} · fingerprint <code>{fp(pending.hash)}</code> · link expires {day(pending.expires)}
           </p>
-          <ShareLink req={requestFor(brief, pending.n)!} />
+          <ShareLink req={requestFor(brief, pending.n)!} brief={brief} update={update} />
           <button className="btn sm ghost mt" onClick={() => update(revokeAgreement(brief, pending.n))}>
             Withdraw this link
           </button>
@@ -270,7 +279,7 @@ function ChangeOrderCard({ brief, co, update }: { brief: Brief; co: ChangeOrder;
       )}
       {pending && (
         <>
-          <ShareLink req={requestFor(brief, pending.n)!} />
+          <ShareLink req={requestFor(brief, pending.n)!} brief={brief} update={update} />
           <button className="btn sm ghost mt" onClick={() => update(revokeAgreement(brief, pending.n))}>
             Withdraw
           </button>

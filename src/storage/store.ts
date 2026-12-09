@@ -1,5 +1,5 @@
-// Storage adapter (FR-26, NFR-6). The UI depends on the BriefStore interface, so
-// Round 3 can add cloud sync without touching pages. Data never leaves the browser.
+// Storage adapter (FR-26, NFR-6). The UI depends on the BriefStore interface. Briefs stay in this
+// browser; optional sync (docs/SENDING.md) copies them, sealed, to the freelancer's other devices.
 import { recordVersion, type Brief, type BriefVersion } from '../engine';
 import { deleteMedia } from './media';
 
@@ -21,7 +21,18 @@ export interface BriefStore {
   wipe(): void;
   /** Saved versions of a brief, oldest first (docs/HISTORY.md). */
   history(id: string): BriefVersion[];
+  /** Every brief, for sync. */
+  all(): Brief[];
+  /** Brief id → when it was deleted on this device (so sync does not bring it back). */
+  deleted(): Record<string, string>;
 }
+
+/** Fired on window after a brief is saved or removed (sync listens). */
+export const CHANGED = 'briefready:changed';
+const DELETED_KEY = 'briefready.v1.deleted';
+const changed = () => {
+  if (typeof dispatchEvent === 'function' && typeof Event === 'function') dispatchEvent(new Event(CHANGED));
+};
 
 const KEY = 'briefready.v1.briefs';
 const HISTORY_PREFIX = 'briefready.v1.history.';
@@ -72,16 +83,42 @@ export class LocalBriefStore implements BriefStore {
     const before = this.history(brief.id);
     const after = recordVersion(before, brief, now);
     if (after !== before) this.writeHistory(brief.id, after);
+    changed();
+  }
+
+  all(): Brief[] {
+    return this.readAll();
+  }
+
+  deleted(): Record<string, string> {
+    try {
+      const d = JSON.parse(this.storage.getItem(DELETED_KEY) ?? '{}');
+      return d && typeof d === 'object' && !Array.isArray(d) ? Object.fromEntries(Object.entries(d).filter(([, v]) => typeof v === 'string')) as Record<string, string> : {};
+    } catch {
+      return {};
+    }
+  }
+
+  /** Remember deletions (pruned after 90 days, when the synced copy has expired anyway). */
+  private markDeleted(id: string, now = new Date()) {
+    const cutoff = new Date(now.getTime() - 90 * 864e5).toISOString();
+    const d = Object.fromEntries(Object.entries({ ...this.deleted(), [id]: now.toISOString() }).filter(([, at]) => at > cutoff));
+    try {
+      this.storage.setItem(DELETED_KEY, JSON.stringify(d));
+    } catch {
+      /* ignore */
+    }
   }
 
   remove(id: string): void {
     this.writeAll(this.readAll().filter((b) => b.id !== id));
+    this.markDeleted(id);
     void deleteMedia(id);
     try {
       this.storage.removeItem(HISTORY_PREFIX + id);
     } catch {
       /* ignore */
-    }
+    }    changed();
   }
 
   wipe(): void {
@@ -93,6 +130,7 @@ export class LocalBriefStore implements BriefStore {
       }
       for (const k of keys) this.storage.removeItem(k);
       this.storage.removeItem(KEY);
+      this.storage.removeItem(DELETED_KEY);
       void deleteMedia();
     } catch {
       /* ignore */
@@ -143,7 +181,7 @@ export function memoryStorage(): Storage {
 }
 
 // The freelancer's own rates for the Live Rupee Quote, per project type. Stays in this browser.
-const RATES_KEY = 'briefready.v1.rates';
+export const RATES_KEY = 'briefready.v1.rates';
 type SavedRates = Partial<Record<Brief['projectType'], Record<string, number>>>;
 
 function readRates(storage: Storage): SavedRates {
@@ -169,7 +207,18 @@ export function loadRates(type: Brief['projectType'], storage: Storage = ratesSt
   return readRates(storage)[type];
 }
 
+/** When the freelancer's settings (name, rates, payee) last changed: sync keeps the newer set. */
+export const SETTINGS_AT = 'briefready.v1.settingsAt';
+export function touchSettings(storage: Storage = ratesStorage(), now = new Date()): void {
+  try {
+    storage.setItem(SETTINGS_AT, now.toISOString());
+  } catch {
+    /* ignore */
+  }
+}
+
 export function saveRates(type: Brief['projectType'], rates: Record<string, number> | undefined, storage: Storage = ratesStorage()): void {
+  touchSettings(storage);
   const all = readRates(storage);
   if (rates) all[type] = rates;
   else delete all[type];
@@ -181,7 +230,7 @@ export function saveRates(type: Brief['projectType'], rates: Record<string, numb
 }
 
 // The freelancer's payee details for invoices (name, UPI ID, Udyam, GSTIN, bank rate). Stays in this browser.
-const PAYEE_KEY = 'briefready.v1.payee';
+export const PAYEE_KEY = 'briefready.v1.payee';
 
 export function loadPayee(storage: Storage = ratesStorage()): Partial<import('../engine').PayeeProfile> {
   try {
@@ -197,6 +246,7 @@ export function loadPayee(storage: Storage = ratesStorage()): Partial<import('..
 }
 
 export function savePayee(p: Partial<import('../engine').PayeeProfile>, storage: Storage = ratesStorage()): void {
+  touchSettings(storage);
   try {
     storage.setItem(PAYEE_KEY, JSON.stringify(p));
   } catch {
