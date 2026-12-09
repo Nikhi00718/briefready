@@ -75,6 +75,14 @@ English alongside; their answers come back in English, so your brief and quote s
 fingerprint covers both versions, so they sign exactly what they read. Draft translations, pending
 native review. Details: [docs/LANGUAGES.md](docs/LANGUAGES.md) · [ADR-0013](docs/adr/0013-client-pages-in-indian-languages.md).
 
+## Voice notes and screenshots
+
+Add the client's WhatsApp voice notes and screenshots next to (or instead of) typed text. Voice notes are
+transcribed with word timings; screenshots are read in your browser, with phone numbers, emails and UPI
+IDs covered before the image is kept. A requirement from a voice note plays the moment the client said
+it; one from a screenshot shows where it is on the image. Voice notes need a speech key on the hosting.
+Details: [docs/MEDIA.md](docs/MEDIA.md) · [ADR-0014](docs/adr/0014-voice-notes-and-screenshots.md).
+
 ## Client memory
 
 Name the client, and a returning client is recognised from your earlier briefs: what they agreed

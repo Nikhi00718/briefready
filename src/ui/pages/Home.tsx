@@ -1,11 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, waitingBoard, clientKey, type Brief, type ProjectType } from '../../engine';
 import { loadRates, store, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
 import { Aurora } from '../components/Aurora';
 import { WaitingBoard } from '../components/WaitingBoard';
+import type { MediaItem } from '../components/MediaInputs';
+import { saveMedia } from '../../storage/media';
 import { timeAgo, useToast } from '../util';
+
+// Voice notes and screenshots load on demand (the OCR engine is fetched only when a screenshot is added).
+const MediaInputs = lazy(() => import('../components/MediaInputs').then((m) => ({ default: m.MediaInputs })));
 
 type Filter = 'all' | 'review' | 'client' | 'ready';
 
@@ -44,6 +49,9 @@ export function Home() {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [briefs, setBriefs] = useState<BriefSummary[]>(() => store.list());
+  // Voice notes and screenshots added to this message (docs/MEDIA.md).
+  const [media, setMedia] = useState<MediaItem[]>([]);
+  const [mediaBusy, setMediaBusy] = useState(false);
   // Waiting-on board: every brief's open requests to the client (docs/FOLLOWUPS.md).
   const full = useMemo(() => new Map(briefs.map((s) => [s.id, store.get(s.id)] as const).filter((e): e is [string, Brief] => e[1] !== null)), [briefs]);
   const waiting = useMemo(() => waitingBoard([...full.values()]), [full]);
@@ -65,19 +73,21 @@ export function Home() {
 
   const input = chat.isExport ? joinMessages(chat, keep) : text;
 
-  function review(e?: React.FormEvent) {
+  async function review(e?: React.FormEvent) {
     e?.preventDefault();
-    if (!input.trim()) {
-      toast('Paste a client message first, or try an example.');
+    if (!input.trim() && !media.length) {
+      toast('Paste a client message, add a voice note or screenshot, or try an example.');
       return;
     }
     if (freelancerName) localStorage.setItem('briefready.name', freelancerName);
-    const args = { text: input, projectType: type, clientName: clientName || (chat.isExport ? [...keep][0] : ''), freelancerName };
+    const args = { text: input, projectType: type, clientName: clientName || (chat.isExport ? [...keep][0] : ''), freelancerName, sources: media.map((m) => m.source) };
     let brief = analyze(args);
     // Use the freelancer's saved rates for this project type in the Live Rupee Quote.
     const rates = loadRates(brief.projectType);
     if (rates) brief = analyze({ ...args, rates });
     store.save(brief);
+    // Keep each recording and (covered) screenshot next to the brief, so its receipts can play or show it.
+    await Promise.all(media.map((m) => saveMedia(brief.id, m.source.id, m.blob).catch(() => undefined)));
     go(`/b/${brief.id}`);
   }
 
@@ -206,6 +216,9 @@ export function Home() {
               </label>
             </div>
           )}
+          <Suspense fallback={null}>
+            <MediaInputs items={media} onChange={setMedia} onBusy={setMediaBusy} />
+          </Suspense>
           <div className="toolbar">
             <label className="small muted" htmlFor="ptype">
               Project type
@@ -222,7 +235,7 @@ export function Home() {
               {showMore ? 'Hide names' : 'Add names'}
             </button>
             <span className="grow" />
-            <button type="submit" className="btn primary big" disabled={!input.trim()}>
+            <button type="submit" className="btn primary big" disabled={(!input.trim() && !media.length) || mediaBusy}>
               Review message →
             </button>
           </div>

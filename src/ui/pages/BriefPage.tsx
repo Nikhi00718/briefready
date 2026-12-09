@@ -27,11 +27,11 @@ import { QuoteStrip } from '../components/QuoteStrip';
 import { ReviewSections } from '../components/ReviewSections';
 import { ChangeOrdersPanel, SignoffPanel } from '../components/SignoffPanels';
 import { WaitingBoard } from '../components/WaitingBoard';
-import { ClientMemoryCard } from '../components/ClientMemory';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
 // Opened rarely; loaded only when the History tab is opened.
+const ClientMemoryCard = lazy(() => import('../components/ClientMemory').then((m) => ({ default: m.ClientMemoryCard })));
 const QuotePanel = lazy(() => import('../components/QuotePanel').then((m) => ({ default: m.QuotePanel })));
 const PaymentPanel = lazy(() => import('../components/PaymentPanel').then((m) => ({ default: m.PaymentPanel })));
 const HistoryPanel = lazy(() => import('../components/HistoryPanel').then((m) => ({ default: m.HistoryPanel })));
@@ -292,7 +292,11 @@ export function BriefPage({ id }: { id: string }) {
 
         {tab === 'review' && (
           <>
-            {memory && <ClientMemoryCard brief={brief} profile={memory} update={update} />}
+            {memory && (
+              <Suspense fallback={null}>
+                <ClientMemoryCard brief={brief} profile={memory} update={update} />
+              </Suspense>
+            )}
             {blockers.length > 0 && (
               <div className="notice" style={{ marginBottom: '1rem' }}>
                 <strong>Before you quote:</strong> {blockers.length} open decision{blockers.length === 1 ? '' : 's'} still change the price —{' '}

@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { OCR_FILES } from '../server/ocrAssets';
 // Voice notes and screenshots as input (docs/MEDIA.md): receipts that lead back to a moment in the
 // recording or a box on the image, and the transcription endpoint's guards.
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -119,5 +122,22 @@ describe('transcription endpoint', () => {
   it('drops malformed words from the provider', () => {
     expect(parseTranscript({ words: [{ word: 'ok', start: 1, end: 2 }, { word: '', start: 0, end: 1 }, { word: 'x', start: 5, end: 4 }, { word: 'y', start: 'a', end: 1 }, null] }).words).toEqual([{ w: 'ok', t0: 1, t1: 2 }]);
     expect(parseTranscript('nope').words).toEqual([]);
+  });
+});
+
+describe('screenshot reading is self-hosted (T23)', () => {
+  it('every OCR file the site serves under /ocr/ exists in node_modules', () => {
+    for (const [served, file] of Object.entries(OCR_FILES)) {
+      expect(served.startsWith('ocr/')).toBe(true);
+      expect(existsSync(join('node_modules', file)), file).toBe(true);
+    }
+  });
+  it('the reader points tesseract.js at those same-origin paths, with no blob worker', () => {
+    const code = readFileSync('src/ui/media.ts', 'utf8');
+    expect(code).toContain("workerPath: '/ocr/worker.min.js'");
+    expect(code).toContain("corePath: '/ocr/core'");
+    expect(code).toContain("langPath: '/ocr/lang'");
+    expect(code).toContain('workerBlobURL: false');
+    expect(code).not.toMatch(/https?:\/\/(cdn|unpkg|jsdelivr)/);
   });
 });

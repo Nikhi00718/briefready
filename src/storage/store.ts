@@ -1,6 +1,7 @@
 // Storage adapter (FR-26, NFR-6). The UI depends on the BriefStore interface, so
 // Round 3 can add cloud sync without touching pages. Data never leaves the browser.
 import { recordVersion, type Brief, type BriefVersion } from '../engine';
+import { deleteMedia } from './media';
 
 export interface BriefSummary {
   id: string;
@@ -75,6 +76,7 @@ export class LocalBriefStore implements BriefStore {
 
   remove(id: string): void {
     this.writeAll(this.readAll().filter((b) => b.id !== id));
+    void deleteMedia(id);
     try {
       this.storage.removeItem(HISTORY_PREFIX + id);
     } catch {
@@ -91,6 +93,7 @@ export class LocalBriefStore implements BriefStore {
       }
       for (const k of keys) this.storage.removeItem(k);
       this.storage.removeItem(KEY);
+      void deleteMedia();
     } catch {
       /* ignore */
     }

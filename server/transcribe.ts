@@ -1,5 +1,5 @@
 // Voice-note transcription (docs/MEDIA.md, ADR-0014). Web-standard Request → Response handler used by
-// the Vercel function and the dev server. Runs only when the freelancer presses "Transcribe"; the audio
+// the Vercel function and the dev server. Runs only when the freelancer adds a voice note; the audio
 // goes to the speech provider and nowhere else, and nothing is stored.
 //
 // Enabled only when BRIEFREADY_STT_KEY is set. Configuration (server env only):

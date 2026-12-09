@@ -53,6 +53,12 @@ its cross-device sync; both need a Google OAuth app and a storage service.
 
 ## 3. Voice notes and chat screenshots as input, with timestamped receipts
 
+**Status (9 Dec, Round 3):** built on branch `round3/voice-screens`. Two changes from the plan below: voice notes go to an
+OpenAI-compatible speech API (Groq Whisper by default) instead of a self-hosted faster-whisper server, and screenshots are
+read in the browser instead of on a server, so they never leave the device ([MEDIA.md](MEDIA.md),
+[ADR-0014](adr/0014-voice-notes-and-screenshots.md)). MediaBench has 12 synthetic cases; word error rate still needs real
+consented recordings. Voice notes stay off until a speech key is set on the hosting.
+
 **What it adds.** Freelancers in India often get requirements as WhatsApp voice notes and
 screenshots. Voice notes are transcribed (faster-whisper, Hindi/Hinglish/English) with word
 timings, so a receipt can point to "0:42 in the voice note". Screenshots are read with OCR after

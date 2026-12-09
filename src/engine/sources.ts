@@ -31,7 +31,7 @@ export interface InputSource {
   height?: number;
   /** How the text was made, for the record: provider/model or "OCR (eng+hin)". */
   via?: string;
-  /** Phone numbers, emails and UPI IDs blurred on the stored image. */
+  /** Phone numbers, emails and UPI IDs (and faces) covered on the stored image. */
   redacted?: number;
 }
 

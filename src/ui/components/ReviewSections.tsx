@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { addItem, applyAnswers, editItem, removeItem, template, type Brief, type BriefItem, type Status } from '../../engine';
 import { StatusTag, useToast } from '../util';
+import { MediaReceipt } from './MediaReceipt';
 
 type Update = (b: Brief) => void;
 
@@ -74,7 +75,7 @@ function ItemRow({ brief, item, focus, section, update, onFocus }: { brief: Brie
         )}
         {item.quote ? (
           <span className="receipt-note">
-            <q>{item.quote.text}</q> <span className="src">· {sourceText(item)}</span>
+            <q>{item.quote.text}</q> <span className="src">· {sourceText(item)}</span> <MediaReceipt brief={brief} span={item.quote.span} />
           </span>
         ) : (
           <span className="receipt-note">

@@ -687,3 +687,13 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .lang-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; margin: 0 0 0.9rem; }
 .lang-picker .select { width: auto; display: inline-block; margin-left: 0.35rem; padding-top: 0.3rem; padding-bottom: 0.3rem; }
 .lang-picker.compact { margin-bottom: 0.6rem; }
+
+/* Voice notes and screenshots (docs/MEDIA.md) */
+.media-inputs { margin: 0.75rem 0 0.25rem; }
+.media-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+.media-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.15rem 0.6rem; align-items: center; border: 1px solid var(--line2); border-radius: 10px; padding: 0.45rem 0.6rem; }
+.media-list .media-preview { grid-column: 1 / 3; color: var(--muted); white-space: pre-wrap; }
+.media-receipt { padding: 0.1rem 0.45rem; font-size: 0.78rem; }
+.shot-receipt { position: relative; max-height: 70vh; overflow: auto; }
+.shot-receipt img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+.shot-box { position: absolute; border: 2px solid var(--accent); border-radius: 4px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); pointer-events: none; }

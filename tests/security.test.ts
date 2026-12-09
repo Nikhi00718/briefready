@@ -35,6 +35,16 @@ describe('hosting headers (T3, T6, T9)', () => {
     expect(headers['Referrer-Policy']).toBe('no-referrer');
     expect(headers['X-Content-Type-Options']).toBe('nosniff');
     expect(headers['X-Frame-Options']).toBe('DENY');
+  });  it('the app pages are covered by the strict policy and the OCR exception is scoped to /ocr/ (T23)', () => {
+    expect(new RegExp(`^${cfg.headers[0].source}$`).test('/')).toBe(true);
+    expect(new RegExp(`^${cfg.headers[0].source}$`).test('/assets/index.js')).toBe(true);
+    expect(new RegExp(`^${cfg.headers[0].source}$`).test('/ocr/worker.min.js')).toBe(false);
+    const ocr = cfg.headers.find((h: { source: string }) => h.source === '/ocr/(.*)');
+    const ocrCsp: string = ocr.headers.find((h: { key: string }) => h.key === 'Content-Security-Policy').value;
+    // WebAssembly compilation only: still no 'unsafe-eval' or 'unsafe-inline' for scripts.
+    expect(ocrCsp).toContain("script-src 'self' 'wasm-unsafe-eval'");
+    expect(ocrCsp.replace("'wasm-unsafe-eval'", '')).not.toMatch(/unsafe/);
+    expect(ocrCsp).toContain("default-src 'none'");
   });
 });
 
