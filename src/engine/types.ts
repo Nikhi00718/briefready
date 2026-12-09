@@ -2,6 +2,7 @@
 // no DOM, no network, no storage. The UI, the optional AI layer and the
 // storage layer all talk to the engine through these types.
 import type { Lang } from './i18n';
+import type { InputSource } from './sources';
 
 export type ProjectType = 'website' | 'app' | 'design' | 'custom';
 
@@ -251,6 +252,8 @@ export interface Brief {
   /** Free-text document the freelancer edited by hand (null = generated). */
   documentOverride: string | null;
   aiUsed: boolean;
+  /** Voice notes and screenshots read into the message (docs/MEDIA.md): where each word came from. */
+  sources?: InputSource[];
   /** v2: every question text sent to the client, so wording is never repeated. */
   askLog?: { slot: string; text: string; round: number }[];
   /** Live Rupee Quote: the freelancer's own rates (rate id → rupees, or percent for 'rush'). Missing = sample rates. */

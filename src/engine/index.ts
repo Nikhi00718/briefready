@@ -113,3 +113,4 @@ export {
   type Key,
   type Lang,
 } from './i18n';
+export { clock, composeMessage, fromBoxedLines, fromTimedWords, receiptLabel, receiptOf, sourceHeader, type InputSource, type SourceReceipt, type SourceWord } from './sources';
