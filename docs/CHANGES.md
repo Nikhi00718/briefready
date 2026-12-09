@@ -39,3 +39,9 @@ anything without the freelancer's action.
 | 22 | One current version of the brief | Version history of the agreement text with a line diff; the version sent and the version signed are marked by fingerprint ([docs/HISTORY.md](HISTORY.md)) | Round 3 improvement 1: "what changed after they agreed?" |
 | 23 | Each waiting step lived in its own tab; no reminders except for invoices | A waiting-on board across briefs (answers, signature, change order, delivery, payment) and one gentle reminder per item after a few quiet days, with the same link, sent by the freelancer ([ADR-0011](adr/0011-waiting-board-and-followups.md), [docs/FOLLOWUPS.md](FOLLOWUPS.md)) | Round 3 improvement 2, parts (c) and the local half of (d); Gmail and the relay need accounts and are not built |
 | 24 | Every brief started from zero, even for a returning client | Client memory: terms the client confirmed before (payment terms, rounds of changes, content…) with receipts, how they paid, offered as proposals and asked as "same as last time?" in one tap ([ADR-0012](adr/0012-client-memory.md), [docs/CLIENTS.md](CLIENTS.md)) | Fewer questions for repeat clients without breaking the receipt rule |
+
+## Round 3
+
+| # | Before | Now | Why |
+| --- | --- | --- | --- |
+| 25 | Client pages, messages and documents in English only | Hindi, Tamil, Kannada, Telugu, Marathi and Bengali: questions and options shown in the client's language with the English option sent back; agreements, change orders, delivery notes and invoices bilingual under one fingerprint; messages and reminders translated; draft translations pending native review ([ADR-0013](adr/0013-client-pages-in-indian-languages.md), [docs/LANGUAGES.md](LANGUAGES.md)) | Round 3 improvement 3: clients read and approve what they understand |

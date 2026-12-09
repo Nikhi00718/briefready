@@ -34,10 +34,14 @@ import {
 import { EN, type Key } from '../src/engine/i18n/en';
 import { HI } from '../src/engine/i18n/hi';
 import { TA } from '../src/engine/i18n/ta';
+import { KN } from '../src/engine/i18n/kn';
+import { TE } from '../src/engine/i18n/te';
+import { MR } from '../src/engine/i18n/mr';
+import { BN } from '../src/engine/i18n/bn';
 import { requiredPhrases } from '../src/engine/i18n/phrases';
 import { BAKERY, CLEAR_WEBSITE } from './fixtures';
 
-const CATALOGS: Catalog[] = [HI, TA];
+const CATALOGS: Catalog[] = [HI, TA, KN, TE, MR, BN];
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const roundTrip = async <T>(x: T): Promise<unknown> => decodePayload(await encodePayload(x));
 

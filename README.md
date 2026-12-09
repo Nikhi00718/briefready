@@ -67,6 +67,14 @@ it is **over the budget**: you learn that before you quote, not after you build.
 every line shows the client's words behind it. Design and evaluation: [docs/QUOTE.md](docs/QUOTE.md) ·
 [ADR-0007](docs/adr/0007-live-rupee-quote.md).
 
+## Client pages in Indian languages
+
+Pick the client's language once (Hindi, Tamil, Kannada, Telugu, Marathi or Bengali). They read the
+questions, the agreement, change orders, the delivery note and the invoice in their language, with the
+English alongside; their answers come back in English, so your brief and quote stay exact. One
+fingerprint covers both versions, so they sign exactly what they read. Draft translations, pending
+native review. Details: [docs/LANGUAGES.md](docs/LANGUAGES.md) · [ADR-0013](docs/adr/0013-client-pages-in-indian-languages.md).
+
 ## Client memory
 
 Name the client, and a returning client is recognised from your earlier briefs: what they agreed

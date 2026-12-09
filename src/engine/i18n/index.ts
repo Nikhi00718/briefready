@@ -40,6 +40,10 @@ export const ENGLISH: Catalog = { lang: 'en', status: 'reviewed', t: { ...EN }, 
 const LOADERS: Partial<Record<Exclude<Lang, 'en'>, () => Promise<Catalog>>> = {
   hi: () => import('./hi').then((m) => m.HI),
   ta: () => import('./ta').then((m) => m.TA),
+  kn: () => import('./kn').then((m) => m.KN),
+  te: () => import('./te').then((m) => m.TE),
+  mr: () => import('./mr').then((m) => m.MR),
+  bn: () => import('./bn').then((m) => m.BN),
 };
 
 /** Languages with a catalog in this build. */

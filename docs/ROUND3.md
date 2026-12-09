@@ -68,6 +68,9 @@ set; BriefBench extended with 10 voice and 10 screenshot cases.
 
 ## 4. Client pages in Indian languages
 
+**Status (9 Dec, Round 3):** built on branch `round3/languages`: six languages, draft translations
+pending native review ([LANGUAGES.md](LANGUAGES.md), [ADR-0013](adr/0013-client-pages-in-indian-languages.md)).
+
 **What it adds.** The client answers questions, signs, approves change orders and pays in Hindi, Tamil,
 Kannada, Telugu, Marathi or Bengali. Question templates, options and the client-page wording are
 translated and reviewed by native speakers; an answer maps back to the same decision and option, so the
