@@ -1,6 +1,6 @@
 // Client memory card (docs/CLIENTS.md): what you agreed with this client before, with receipts, and
 // how they paid. Remembered terms become proposals for this project, which the client confirms by signing.
-import { applyClientMemory, paymentSummary, rupees, usableTerms, type Brief, type ClientProfile } from '../../engine';
+import { applyClientMemory, langEnglish, langName, paymentSummary, rupees, setClientLang, usableTerms, type Brief, type ClientProfile } from '../../engine';
 import { go } from '../router';
 import { useToast } from '../util';
 
@@ -74,6 +74,14 @@ export function ClientMemoryCard({ brief, profile, update }: { brief: Brief; pro
         </p>
       )}
 
+      {profile.lang && profile.lang !== (brief.clientLang ?? 'en') && (
+        <p className="small mt">
+          <strong>Language:</strong> they read in {langEnglish(profile.lang)} last time.{' '}
+          <button className="btn sm" onClick={() => update(setClientLang(brief, profile.lang!))}>
+            Use {langName(profile.lang)}
+          </button>
+        </p>
+      )}
       <p className="small mt">
         <strong>Payments:</strong> {paymentSummary(profile.payments)}
         {profile.payments.overdue.length > 0 && <span style={{ color: 'var(--red)' }}> Consider a larger advance.</span>}

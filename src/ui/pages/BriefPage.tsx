@@ -23,16 +23,17 @@ import { AgentPanel } from '../components/AgentPanel';
 import { Markdown } from '../components/Markdown';
 import { MessagePanel } from '../components/MessagePanel';
 import { AgreedScope, DecisionLog, DeliverablesSection, DocumentModal, ExportPanel, ScopeFenceSection, ScopeGuardPanel, TracePanel } from '../components/MoreSections';
-import { QuotePanel, QuoteStrip } from '../components/QuotePanel';
+import { QuoteStrip } from '../components/QuoteStrip';
 import { ReviewSections } from '../components/ReviewSections';
 import { ChangeOrdersPanel, SignoffPanel } from '../components/SignoffPanels';
-import { PaymentPanel } from '../components/PaymentPanel';
 import { WaitingBoard } from '../components/WaitingBoard';
 import { ClientMemoryCard } from '../components/ClientMemory';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
 // Opened rarely; loaded only when the History tab is opened.
+const QuotePanel = lazy(() => import('../components/QuotePanel').then((m) => ({ default: m.QuotePanel })));
+const PaymentPanel = lazy(() => import('../components/PaymentPanel').then((m) => ({ default: m.PaymentPanel })));
 const HistoryPanel = lazy(() => import('../components/HistoryPanel').then((m) => ({ default: m.HistoryPanel })));
 
 type Tab = 'review' | 'questions' | 'quote' | 'brief' | 'scope' | 'payment' | 'history';
@@ -318,7 +319,9 @@ export function BriefPage({ id }: { id: string }) {
 
         {tab === 'payment' && (
           <div style={{ maxWidth: 900 }}>
-            <PaymentPanel brief={brief} update={update} />
+            <Suspense fallback={<div className="muted small">Opening payment…</div>}>
+              <PaymentPanel brief={brief} update={update} />
+            </Suspense>
           </div>
         )}
 
@@ -330,7 +333,9 @@ export function BriefPage({ id }: { id: string }) {
 
         {tab === 'quote' && (
           <div style={{ maxWidth: 900 }}>
-            <QuotePanel brief={brief} update={update} onAsk={() => open('questions')} />
+            <Suspense fallback={<div className="muted small">Opening the quote…</div>}>
+              <QuotePanel brief={brief} update={update} onAsk={() => open('questions')} />
+            </Suspense>
           </div>
         )}
 

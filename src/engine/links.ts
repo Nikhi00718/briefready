@@ -3,11 +3,17 @@
 // untrusted input: size-capped before decoding, inflation-capped, validated field
 // by field, and only ever rendered as text.
 
+import { isLang, type Lang } from './i18n';
+
 export interface LinkQuestion {
   i: string;
   t: string;
   o: string[];
   m?: 1;
+  /** The question in the client's language (docs/LANGUAGES.md). */
+  tl?: string;
+  /** The options in the client's language, same order as `o`; the reply still carries `o`. */
+  ol?: string[];
 }
 
 export interface QuestionPayload {
@@ -20,6 +26,10 @@ export interface QuestionPayload {
   g: string;
   f?: string;
   q: LinkQuestion[];
+  /** The client's language, when not English; `tt` and `gl` are the title and greeting in it. */
+  l?: Lang;
+  tt?: string;
+  gl?: string;
 }
 
 export interface ReplyPayload {
@@ -138,6 +148,11 @@ export function id(v: unknown, field: string, re = ID): string {
   return v;
 }
 
+export function lang(v: unknown): Lang {
+  if (!isLang(v) || v === 'en') throw new LinkError('Invalid link (language).');
+  return v;
+}
+
 export function obj(v: unknown): Record<string, unknown> {
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw new LinkError('Invalid link.');
   return v as Record<string, unknown>;
@@ -159,13 +174,19 @@ export function validateQuestionPayload(raw: unknown): QuestionPayload {
     q: o.q.map((x) => {
       const q = obj(x);
       if (!Array.isArray(q.o) || q.o.length > 6) throw new LinkError('Invalid link (options).');
+      if (q.ol !== undefined && (!Array.isArray(q.ol) || q.ol.length !== q.o.length)) throw new LinkError('Invalid link (translated options).');
       return {
         i: id(q.i, 'question id'),
         t: str(q.t, 300, 'question'),
         o: q.o.map((opt) => str(opt, 120, 'option')),
         ...(q.m === 1 ? { m: 1 as const } : {}),
+        ...(q.tl !== undefined ? { tl: str(q.tl, 600, 'question') } : {}),
+        ...(Array.isArray(q.ol) ? { ol: q.ol.map((opt) => str(opt, 240, 'option')) } : {}),
       };
     }),
+    ...(o.l !== undefined ? { l: lang(o.l) } : {}),
+    ...(o.tt !== undefined ? { tt: str(o.tt, 300, 'title') } : {}),
+    ...(o.gl !== undefined ? { gl: str(o.gl, 1000, 'greeting', true) } : {}),
   };
 }
 

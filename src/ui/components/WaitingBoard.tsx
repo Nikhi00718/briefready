@@ -12,6 +12,7 @@ import {
   type Brief,
   type WaitItem,
 } from '../../engine';
+import { catalogFor, questionShare } from '../lang';
 import { baseUrl, go } from '../router';
 import { copyText, useToast, whatsappUrl } from '../util';
 
@@ -29,7 +30,9 @@ const short = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day
 async function linkForItem(brief: Brief, item: WaitItem): Promise<string | null> {
   if (item.kind === 'answers') {
     const p = currentRoundPayload(brief);
-    return p ? linkFor('a', await encodePayload(p), baseUrl()) : null;
+    if (!p) return null;
+    // The same language as the first link, so the reminder opens the same page.
+    return (await questionShare(brief, p, [])).link;
   }
   if (item.kind === 'payment') {
     const inv = brief.invoices?.find((i) => i.id === item.ref.invoice);
@@ -51,7 +54,7 @@ function WaitRow({ brief, item, onUpdate, showTitle }: { brief: Brief; item: Wai
       toast('The link for this could not be rebuilt. Open the brief and send it again.');
       return;
     }
-    setDraft(nudgeMessage(brief, item, link));
+    setDraft(nudgeMessage(brief, item, link, new Date(), await catalogFor(brief)));
   }
 
   const status =

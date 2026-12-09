@@ -20,6 +20,7 @@ import {
   requestFor,
   revokeAgreement,
   rupees,
+  tr,
   setDeliverable,
   signedAgreement,
   type Brief,
@@ -27,6 +28,7 @@ import {
   type PayeeProfile,
 } from '../../engine';
 import { loadPayee, nextInvoiceNumber, savePayee } from '../../storage/store';
+import { catalogFor, LanguagePicker, useCatalog } from '../lang';
 import { baseUrl } from '../router';
 import { copyText, download, slugify, useToast, whatsappUrl } from '../util';
 import { ShareLink } from './SignoffPanels';
@@ -76,7 +78,7 @@ function DeliveryCard({ brief, update }: { brief: Brief; update: Update }) {
               </button>
             </div>
           ) : (
-            <button className="btn primary mt" disabled={!done} onClick={() => update(requestDelivery(brief).brief)}>
+            <button className="btn primary mt" disabled={!done} onClick={async () => update(requestDelivery(brief, new Date(), await catalogFor(brief)).brief)}>
               Ask the client to accept delivery ({done} of {dels.length} delivered)
             </button>
           )}
@@ -101,15 +103,19 @@ function useInvoiceLink(brief: Brief, inv: Invoice): string | null {
 function InvoiceRow({ brief, inv, update }: { brief: Brief; inv: Invoice; update: Update }) {
   const toast = useToast();
   const link = useInvoiceLink(brief, inv);
+  const cat = useCatalog(inv.translated?.lang);
   const [paying, setPaying] = useState(false);
   const [amount, setAmount] = useState(String(inv.due));
   const [ref, setRef] = useState('');
   const s = lateStatus(inv);
   const daysLeft = Math.ceil((Date.parse(inv.dueAt) - Date.now()) / 864e5);
-  const sendText = link
-    ? `Hi${brief.clientName ? ' ' + brief.clientName : ''}! Invoice ${inv.number} for ${rupees(inv.due)} for "${brief.title}", due by ${date(inv.dueAt)}. You can pay by UPI here: ${link}`
-    : '';
-  const reminder = link ? reminderMessage(brief, inv, link) : '';
+  // Messages in the language the invoice was made in (docs/LANGUAGES.md).
+  const sendText = !link
+    ? ''
+    : cat
+      ? tr(cat, 'msg.invoice', { name: brief.clientName ? ` ${brief.clientName}` : '', no: inv.number, amount: rupees(inv.due), title: brief.title, date: date(inv.dueAt), link })
+      : `Hi${brief.clientName ? ' ' + brief.clientName : ''}! Invoice ${inv.number} for ${rupees(inv.due)} for "${brief.title}", due by ${date(inv.dueAt)}. You can pay by UPI here: ${link}`;
+  const reminder = link ? reminderMessage(brief, inv, link, new Date(), cat ?? undefined) : '';
   return (
     <div className="co card-inner mt">
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -194,11 +200,11 @@ function InvoiceCard({ brief, update }: { brief: Brief; update: Update }) {
   const set = (k: keyof PayeeProfile) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setPayee((p) => ({ ...p, [k]: k === 'bankRate' ? (e.target.value ? Number(e.target.value) : undefined) : e.target.value }));
 
-  function issue() {
+  async function issue() {
     setError(null);
     try {
       const n = (s: string) => (s.trim() ? Number(s.replace(/[^\d.]/g, '')) : undefined);
-      const next = createInvoice(brief, check.profile, { number, amount: n(amount), advance: n(advance), dueDays: n(days), gstRate: n(gst) });
+      const next = createInvoice(brief, check.profile, { number, amount: n(amount), advance: n(advance), dueDays: n(days), gstRate: n(gst), catalog: await catalogFor(brief) });
       savePayee(check.profile);
       update(next);
       setNumber(nextInvoiceNumber());
@@ -292,6 +298,7 @@ export function PaymentPanel({ brief, update }: { brief: Brief; update: Update }
   const hasRecords = (brief.agreements ?? []).some((a) => a.signed) || (brief.invoices ?? []).length > 0;
   return (
     <div className="payment">
+      <LanguagePicker brief={brief} update={update} compact />
       <DeliveryCard brief={brief} update={update} />
       <InvoiceCard brief={brief} update={update} />
       <section className="card section" id="evidence">

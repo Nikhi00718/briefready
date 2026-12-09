@@ -4,7 +4,8 @@
 // a signature always names the exact version the client saw; an edited brief needs a new signature.
 // Like answer links (ADR-0003), requests and replies live in the URL fragment: no server stores them.
 import { clone, recompute, trace } from './brief';
-import { id, int, LinkError, newNonce, NONCE, obj, str } from './links';
+import { composeBilingual, translateDoc, type Catalog, type Lang } from './i18n';
+import { id, int, lang, LinkError, newNonce, NONCE, obj, str } from './links';
 import { maskText } from './privacy';
 import { priceBook } from './pricing/books';
 import { buildQuote, priceEffect, ratesFor } from './pricing/quote';
@@ -15,7 +16,8 @@ import { localDay, uid } from './text';
 import type { Agreement, Brief, ChangeOrder, ChangeOrderLine } from './types';
 
 export const SIGN_DAYS = 14;
-const MAX_TEXT = 12000;
+/** Room for the English text and its translation together (docs/LANGUAGES.md). */
+const MAX_TEXT = 30000;
 
 export interface SignRequest {
   v: 1;
@@ -30,6 +32,8 @@ export interface SignRequest {
   f?: string;
   c?: string;
   d: string;
+  /** The client's language when the text carries a translation. */
+  l?: Lang;
 }
 
 export interface SignReply {
@@ -196,18 +200,23 @@ function request(brief: Brief, a: Agreement): SignRequest {
     t: (titleInText(a.text) ?? brief.title).slice(0, 140) || 'Brief',
     ...(brief.freelancerName ? { f: brief.freelancerName.slice(0, 80) } : {}),
     ...(brief.clientName ? { c: brief.clientName.slice(0, 80) } : {}),
-    d: a.text,
+    d: composeBilingual(a.text, a.translated),
+    ...(a.translated ? { l: a.translated.lang } : {}),
   };
 }
 
-function push(brief: Brief, kind: Agreement['kind'], text: string, now: Date, extra: Partial<Agreement>): Agreement {
+function push(brief: Brief, kind: Agreement['kind'], text: string, now: Date, extra: Partial<Agreement>, cat?: Catalog): Agreement {
   const q = buildQuote(brief);
+  // With a client language the client reads both versions, so the fingerprint covers both;
+  // enHash keeps the English text's own fingerprint for version history.
+  const translated = cat && cat.lang !== 'en' ? { lang: cat.lang, text: translateDoc(cat, text) } : undefined;
   const a: Agreement = {
     n: (brief.agreements?.length ?? 0) + 1,
     kind,
     at: now.toISOString(),
     text,
-    hash: sha256Hex(text),
+    hash: sha256Hex(composeBilingual(text, translated)),
+    ...(translated ? { translated, enHash: sha256Hex(text) } : {}),
     total: [Math.round(q.total[0]), Math.round(q.total[1])],
     nonce: newNonce(),
     expires: new Date(now.getTime() + SIGN_DAYS * 864e5).toISOString(),
@@ -218,12 +227,12 @@ function push(brief: Brief, kind: Agreement['kind'], text: string, now: Date, ex
 }
 
 /** Send the brief for sign-off. A previous unanswered request for the brief is revoked. */
-export function createSignoff(input: Brief, opts: { price?: number } = {}, now = new Date()): { brief: Brief; request: SignRequest } {
+export function createSignoff(input: Brief, opts: { price?: number; catalog?: Catalog } = {}, now = new Date()): { brief: Brief; request: SignRequest } {
   const brief = clone(input);
   const price = opts.price !== undefined && Number.isFinite(opts.price) && opts.price > 0 ? Math.round(opts.price) : undefined;
   for (const a of brief.agreements ?? []) if (a.kind === 'brief' && !a.signed && !a.declined) a.revoked = true;
   const text = agreementText(brief, { price });
-  const a = push(brief, 'brief', text, now, price !== undefined ? { price } : {});
+  const a = push(brief, 'brief', text, now, price !== undefined ? { price } : {}, opts.catalog);
   trace(brief, 'send', `Sent for sign-off: agreement ${a.n}, fingerprint ${a.hash.slice(0, 12)}. Nothing changes until the client signs.`, 'wait', now);
   return { brief, request: request(brief, a) };
 }
@@ -280,6 +289,7 @@ export function validateSignRequest(raw: unknown): SignRequest {
     f: o.f === undefined ? undefined : str(o.f, 80, 'from', true),
     c: o.c === undefined ? undefined : str(o.c, 80, 'client', true),
     d: str(o.d, MAX_TEXT, 'text'),
+    ...(o.l !== undefined ? { l: lang(o.l) } : {}),
   };
   // The text shown must be the text fingerprinted: a damaged or edited link cannot be signed.
   if (sha256Hex(r.d) !== r.h) throw new LinkError('This agreement link was changed after it was sent. Ask for a new one.');
@@ -392,10 +402,10 @@ export function deliveryText(brief: Brief, now = new Date(), mask = true): strin
 }
 
 /** Ask the client to accept delivery. A previous unanswered delivery request is withdrawn. */
-export function requestDelivery(input: Brief, now = new Date()): { brief: Brief; request: SignRequest } {
+export function requestDelivery(input: Brief, now = new Date(), cat?: Catalog): { brief: Brief; request: SignRequest } {
   const brief = clone(input);
   for (const a of brief.agreements ?? []) if (a.kind === 'delivery' && !a.signed && !a.declined) a.revoked = true;
-  const a = push(brief, 'delivery', deliveryText(brief, now), now, {});
+  const a = push(brief, 'delivery', deliveryText(brief, now), now, {}, cat);
   const done = brief.deliverables.filter((d) => d.text.trim() && d.done).length;
   const all = brief.deliverables.filter((d) => d.text.trim()).length;
   trace(brief, 'send', `Asked the client to accept delivery: ${done} of ${all} items marked delivered (fingerprint ${a.hash.slice(0, 12)}).`, 'wait', now);
@@ -471,12 +481,12 @@ export function editChangeOrder(input: Brief, coId: string, lines: { label: stri
   return brief;
 }
 
-export function sendChangeOrder(input: Brief, coId: string, now = new Date()): { brief: Brief; request: SignRequest } {
+export function sendChangeOrder(input: Brief, coId: string, now = new Date(), cat?: Catalog): { brief: Brief; request: SignRequest } {
   const brief = clone(input);
   const co = brief.changeOrders?.find((c) => c.id === coId);
   if (!co) throw new LinkError('Change order not found.');
   for (const a of brief.agreements ?? []) if (a.changeOrderId === coId && !a.signed && !a.declined) a.revoked = true;
-  const a = push(brief, 'change', changeOrderText(brief, co), now, { changeOrderId: coId });
+  const a = push(brief, 'change', changeOrderText(brief, co), now, { changeOrderId: coId }, cat);
   co.status = 'sent';
   trace(brief, 'send', `Sent change order ${co.n} for approval (fingerprint ${a.hash.slice(0, 12)}).`, 'wait', now);
   return { brief, request: request(brief, a) };

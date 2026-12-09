@@ -8,12 +8,9 @@ import {
   critique,
   decodePayload,
   editQuestion,
-  encodePayload,
   extractPayload,
   fmtRange,
   LinkError,
-  linkFor,
-  questionsMessage,
   resumeAgent,
   revokeLink,
   setQuestionSelected,
@@ -24,7 +21,7 @@ import {
   type Brief,
   type Question,
 } from '../../engine';
-import { baseUrl } from '../router';
+import { LanguagePicker, questionShare } from '../lang';
 import { copyText, Modal, priorityOf, recordChange, useToast, whatsappUrl } from '../util';
 
 type Update = (b: Brief) => void;
@@ -150,10 +147,11 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
   async function doShare() {
     try {
       const { brief: next, payload } = shareRound(brief);
-      const link = linkFor('a', await encodePayload(payload), baseUrl());
-      update(next);
       const qs = next.questions.filter((q) => q.status === 'sent' && q.round === next.agent.round);
-      setShare({ link, message: questionsMessage(next, qs, link) });
+      // In the client's language when the brief has one; their answers still come back in English.
+      const shared = await questionShare(next, payload, qs);
+      update(next);
+      setShare(shared);
     } catch (e) {
       toast((e as Error).message);
     }
@@ -192,6 +190,7 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
           {brief.agent.perRound} per round
         </span>
       </div>
+      <LanguagePicker brief={brief} update={update} />
       <div className="agent-state" role="status">
         <strong>{state === 'awaiting-approval' ? 'Your OK needed' : state === 'awaiting-client' ? 'Waiting' : state === 'ready' ? 'Ready' : state === 'quote-ready' ? 'Ready to quote' : state === 'stopped' ? 'Stopped' : 'Round limit'}</strong>
         <span className="grow">{STATE_TEXT[state]}</span>

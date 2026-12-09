@@ -7,7 +7,8 @@
 // from acceptance (15 days when nothing was agreed); Section 16 — after that, compound interest with
 // monthly rests at three times the bank rate notified by the RBI. This is an estimate, not legal advice.
 import { clone, trace } from './brief';
-import { id, int, LinkError, obj, str } from './links';
+import { composeBilingual, tr, translateDoc, type Catalog, type Lang } from './i18n';
+import { id, int, lang, LinkError, obj, str } from './links';
 import { maskText } from './privacy';
 import { buildQuote } from './pricing/quote';
 import { sha256Hex } from './sha256';
@@ -76,6 +77,8 @@ export interface InvoiceOptions {
   amount?: number;
   advance?: number;
   gstRate?: number;
+  /** The client's language: the invoice text is translated and fingerprinted with the English. */
+  catalog?: Catalog;
 }
 
 /** The exact invoice text the client sees; its fingerprint travels with the link. */
@@ -145,7 +148,8 @@ export function createInvoice(input: Brief, payee: PayeeProfile, opts: InvoiceOp
     status: 'issued',
   };
   const text = invoiceText(brief, draft);
-  const inv: Invoice = { ...draft, text, hash: sha256Hex(text) };
+  const translated = opts.catalog && opts.catalog.lang !== 'en' ? { lang: opts.catalog.lang, text: translateDoc(opts.catalog, text) } : undefined;
+  const inv: Invoice = { ...draft, text, hash: sha256Hex(composeBilingual(text, translated)), ...(translated ? { translated } : {}) };
   (brief.invoices ??= []).push(inv);
   trace(brief, 'send', `Invoice ${inv.number} for ${rupees(inv.due)}, due ${day(inv.dueAt)}${msme ? ' (MSMED Act terms)' : ''}.`, 'info', now);
   return brief;
@@ -181,9 +185,15 @@ export function lateStatus(inv: Invoice, now = new Date()): { daysLate: number; 
 }
 
 /** A polite reminder; after the due date it states the days late and, for MSMEs, the interest estimate. */
-export function reminderMessage(brief: Brief, inv: Invoice, link: string, now = new Date()): string {
+export function reminderMessage(brief: Brief, inv: Invoice, link: string, now = new Date(), cat?: Catalog): string {
   const s = lateStatus(inv, now);
   const name = brief.clientName ? ` ${one(brief.clientName)}` : '';
+  if (cat && cat.lang !== 'en') {
+    const v = { name, no: inv.number, amount: rupees(inv.due), date: day(inv.dueAt), link };
+    if (s.daysLate === 0) return tr(cat, 'msg.payDue', v);
+    const late = tr(cat, 'msg.payLate', { ...v, n: s.daysLate });
+    return inv.msme ? late + (s.interest ? tr(cat, 'msg.payMsme', { amount: rupees(s.interest) }) : tr(cat, 'msg.payMsmeAny')) : late;
+  }
   if (s.daysLate === 0) {
     return `Hi${name}! A gentle reminder that invoice ${inv.number} for ${rupees(inv.due)} is due on ${day(inv.dueAt)}. You can pay by UPI here: ${link}`;
   }
@@ -224,7 +234,8 @@ export function evidencePack(brief: Brief, now = new Date()): string {
     L.push(`- Fingerprint (SHA-256): \`${a.hash}\``);
     L.push('');
     L.push('```');
-    L.push(a.text);
+    // Exactly what was fingerprinted: the English text, plus the client's language when it was sent in one.
+    L.push(composeBilingual(a.text, a.translated));
     L.push('```');
     L.push('');
   }
@@ -241,7 +252,7 @@ export function evidencePack(brief: Brief, now = new Date()): string {
     L.push(`- Fingerprint (SHA-256): \`${inv.hash}\``);
     L.push('');
     L.push('```');
-    L.push(inv.text);
+    L.push(composeBilingual(inv.text, inv.translated));
     L.push('```');
     L.push('');
   }
@@ -270,12 +281,14 @@ export interface InvoiceRequest {
   am: number;
   due: number;
   m?: 1;
+  /** The client's language when the text carries a translation. */
+  l?: Lang;
 }
 
 export function invoiceRequest(brief: Brief, inv: Invoice): InvoiceRequest {
   // The project as printed on the invoice ("For: …"), so the page heading matches the text after a rename.
   const printed = /^For: (.+)$/m.exec(inv.text)?.[1];
-  return { v: 1, no: inv.number, t: (printed ?? brief.title).slice(0, 140) || 'Invoice', d: inv.text, h: inv.hash, pa: inv.payee.upi, pn: inv.payee.name, am: inv.due, due: Date.parse(inv.dueAt), ...(inv.msme ? { m: 1 as const } : {}) };
+  return { v: 1, no: inv.number, t: (printed ?? brief.title).slice(0, 140) || 'Invoice', d: composeBilingual(inv.text, inv.translated), h: inv.hash, pa: inv.payee.upi, pn: inv.payee.name, am: inv.due, due: Date.parse(inv.dueAt), ...(inv.msme ? { m: 1 as const } : {}), ...(inv.translated ? { l: inv.translated.lang } : {}) };
 }
 
 export function validateInvoiceRequest(raw: unknown): InvoiceRequest {
@@ -285,13 +298,14 @@ export function validateInvoiceRequest(raw: unknown): InvoiceRequest {
     v: 1,
     no: str(o.no, 40, 'number'),
     t: str(o.t, 140, 'title'),
-    d: str(o.d, 8000, 'text'),
+    d: str(o.d, 24000, 'text'),
     h: id(o.h, 'fingerprint', /^[0-9a-f]{64}$/),
     pa: str(o.pa, 330, 'UPI ID'),
     pn: str(o.pn, 80, 'payee'),
     am: int(o.am, 0, 1e9, 'amount'),
     due: int(o.due, 0, 8.64e15, 'due date'),
     ...(o.m === 1 ? { m: 1 as const } : {}),
+    ...(o.l !== undefined ? { l: lang(o.l) } : {}),
   };
   if (!UPI_RE.test(r.pa)) throw new LinkError('Invalid link (UPI ID).');
   if (sha256Hex(r.d) !== r.h) throw new LinkError('This invoice link was changed after it was sent. Ask for a new one.');

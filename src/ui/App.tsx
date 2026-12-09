@@ -1,14 +1,13 @@
 import { lazy, Suspense, type MouseEvent } from 'react';
-import { AnswerPage } from './pages/AnswerPage';
 import { BriefPage } from './pages/BriefPage';
 import { Home } from './pages/Home';
 import { useRoute } from './router';
 import { Icon, Logo, ToastProvider } from './util';
 
 // Pages opened from a link or rarely are loaded on demand, keeping the main bundle under 500 kB. The
-// client invoice page also carries the QR encoder. The start page, the brief and the client's answer
-// page stay in the main bundle.
+// client invoice page also carries the QR encoder. The start page and the brief stay in the main bundle.
 const InvoicePage = lazy(() => import('./pages/InvoicePage').then((m) => ({ default: m.InvoicePage })));
+const AnswerPage = lazy(() => import('./pages/AnswerPage').then((m) => ({ default: m.AnswerPage })));
 const SignPage = lazy(() => import('./pages/SignPage').then((m) => ({ default: m.SignPage })));
 const SignReplyPage = lazy(() => import('./pages/SignReplyPage').then((m) => ({ default: m.SignReplyPage })));
 const ReplyPage = lazy(() => import('./pages/ReplyPage').then((m) => ({ default: m.ReplyPage })));

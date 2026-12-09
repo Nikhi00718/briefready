@@ -19,7 +19,7 @@ export {
   AgentError,
   type ReplyCheck,
 } from './agent';
-export { addDeliverable, addItem, editItem, mergeAiProposals, removeDeliverable, removeItem, setDeliverable, setMeta, setRates, setScopeFence } from './edits';
+export { addDeliverable, addItem, editItem, mergeAiProposals, removeDeliverable, removeItem, setDeliverable, setClientLang, setMeta, setRates, setScopeFence } from './edits';
 export { critique, MAX_WORDS, type CriticIssue } from './critic';
 export { buildHandoff, currentRound, questionsMessage, toMarkdown, toPlainText, toWhatsApp, understoodMessage } from './export';
 export {
@@ -31,6 +31,7 @@ export {
   LinkError,
   validateQuestionPayload,
   validateReplyPayload,
+  type LinkQuestion,
   type QuestionPayload,
   type ReplyPayload,
 } from './links';
@@ -91,3 +92,24 @@ export {
   type InvoiceRequest,
   type ProfileCheck,
 } from './invoice';
+export {
+  availableLangs,
+  composeBilingual,
+  ENGLISH,
+  isLang,
+  langEnglish,
+  langName,
+  LANGS,
+  loadCatalog,
+  localizeQuestions,
+  questionsMessageFor,
+  mismatches,
+  splitBilingual,
+  tr,
+  translateDoc,
+  translateOption,
+  translateQuestion,
+  type Catalog,
+  type Key,
+  type Lang,
+} from './i18n';
