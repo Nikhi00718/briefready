@@ -55,8 +55,8 @@ checks the receipt pipeline and the rules on spoken wording, not speech or OCR a
 
 - **Speech accuracy is not measured yet.** Word error rate on Hinglish needs real recordings from
   clients who agree to share them.
-- **OCR reads printed chat text well and handwriting poorly.** Hindi in Devanagari is read; other
-  scripts are not yet. A bad read can only lose requirements, never invent them: anything shown is
+- **OCR reads printed chat text well and handwriting poorly.** Hindi in Devanagari is read; Tamil,
+  Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati and Punjabi too, one at a time next to English. A bad read can only lose requirements, never invent them: anything shown is
   still an exact span of what was read, and you can see the image.
 - **Covering is best effort.** It covers what the text patterns find. Faces are found automatically only in browsers with the experimental `FaceDetector` (behind a flag in Chrome), so in practice you cover them by hand. Check the
   image before sharing an export.

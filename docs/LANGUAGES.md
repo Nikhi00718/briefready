@@ -1,3 +1,41 @@
+# Indian languages
+
+Two separate things: **reading** what clients write (first section), and **client pages** in their language
+(the rest of this page).
+
+## Reading Tanglish, Kanglish, Tenglish and the others
+
+Clients mix English with their own language: "Blog vendam, budget 25 aayiram, rendu vaarathukulla venum".
+The rules read these mixes, typed in English letters or in the language's own script: **Hindi, Tamil,
+Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati and Punjabi**.
+
+- **What is read:** want and don't want, for whose business, amounts and number words, weeks, days and
+  months, "up to", "quickly". Feature words are mostly English in these chats and were read already.
+- **Receipts stay in the client's words:** `Budget: 25 aayiram`, `Deadline: Rendu vaarathukulla`.
+- **The language decides the meaning.** "COD venam" means *no COD* in Tamil and *COD wanted* in Malayalam.
+  The same spelling, so the message's language is worked out first.
+- The review page says which mix it found and offers to send the client pages in that language (not yet for
+  Malayalam, Gujarati and Punjabi, which have no client pages).
+- **AI second read, voice notes, screenshots:** the AI is told to read all nine and to quote them untouched;
+  the speech service is shown mixed sentences as a style; a screenshot can be read in English plus any one of
+  the nine scripts (the data file is fetched only when chosen).
+
+**Measured** ([bench/LANG_RESULTS.md](../bench/LANG_RESULTS.md), rules only, no AI):
+
+| | Decisions understood | Ruled-out features wrongly confirmed |
+| --- | --- | --- |
+| Before these rules, 21 messages | 38.5% | 11 of 13 |
+| 18 new messages, **first run, never seen** | **87.3%** | 1 of 12 ("COD venam") |
+| All 39 after fixing what they showed | 99.3% | 0 of 25 |
+
+No open decision was wrongly settled in any run after the first rules were finished. The 87.3% is the number
+to trust for new messages. **All 39 were written by the team**, not collected from clients, and neither the
+word lists nor the messages have been checked by native speakers yet. Full sentences with no English in them
+are read only in part; the AI second read helps there.
+
+Code: `src/engine/lexicon/indic.ts` (words, language detection), `negation.ts`, `numbers.ts`, `extract.ts`.
+Tests: `tests/langbench.test.ts`, `tests/reading.test.ts`.
+
 # Client pages in Indian languages
 
 **What it does.** The freelancer works in English. The client reads and answers in Hindi, Tamil,
@@ -49,7 +87,7 @@ They cannot judge the quality of the language itself. That is what the review is
   meaning. Both are part of what the client signs. For contracts that matter, have the translation
   reviewed.
 - **Free text:** what the client types under "Other" comes back in their script. It is kept as their
-  words, but the rules engine reads English and Hinglish best, so the freelancer may need to read it.
+  words, and amounts, dates and simple wants in the nine mixes above are read; longer sentences the freelancer reads.
 - **Freelancer's side:** the freelancer's own screens stay in English.
 
 ## Code map

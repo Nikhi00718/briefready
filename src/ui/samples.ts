@@ -11,6 +11,11 @@ export const SAMPLES: { id: string; label: string; text: string }[] = [
     text: 'Bhai mujhe ek app banana hai meri cloud kitchen ke liye, jaldi chahiye. Customers order kar sake aur UPI se pay kare. Android or iOS dono? Budget 50k tak hai. Design accha sa hona chahiye. Call me on 98765 43210.',
   },
   {
+    id: 'tanglish',
+    label: 'Tanglish website',
+    text: 'Vanakkam! En bakery ku oru website venum. Customers online order panra maari irukanum, UPI um venum. Blog vendam. Budget 25 aayiram varaikum. Rendu vaarathukulla venum.',
+  },
+  {
     id: 'logo',
     label: 'Logo + posts',
     text: 'Need a logo and 10 instagram posts for my new cafe "Brew Lane". Something minimal and premium, colours brown and cream. 2-3 options for the logo. Need it by 20th December. Unlimited revisions please.',

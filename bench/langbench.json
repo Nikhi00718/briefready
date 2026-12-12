@@ -1,6 +1,6 @@
 {
-  "version": "0.1",
-  "about": "LangBench v0.1: how well BriefReady reads clients who mix an Indian language with English, typed in English letters or in their own script. Written and labelled on 13 Dec 2026 before any rule for these languages existed. Written by the team, not collected from clients, and not yet checked by native speakers. 'settled' and 'open' list the decisions checked; others are not scored.",
+  "version": "0.2",
+  "about": "LangBench v0.2: how well BriefReady reads clients who mix an Indian language with English, typed in English letters or in their own script. Written and labelled on 13 Dec 2026 before any rule for these languages existed. Written by the team, not collected from clients, and not yet checked by native speakers. 'settled' and 'open' list the decisions checked; others are not scored. The 'unseen' split (18 messages) was written after the first rules and labelled before its first run.",
   "cases": [
     {
       "id": "ta1",
@@ -20,7 +20,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "ta2",
@@ -39,7 +40,8 @@
       ],
       "notWanted": [
         "plat-ios"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "ta3",
@@ -58,7 +60,8 @@
         "revisions",
         "files"
       ],
-      "notWanted": []
+      "notWanted": [],
+      "split": "seen"
     },
     {
       "id": "te1",
@@ -78,7 +81,8 @@
       ],
       "notWanted": [
         "login"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "te2",
@@ -96,7 +100,8 @@
         "paymentTerms",
         "revisions"
       ],
-      "notWanted": []
+      "notWanted": [],
+      "split": "seen"
     },
     {
       "id": "te3",
@@ -111,7 +116,8 @@
         "features",
         "design"
       ],
-      "notWanted": []
+      "notWanted": [],
+      "split": "seen"
     },
     {
       "id": "kn1",
@@ -131,7 +137,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "kn2",
@@ -149,7 +156,8 @@
         "paymentTerms",
         "revisions"
       ],
-      "notWanted": []
+      "notWanted": [],
+      "split": "seen"
     },
     {
       "id": "kn3",
@@ -166,7 +174,8 @@
         "paymentTerms",
         "files"
       ],
-      "notWanted": []
+      "notWanted": [],
+      "split": "seen"
     },
     {
       "id": "mr1",
@@ -186,7 +195,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "mr2",
@@ -204,7 +214,8 @@
         "paymentTerms",
         "files"
       ],
-      "notWanted": []
+      "notWanted": [],
+      "split": "seen"
     },
     {
       "id": "bn1",
@@ -224,7 +235,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "bn2",
@@ -241,7 +253,8 @@
         "deadline",
         "paymentTerms"
       ],
-      "notWanted": []
+      "notWanted": [],
+      "split": "seen"
     },
     {
       "id": "ml1",
@@ -261,7 +274,8 @@
       ],
       "notWanted": [
         "login"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "ml2",
@@ -279,7 +293,8 @@
         "paymentTerms",
         "files"
       ],
-      "notWanted": []
+      "notWanted": [],
+      "split": "seen"
     },
     {
       "id": "gu1",
@@ -299,7 +314,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "pa1",
@@ -319,7 +335,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "ta4s",
@@ -339,7 +356,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "hi4s",
@@ -359,7 +377,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "kn4s",
@@ -379,7 +398,8 @@
       ],
       "notWanted": [
         "blog"
-      ]
+      ],
+      "split": "seen"
     },
     {
       "id": "te4s",
@@ -399,6 +419,362 @@
       ],
       "notWanted": [
         "login"
+      ],
+      "split": "seen"
+    },
+    {
+      "id": "u-ta1",
+      "split": "unseen",
+      "lang": "ta",
+      "type": "website",
+      "text": "Bro engaloda boutique ku site pannanum, sarees ellam online la vikkanum. COD venam, UPI mattum. 40k varaikum ok. Oru maasathula ready aaganum.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline",
+        "payments"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "pay-cod"
+      ]
+    },
+    {
+      "id": "u-ta2",
+      "split": "unseen",
+      "lang": "ta",
+      "type": "app",
+      "text": "Namma clinic ku app thevai. Patients appointment book pannuvanga. Login vendaam bro, simple ah irundha podhum. Budget innum decide pannala.",
+      "settled": [
+        "goal",
+        "features"
+      ],
+      "open": [
+        "budget",
+        "deadline",
+        "platforms"
+      ],
+      "notWanted": [
+        "login"
+      ]
+    },
+    {
+      "id": "u-ta3",
+      "split": "unseen",
+      "lang": "ta",
+      "type": "design",
+      "text": "Kalyana invitation design venum, 2 concepts. 2500 rubai tharen. Naalaiku venum urgent.",
+      "settled": [
+        "items",
+        "quantity",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "paymentTerms",
+        "files"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "u-te1",
+      "split": "unseen",
+      "lang": "te",
+      "type": "website",
+      "text": "Ma salon ki website cheyali. Photos gallery inka map pettali. Blog akkarledu. 25000 budget undi. Nela rojullo ivvandi.",
+      "settled": [
+        "goal",
+        "features",
+        "budget"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "u-te2",
+      "split": "unseen",
+      "lang": "te",
+      "type": "design",
+      "text": "Maa bakery ki logo kaavali, 3 options ivvandi. Pink color theme. Budget 5 velu.",
+      "settled": [
+        "goal",
+        "items",
+        "quantity",
+        "budget"
+      ],
+      "open": [
+        "deadline",
+        "paymentTerms",
+        "files"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "u-te3",
+      "split": "unseen",
+      "lang": "te",
+      "type": "app",
+      "text": "Tiffin center kosam delivery app kavali. iPhone voddu, Android okkate. Tondaraga kavali. Budget 1.5 lakshalu.",
+      "settled": [
+        "goal",
+        "platforms",
+        "budget"
+      ],
+      "open": [
+        "deadline",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "plat-ios"
+      ]
+    },
+    {
+      "id": "u-kn1",
+      "split": "unseen",
+      "lang": "kn",
+      "type": "website",
+      "text": "Nanna gym ge ondu website madbeku. Members online book madkobeku. Login beda. 30 savira olage. Ondu tingalalli kodi.",
+      "settled": [
+        "goal",
+        "features",
+        "deadline",
+        "budget"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "login"
+      ]
+    },
+    {
+      "id": "u-kn2",
+      "split": "unseen",
+      "lang": "kn",
+      "type": "website",
+      "text": "Namma school ge website bekagide, photo gallery mattu contact form irali. Newsletter bekagilla. Budget heltini aamele.",
+      "settled": [
+        "goal",
+        "features"
+      ],
+      "open": [
+        "budget",
+        "deadline",
+        "pages"
+      ],
+      "notWanted": [
+        "newsletter"
+      ]
+    },
+    {
+      "id": "u-kn3",
+      "split": "unseen",
+      "lang": "kn",
+      "type": "design",
+      "text": "Visiting card beku namma garage ge, 500 print madsbeku. Rate yeshtu?",
+      "settled": [
+        "goal",
+        "items",
+        "usage"
+      ],
+      "open": [
+        "budget",
+        "deadline",
+        "paymentTerms"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "u-ml1",
+      "split": "unseen",
+      "lang": "ml",
+      "type": "website",
+      "text": "Njangalude resort nu website undakkanam. Room booking venam, blog onnum venda. Budget 60 aayiram. Oru maasathinullil.",
+      "settled": [
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "u-ml2",
+      "split": "unseen",
+      "lang": "ml",
+      "type": "app",
+      "text": "Ente tuition centre kku app venam. Kuttikalude attendance kaananam. Android mathi. Vegam venam.",
+      "settled": [
+        "goal",
+        "platforms"
+      ],
+      "open": [
+        "budget",
+        "deadline",
+        "paymentTerms"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "u-mr1",
+      "split": "unseen",
+      "lang": "mr",
+      "type": "website",
+      "text": "Aamchya dairy sathi website banvaychi aahe. Products dakhvayche aani WhatsApp button pahije. Login chi garaj nahi. 15 hajar budget. Pudhchya mahinyat.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "login"
+      ]
+    },
+    {
+      "id": "u-mr2",
+      "split": "unseen",
+      "lang": "mr",
+      "type": "app",
+      "text": "Majhya clinic sathi app pahije, patients ni appointment book karavi. Fakt Android. Budget 80 hajar.",
+      "settled": [
+        "goal",
+        "features",
+        "platforms",
+        "budget"
+      ],
+      "open": [
+        "deadline",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "u-bn1",
+      "split": "unseen",
+      "lang": "bn",
+      "type": "website",
+      "text": "Amar cake er dokaner website dorkar. Menu ar online order thakte hobe, blog dorkar nei. 15 hajar taka. Ek mash er moddhe.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "u-bn2",
+      "split": "unseen",
+      "lang": "bn",
+      "type": "design",
+      "text": "Amader gym er jonno logo chai, 4 ta option. Budget 3000 taka. Next week e lagbe.",
+      "settled": [
+        "goal",
+        "items",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "paymentTerms",
+        "files"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "u-gu1",
+      "split": "unseen",
+      "lang": "gu",
+      "type": "website",
+      "text": "Amari hotel maate website joiye chhe, online booking sathe. Login nathi joitu. 50 hajar sudhi. Be mahina ma.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "login"
+      ]
+    },
+    {
+      "id": "u-ta4s",
+      "split": "unseen",
+      "lang": "ta",
+      "type": "website",
+      "text": "எங்கள் school க்கு வெப்சைட் வேண்டும். Photo gallery வேணும், blog தேவையில்லை. பட்ஜெட் 50 ஆயிரம் வரை. அடுத்த மாதம் வேணும்.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "u-bn3s",
+      "split": "unseen",
+      "lang": "bn",
+      "type": "website",
+      "text": "আমাদের clinic এর জন্য website লাগবে। Online appointment চাই, blog লাগবে না। বাজেট 30 হাজার। 3 সপ্তাহের মধ্যে।",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
       ]
     }
   ]

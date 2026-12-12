@@ -735,3 +735,6 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 
 /* The hero background is wider than the page; clip it so nothing scrolls sideways (clip keeps the sticky header). */
 .shell { overflow-x: clip; }
+.lang-card { margin-top: 0.75rem; }
+.lang-card p { margin: 0.35rem 0 0.6rem; }
+.ocr-lang { padding: 0.3rem 1.8rem 0.3rem 0.7rem; font-size: 0.8rem; }

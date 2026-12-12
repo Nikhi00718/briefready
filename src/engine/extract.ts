@@ -3,7 +3,7 @@
 // citing fails; evidence must come with the fact).
 import { CHOICE_TERMS, DESIGN_ITEMS, FEATURES, PAYMENT_METHODS, PLATFORMS, type FeatureEntry } from './lexicon/features';
 import { compile, INJECTION } from './lexicon/vague';
-import { detectIndic, FOR_WORDS, INDIC_DURATION_RE, MY_WORDS, NEED_WORDS, NOT_WORDS, SHOP_WORDS } from './lexicon/indic';
+import { detectIndic, FOR_WORDS, UPTO_AFTER, INDIC_DURATION_RE, MY_WORDS, NEED_WORDS, NOT_WORDS, SHOP_WORDS } from './lexicon/indic';
 import { isNegated } from './negation';
 import { findBudgets, findCounts, findDates, findDurations } from './numbers';
 import type { ProjectTemplate, SlotTemplate } from './projects/types';
@@ -65,7 +65,7 @@ function short(s: string, n = 70): string {
 // ── extractors ─────────────────────────────────────────────────────────────
 
 const GOAL_NOUNS = String.raw`website|web ?site|site|web ?page|landing page|online store|online shop|app|application|mobile app|logo|poster|brochure|menu card|banner|flyer|branding|visiting cards?|business cards?|social media posts?|tool|dashboard|system|software|portal|platform`;
-const BUSINESS = String.raw`bakery|shop|store|showroom|restaurant|cafe|café|clinic|salon|parlou?r|gym|school|classes|coaching(?: cent(?:er|re))?|tuition(?: centre| center| classes)?|boutique|business|startup|company|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|medical|ngo|academy|dukaan|dukan|garage|farm|dairy|photography`;
+const BUSINESS = String.raw`bakery|shop|store|showroom|restaurant|cafe|café|clinic|salon|parlou?r|gym|school|classes|coaching(?: cent(?:er|re))?|(?:tiffin |training |service |yoga )cent(?:er|re)|resort|tuition(?: centre| center| classes)?|boutique|business|startup|company|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|medical|ngo|academy|dukaan|dukan|garage|farm|dairy|photography`;
 const GOAL_RES = [
   new RegExp(String.raw`\b(?:${GOAL_NOUNS})\s+for\s+(?:my|our|a|an|the|mera|hamara|meri)?\s*([a-z][\w&' -]{1,40}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bwith\b|\bthat\b|\bwhich\b|\bso\b|\bwhere\b|\bto\b|\bin\b|\bjo\b|\bke\b))`, 'gi'),
   // "a portfolio website", "an ecommerce app" (adjectives such as "modern" are not a purpose).
@@ -79,6 +79,8 @@ const GOAL_RES = [
   new RegExp(String.raw`(?<![\w])(?:(?:apni|apne|apna|mere|meri|mera|hamare|hamari|ek)\s+)?((?:(?!(?:chahiye|website|app|site|apni|apne|mere|meri|hamare|ek|ki|ke|ka)\b)[a-z]+\s)?(?:${BUSINESS}))\s+(?:ke|k|kay)\s+(?:liye|lie)\b`, 'gi'),
   // "enga bakery ku", "maa restaurant kosam", "namma clinic ge", "amar boutique er jonno", "kadaiku"
   new RegExp(String.raw`(?<![\p{L}\p{M}])(?:(?:${MY_WORDS})\s+)?((?:(?!(?:${MY_WORDS}|${NEED_WORDS}|website|app|logo|site|oru|ek|ekta)(?![\p{L}\p{M}]))[\p{L}\p{M}]+\s+)?(?:${BUSINESS}|${SHOP_WORDS}))(?:['’]?\s*)(?:${FOR_WORDS})(?![\p{L}\p{M}])`, 'giu'),
+  // "amar cake er dokaner website", "namma shop app"
+  new RegExp(String.raw`(?<![\p{L}\p{M}])(?:${MY_WORDS})\s+((?:[\p{L}\p{M}]+\s+){0,2}(?:${BUSINESS}|${SHOP_WORDS}))(?:er|chi|chya)?\s+(?:website|app|logo)(?![\p{L}\p{M}])`, 'giu'),
   // "I am a photographer", "We are a small gym in Mysuru"
   new RegExp(String.raw`\b(?:i am|i['’]m|we are|we['’]re)\s+(?:a|an)\s+(?:small\s+|new\s+)?([a-z][\w&' -]{2,30}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bin\b|\bfrom\b|\bat\b|\bbased\b|\bwho\b|\blooking\b))`, 'gi'),
 ];
@@ -197,7 +199,9 @@ function extractDeadline(ctx: Ctx, slot: SlotTemplate) {
     const after = ctx.text.slice(q.span.end, q.span.end + 12);
     if (/\b(?:support|maintenance|warranty|bug fix(?:es)?)\b/i.test(before + after)) continue;
     const indic = new RegExp(INDIC_DURATION_RE.source, 'iu').test(q.text) && new RegExp(String.raw`^[^.!?\n।]{0,24}?(?:${NEED_WORDS})|^\s*(?:$|[.!?\n।])`, 'iu').test(ctx.text.slice(q.span.end, q.span.end + 50));
-    if (!indic && !TIME_CUE.test(before) && !/^\s*(?:tak|mein|me|ke andar)\b/i.test(after)) {
+    // An ending already says "within": "maasathula", "tingalalli", "mahinyat".
+    const within = /(?:kulla|ula|la|lo|lu|alli|ullil|yat|moddhe|modhye|ma|vich|துல|ల్లో|ದಲ್ಲಿ|ত|মধ্যে)$/iu.test(q.text) && new RegExp(INDIC_DURATION_RE.source, 'iu').test(q.text);
+    if (!indic && !within && !TIME_CUE.test(before) && !/^\s*(?:tak|mein|me|ke andar)\b/i.test(after)) {
       // "2 months." on its own is probably the deadline, but the client did not say so: ask.
       if (isWhole(ctx, q.span)) add(ctx, slot.id, `Deadline? "${q.text}"`, q.span, { status: 'unclear', readings: [`Ready within ${q.text}`, 'Something else'] });
       continue;
@@ -212,7 +216,7 @@ function extractDeadline(ctx: Ctx, slot: SlotTemplate) {
 
 /** Is this span a sentence or clause of its own ("2 months.", "15k only")? */
 function isWhole(ctx: Ctx, span: Span): boolean {
-  const rest = (c: Segment) => (ctx.text.slice(c.span.start, span.start) + ctx.text.slice(span.end, c.span.end)).replace(/\b(?:only|max(?:imum)?|rs|please|pls|time|hai|around|about|approx(?:imately)?|roughly|lagbhag|under|up ?to|within|tak)\b|[^\p{L}\p{N}]/giu, '');
+  const rest = (c: Segment) => (ctx.text.slice(c.span.start, span.start) + ctx.text.slice(span.end, c.span.end)).replace(/\b(?:only|max(?:imum)?|rs|please|pls|time|hai|around|about|approx(?:imately)?|roughly|lagbhag|under|up ?to|within|tak|ok|okay)\b|[^\p{L}\p{M}\p{N}]/giu, '').replace(new RegExp(`^(?:${UPTO_AFTER})+$`, 'iu'), '');
   return ctx.sents.some((s) => [s, ...clauses(ctx.text, s)].some((c) => c.span.start <= span.start && c.span.end >= span.end && rest(c) === ''));
 }
 

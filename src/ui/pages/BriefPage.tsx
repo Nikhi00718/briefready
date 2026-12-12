@@ -8,6 +8,11 @@ import {
   priceBlockers,
   PROJECT_TYPES,
   setMeta,
+  setClientLang,
+  availableLangs,
+  detectIndic,
+  langName,
+  type Lang,
   template,
   toMarkdown,
   toPlainText,
@@ -88,6 +93,10 @@ export function BriefPage({ id }: { id: string }) {
       </div>
     );
   }
+
+  // The Indian language the client mixes with English; offered for the client pages when they exist in it.
+  const mix = detectIndic(brief.original);
+  const offerLang = mix && mix.code !== brief.clientLang && (availableLangs() as string[]).includes(mix.code) ? (mix.code as Lang) : undefined;
 
   const tpl = template(brief.projectType);
   const memory = clientProfile(others, brief);
@@ -314,6 +323,22 @@ export function BriefPage({ id }: { id: string }) {
             <div className="layout">
               <div className="left-col">
                 <MessagePanel brief={brief} focus={focus} onFocus={setFocus} />
+                {mix && (
+                  <div className="card lang-card">
+                    <strong>
+                      Reads as {mix.mix} <span className="muted">({mix.name} + English)</span>
+                    </strong>
+                    <p className="small muted">
+                      {mix.name} words like “want”, “don’t want”, amounts and weeks are understood.
+                      {ai?.enabled && !brief.aiUsed ? ' For longer sentences, run the AI second read as well.' : ''}
+                    </p>
+                    {offerLang && (
+                      <button className="btn sm" onClick={() => { update(setClientLang(brief, offerLang)); toast(`Questions, agreement and invoice will go out in ${mix.name}, with English alongside.`); }}>
+                        Send client pages in {langName(offerLang)}
+                      </button>
+                    )}
+                  </div>
+                )}
                 {ai?.enabled && !brief.aiUsed && (
                   <div className="card ai-card">
                     <strong>AI second read</strong>

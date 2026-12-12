@@ -1,6 +1,6 @@
 // "No blog please", "not online ordering", "we don't need an app", "COD nahi chahiye": words that name a
 // feature in order to rule it out. Such a mention must never become a confirmed requirement.
-import { NEED_WORDS, NOT_WORDS } from './lexicon/indic';
+import { NEED_WORDS, NOT_WORDS, saysNo } from './lexicon/indic';
 import type { Span } from './types';
 
 const BEFORE =
@@ -18,5 +18,5 @@ export function isNegated(text: string, span: Span): boolean {
   if (NOT_A_NO.test(before)) return false;
   if (BEFORE.test(before)) return true;
   const tail = text.slice(span.end, span.end + 40).split(/[.,;:!?\n।]/)[0];
-  return AFTER.test(tail) || INDIC_AFTER.test(tail);
+  return AFTER.test(tail) || INDIC_AFTER.test(tail) || saysNo(text, tail);
 }

@@ -25,8 +25,9 @@ export interface IndicLanguage {
 
 export const INDIC: IndicLanguage[] = [
   { code: 'ta', mix: 'Tanglish', name: 'Tamil', script: /\p{Script=Tamil}/u,
-    cues: 'venum|vendum|vendam|venam|enga|engaluku|enaku|panna|pannanum|pananum|irukanum|irukum|iruku|podhum|podum|kudunga|kudukanum|seekiram|sikiram|aayiram|ayiram|vaaram|vaarathu\\p{L}*|kadai\\p{L}*|maari|oru|rendu|adutha|vanakkam',
-    need: 'venum|venam|vendum|venumnga|வேணும்|வேண்டும்', not: 'vendam|venda|vendaam|thevai ?illa(?:i)?|வேண்டாம்|வேணாம்|தேவையில்லை',
+    cues: 'venum|vendum|vendam|vendaam|enga|engalod\\p{L}*|engalu\\p{L}*|ellam|varaikum|aaganum|pannala|tharen|innum|engaluku|enaku|panna|pannanum|pananum|irukanum|irukum|iruku|podhum|podum|kudunga|kudukanum|seekiram|sikiram|aayiram|ayiram|vaaram|vaarathu\\p{L}*|kadai\\p{L}*|maari|oru|rendu|adutha|vanakkam',
+    // "venam" is left out on purpose: in Tamil it means "don't want", in Malayalam "want" (see saysNo).
+    need: 'venum|vendum|venumnga|வேணும்|வேண்டும்', not: 'vendam|venda|vendaam|thevai ?illa(?:i)?|வேண்டாம்|வேணாம்|தேவையில்லை',
     forEnd: 'ku|kku|kaga|kaaga|க்கு|கு|க்காக', my: 'en|enga|engal|ennoda|engaloda|என்|எங்க|எங்கள்', business: 'kadai|kada|கடை', soon: 'seekiram|seekirama|sikiram|sikkiram|udane|udanadi(?:ya)?|சீக்கிரம்|உடனே', nice: 'nalla|azhaga(?:na)?|semma(?:ya)?' },
   { code: 'te', mix: 'Tenglish', name: 'Telugu', script: /\p{Script=Telugu}/u,
     cues: 'kavali|kaavali|maa|maaku|naaku|naa|cheyyali|cheyandi|cheppandi|undali|vaddu|voddu|kosam|velu|veyyi|vaaral\\p{L}*|vaaram|rojul\\p{L}*|twaraga|entha|manchi|oka|chalu|varaku',
@@ -92,20 +93,28 @@ export const BUDGET_WORDS = 'பட்ஜெட்|బడ్జెట్|ಬಜ�
 /** Weeks, days and months: the stem, then any ending ("vaarathukulla", "vaarallo", "vaaradalli"). */
 export const INDIC_UNITS: [RegExp, number][] = [
   [/^(?:vaara|vaaram|vaarathu|vaaral|aazhcha|athavd|aathavd|athvadiy|haft|hapt|soptah|shoptah|saptah|வார|వార|ವಾರ|ആഴ്ച|आठवड|हफ्त|हफ़्त|সপ্তাহ|અઠવાડિય|ਹਫ਼ਤ)/iu, 7],
-  [/^(?:maasa|maadham|maasam|masam|nela|tingal|mahin|maas|மாத|నెల|ತಿಂಗಳ|മാസ|महिन|महीन|মাস|મહિન|ਮਹੀਨ)/iu, 30],
+  [/^(?:maasa|maadham|maasam|masam|nela|tingal|mahin|maas|mash|maash|மாத|నెల|ತಿಂಗಳ|മാസ|महिन|महीन|মাস|મહિન|ਮਹੀਨ)/iu, 30],
   [/^(?:naal|naat|roju|rojul|dina|divas|din|நாள|நாட|రోజు|ದಿನ|ദിവസ|दिन|दिवस|দিন|દિવસ|ਦਿਨ)/iu, 1],
 ];
-const UNIT_STEMS = 'vaara|aazhcha|athavd|aathavd|athvadiy|haft|hapt|soptah|shoptah|saptah|maasa|maadha|nela|tingal|mahin|naal|naat|roju|dina|divas|வார|மாச|மாத|வாரம்|மாத|நாள|நாட|వార|నెల|రోజు|ವಾರ|ತಿಂಗಳ|ದಿನ|ആഴ്ച|മാസ|ദിവസ|आठवड|हफ्त|हफ़्त|महिन|महीन|दिन|दिवस|সপ্তাহ|মাস|দিন|અઠવાડિય|મહિન|દિવસ|ਹਫ਼ਤ|ਮਹੀਨ|ਦਿਨ';
+const UNIT_STEMS = 'vaara|aazhcha|athavd|aathavd|athvadiy|haft|hapt|soptah|shoptah|saptah|maasa|maadha|nela|tingal|mahin|mash|maash|naal|naat|roju|dina|divas|வார|மாச|மாத|வாரம்|மாத|நாள|நாட|వార|నెల|రోజు|ವಾರ|ತಿಂಗಳ|ದಿನ|ആഴ്ച|മാസ|ദിവസ|आठवड|हफ्त|हफ़्त|महिन|महीन|दिन|दिवस|সপ্তাহ|মাস|দিন|અઠવાડિય|મહિન|દિવસ|ਹਫ਼ਤ|ਮਹੀਨ|ਦਿਨ';
 /** "rendu vaarathukulla", "3 vaarallo", "2 வாரத்துல" */
 export const INDIC_DURATION_RE = new RegExp(String.raw`(?<![\p{L}\p{M}\p{N}])(\d{1,3}|${INDIC_NUM_RE})(?:\s*(?:-|to)\s*(\d{1,3}))?\s+((?:${UNIT_STEMS})[\p{L}\p{M}]*)(?:\s+(?:kulla|ulla|ullil|lopu|lopala|lo|olage|madhye|moddhe|modhye|vich|ma|aat|me|mein|में|মধ্যে|లోపు))?(?![\p{L}\p{M}\p{N}])`, 'giu');
 /** "adutha vaaram", "next week" in each mix; "naalaiku" (tomorrow). */
 export const INDIC_DATE_RE = new RegExp(String.raw`(?<![\p{L}\p{M}])(?:(?:adutha|intha|indha|vache|ee|mundina|ee|aduttha|pudhchya|pudhil|ya|agami|ei|avta|aavta|aa|agle|is|is|அடுத்த|వచ్చే|ಮುಂದಿನ|पुढच्या|अगले|इस|আগামী)\s+(?:${UNIT_STEMS})[\p{L}\p{M}]*|naalaiku|naalaikku|repu|naale|naalekke|naale(?:kku)?|udya|udyaparyant|kalke|agami ?kal|aavtikale|நாளைக்கு|రేపు|ನಾಳೆ|उद्या|আগামীকাল)(?![\p{L}\p{M}])`, 'giu');
-export const UPTO_AFTER = 'varaikum|varaikkum|varai|varaku|varegu|vare|paryant|paryanta|porjonto|er moddhe|sudhi|tak|takk|வரை|వరకు|ವರೆಗೆ|पर्यंत|तक|এর মধ্যে|સુધી|ਤੱਕ';
+export const UPTO_AFTER = 'olage|olagade|lopu|ullil|varaikum|varaikkum|varai|varaku|varegu|vare|paryant|paryanta|porjonto|er moddhe|sudhi|tak|takk|வரை|వరకు|ವರೆಗೆ|पर्यंत|तक|এর মধ্যে|સુધી|ਤੱਕ';
 export const AROUND_AFTER = 'kitta|kitte|pakkam|daggara|hattira|aaspaas|aaspass|maathram';
 export const AROUND_BEFORE = 'sumaar|sumaaru|sumar|daadapu|dadapu|kareeb|andaje|lagbhag|praay|pray|ekadesham|சுமார்|దాదాపు|ಸುಮಾರು|करीब|लगभग|প্রায়';
 
 /** Verbs that turn an English noun into a request: "order panra", "book cheyyali", "pay madbeku". */
 export const DO_VERBS = String.raw`(?:panna?|pann|pana|podan|chey|cheyy|mad|maad|kar|kor|thakb|undal|irbek|irukan|pattan|ho\s*na|honi)[\p{L}]*`;
+
+/**
+ * "COD venam" in a Tamil mix rules COD out; "booking venam" in a Malayalam mix asks for it. The same
+ * spelling, so the language of the message decides.
+ */
+export function saysNo(text: string, after: string): boolean {
+  return /^\s*(?:\p{L}+\s+)?(?:venam|venaam|vena)(?!\p{L})/iu.test(after) && detectIndic(text)?.code === 'ta';
+}
 
 const W = (s: string) => new RegExp(String.raw`(?<![\p{L}\p{M}\p{N}])(?:${s})(?![\p{L}\p{M}\p{N}])`, 'giu');
 const CUES = INDIC.map((l) => ({ l, re: W(l.cues), need: W(`${l.need}|${l.not}`) }));

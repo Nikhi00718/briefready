@@ -19,6 +19,10 @@ export function HowPage() {
           names. <strong>Voice notes</strong> are turned into words with their timings by a speech service, only when you add one. A requirement from a voice note
           plays the moment the client said it; one from a screenshot shows where it is.
         </p>
+        <p>
+          Clients can write the way they chat: Hinglish, Tanglish, Tenglish, Kanglish, Manglish, or Marathi, Bengali, Gujarati and Punjabi mixed with English, in
+          English letters or their own script. "Blog vendam" is read as no blog.
+        </p>
         <h2>2 · Verify</h2>
         <p>
           <strong>Quote Lock:</strong> every confirmed item is created from an exact span of the client's words — its receipt. <strong>Number Guard:</strong> a number

@@ -3,6 +3,7 @@
 // details covered before anything is kept.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { clock, type InputSource } from '../../engine';
+import { OCR_LANGS } from '../../ocrLangs';
 import { readScreenshot, transcribe, voiceEnabled } from '../media';
 import { useToast } from '../util';
 
@@ -16,6 +17,10 @@ export interface MediaItem {
 export function MediaInputs({ items, onChange, onBusy }: { items: MediaItem[]; onChange: (m: MediaItem[]) => void; onBusy: (busy: boolean) => void }) {
   const toast = useToast();
   const [voiceOn, setVoiceOn] = useState<boolean | null>(null);
+  const [ocrLang, setOcrLang] = useState(() => {
+    const l = localStorage.getItem('briefready.v1.ocrLang');
+    return OCR_LANGS.some(([c]) => c === l) ? l! : 'hin';
+  });
   const [covering, setCovering] = useState<MediaItem | null>(null);
   const [working, setWorking] = useState<string | null>(null);
   const voiceRef = useRef<HTMLInputElement>(null);
@@ -37,7 +42,7 @@ export function MediaInputs({ items, onChange, onBusy }: { items: MediaItem[]; o
         onChange([...items, { source, blob: file }]);
       } else {
         setWorking(`Reading screenshot ${n}…`);
-        const { source, image } = await readScreenshot(file, n, (p) => setWorking(`Reading screenshot ${n}… ${Math.round(p * 100)}%`));
+        const { source, image } = await readScreenshot(file, n, (p) => setWorking(`Reading screenshot ${n}… ${Math.round(p * 100)}%`), ocrLang);
         if (!source.text.trim()) throw new Error('No text was found in that screenshot.');
         onChange([...items, { source, blob: image }]);
       }
@@ -70,6 +75,22 @@ export function MediaInputs({ items, onChange, onBusy }: { items: MediaItem[]; o
         >
           Try a sample screenshot
         </button>
+        <select
+          className="select ocr-lang"
+          value={ocrLang}
+          aria-label="Language of the text in the screenshot"
+          title="The script in the screenshot. Chats typed in English letters work with any choice."
+          onChange={(e) => {
+            setOcrLang(e.target.value);
+            localStorage.setItem('briefready.v1.ocrLang', e.target.value);
+          }}
+        >
+          {OCR_LANGS.map(([code, label]) => (
+            <option key={code} value={code}>
+              Screenshot: English + {label}
+            </option>
+          ))}
+        </select>
         {working && <span className="small muted" role="status">{working}</span>}
         <input ref={voiceRef} type="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav" hidden onChange={(e) => e.target.files?.[0] && add('audio', e.target.files[0]).then(() => (e.target.value = ''))} />
         <input ref={imageRef} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && add('image', e.target.files[0]).then(() => (e.target.value = ''))} />

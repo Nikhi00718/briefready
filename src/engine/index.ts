@@ -42,6 +42,7 @@ export { checkChange } from './scope';
 export { parseChatExport, joinMessages, type ChatExport } from './whatsapp';
 export { priceBlockers } from './gapMap';
 export { findPrivate, maskText } from './privacy';
+export { detectIndic, type IndicLanguage } from './lexicon/indic';
 export { PROJECTS, PROJECT_TYPES, template } from './projects';
 export { detectProjectType } from './detect';
 export { MAX_INPUT_CHARS, findQuote, localDay } from './text';

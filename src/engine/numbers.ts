@@ -189,7 +189,7 @@ function indicMoney(text: string): Quantity[] {
     const n = /\d/.test(num) ? toNumber(num) : INDIC_NUM[num.toLowerCase()];
     // A bare "20 velu" needs a budget word before it; with a currency word it stands alone.
     const currency = m[3] !== undefined || new RegExp(RUPEE_WORDS, 'iu').test(m[0]);
-    if (!currency && !INDIC_CONTEXT.test(text.slice(Math.max(0, span.start - 40), span.start))) continue;
+    if (!currency && approxAround(text, span) !== 'upper' && !INDIC_CONTEXT.test(text.slice(Math.max(0, span.start - 40), span.start))) continue;
     out.push({ kind: 'money', value: n * (m[2] ? indicMult(m[2]) : 1), unit: 'INR', approx: approxAround(text, span), text: m[0], span });
   }
   return out;

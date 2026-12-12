@@ -1,14 +1,14 @@
 # LangBench results (rules only, no AI)
 
-21 messages in 9 languages mixed with English, in English letters or their own script.
+39 messages in 9 languages mixed with English, in English letters or their own script.
 
 | Measure | Result |
 | --- | --- |
-| Stated decisions understood | 100.0% |
-| Open decisions wrongly settled | 0 of 65 |
-| Ruled-out features recognised ("blog vendam") | 13 of 13 |
+| Stated decisions understood | 99.3% (seen 100.0%, unseen 98.4%) |
+| Open decisions wrongly settled | 0 of 117 |
+| Ruled-out features recognised ("blog vendam") | 25 of 25 |
 | Ruled-out features wrongly confirmed | 0 |
-| Project type detected | 21 of 21 |
+| Project type detected | 37 of 39 |
 
 | Case | Language | Missed | Wrongly settled | Wrongly confirmed |
 | --- | --- | --- | --- | --- |
@@ -33,5 +33,23 @@
 | hi4s | hi | — | — | — |
 | kn4s | kn | — | — | — |
 | te4s | te | — | — | — |
+| u-ta1 | ta | — | — | — |
+| u-ta2 | ta | — | — | — |
+| u-ta3 | ta | — | — | — |
+| u-te1 | te | — | — | — |
+| u-te2 | te | — | — | — |
+| u-te3 | te | — | — | — |
+| u-kn1 | kn | — | — | — |
+| u-kn2 | kn | — | — | — |
+| u-kn3 | kn | — | — | — |
+| u-ml1 | ml | — | — | — |
+| u-ml2 | ml | — | — | — |
+| u-mr1 | mr | — | — | — |
+| u-mr2 | mr | — | — | — |
+| u-bn1 | bn | deadline | — | — |
+| u-bn2 | bn | — | — | — |
+| u-gu1 | gu | — | — | — |
+| u-ta4s | ta | — | — | — |
+| u-bn3s | bn | — | — | — |
 
 Limitations: written by the team and not yet checked by native speakers. The first-run numbers, before any rule for these languages existed, are in docs/LANGUAGES.md.

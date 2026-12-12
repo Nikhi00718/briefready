@@ -30,8 +30,11 @@ const RATE_LIMIT = 6;
 const RATE_WINDOW = 60_000;
 const TIMEOUT_MS = 60_000;
 const AUDIO_TYPES = /^audio\/(?:ogg|opus|mpeg|mp3|mp4|m4a|x-m4a|aac|wav|x-wav|webm|amr|3gpp)(?:;|$)/i;
-/** Ask for Hinglish in Latin letters, the way it is typed in chats, so receipts match the written brief. */
-const PROMPT = 'Hinglish client voice note about a website, app or design job. Write Hindi words in Latin letters, as typed in WhatsApp.';
+/**
+ * Whisper follows the style of its prompt, not instructions: these lines show English mixed with Indian
+ * languages in Latin letters, the way it is typed in chats, and the words that matter in this work.
+ */
+const PROMPT = 'Hi, I need a website for my shop, budget around 30k. Mujhe app chahiye, jaldi. Enakku oru website venum, blog vendam. Naaku logo kavali. Namage website beku, login beda. Mala app pahije. Online ordering, booking, UPI.';
 const hits = new Map<string, number[]>();
 
 /** Provider from the settings; without them, from the key (Groq keys start with gsk_, and Groq has a free tier). */

@@ -3,6 +3,7 @@
 // Screenshots: read in this browser with tesseract.js (self-hosted under /ocr/); phone numbers, emails,
 // UPI IDs and links found in the text — and faces, where the browser can detect them — are covered
 // before the image is kept. Nothing about a screenshot leaves the device.
+import { OCR_LANGS } from '../ocrLangs';
 import { findPrivate, fromBoxedLines, fromTimedWords, type InputSource, type SourceWord } from '../engine';
 
 export type Box = NonNullable<SourceWord['box']>;
@@ -36,11 +37,11 @@ interface OcrWord {
   bbox: { x0: number; y0: number; x1: number; y1: number };
 }
 
-/** Read a screenshot: words with boxes (English + Hindi), then a covered copy to keep. */
-export async function readScreenshot(file: File, n: number, onProgress?: (p: number) => void): Promise<{ source: InputSource; image: Blob }> {
+/** Read a screenshot: words with boxes (English + one Indian language), then a covered copy to keep. */
+export async function readScreenshot(file: File, n: number, onProgress?: (p: number) => void, lang = 'hin'): Promise<{ source: InputSource; image: Blob }> {
   const bitmap = await createImageBitmap(file);
   const { createWorker } = await import('tesseract.js');
-  const worker = await createWorker(['eng', 'hin'], 1, {
+  const worker = await createWorker(['eng', lang], 1, {
     workerPath: '/ocr/worker.min.js',
     corePath: '/ocr/core',
     langPath: '/ocr/lang',
@@ -66,7 +67,7 @@ export async function readScreenshot(file: File, n: number, onProgress?: (p: num
     const hide = await privateBoxes(text, words, bitmap);
     const image = await covered(bitmap, hide);
     return {
-      source: { id: `ss${n}`, kind: 'image', name: `Screenshot ${n}`, text, words, width: bitmap.width, height: bitmap.height, via: 'OCR in this browser (English + Hindi)', redacted: hide.length },
+      source: { id: `ss${n}`, kind: 'image', name: `Screenshot ${n}`, text, words, width: bitmap.width, height: bitmap.height, via: `OCR in this browser (English + ${OCR_LANGS.find(([l]) => l === lang)?.[1] ?? lang})`, redacted: hide.length },
       image,
     };
   } finally {

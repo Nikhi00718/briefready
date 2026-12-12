@@ -4,6 +4,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
+import { OCR_LANGS } from '../src/ocrLangs.ts';
 
 /** Served path → file in node_modules. */
 export const OCR_FILES: Record<string, string> = {
@@ -12,7 +13,7 @@ export const OCR_FILES: Record<string, string> = {
   'ocr/core/tesseract-core-simd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
   'ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js',
   'ocr/lang/eng.traineddata.gz': '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
-  'ocr/lang/hin.traineddata.gz': '@tesseract.js-data/hin/4.0.0_best_int/hin.traineddata.gz',
+  ...Object.fromEntries(OCR_LANGS.map(([l]) => [`ocr/lang/${l}.traineddata.gz`, `@tesseract.js-data/${l}/4.0.0_best_int/${l}.traineddata.gz`])),
 };
 
 const TYPES: Record<string, string> = { js: 'text/javascript', gz: 'application/gzip' };

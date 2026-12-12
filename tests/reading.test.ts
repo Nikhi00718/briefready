@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { aiEnv, handleExtract } from '../server/extract';
 import { analyze, checkChange, createSignoff, mergeAiProposals } from '../src/engine';
+import { detectIndic } from '../src/engine/lexicon/indic';
 import { isNegated } from '../src/engine/negation';
 import { loadCatalog } from '../src/engine/i18n';
 import { findBudgets } from '../src/engine/numbers';
@@ -96,4 +97,20 @@ describe('the AI second read', () => {
     expect(await status({ BRIEFREADY_STT_KEY: 'gsk_x' })).toEqual({ enabled: true, provider: 'groq' });
     expect(await status({ BRIEFREADY_STT_KEY: 'sk-x' })).toEqual({ enabled: false, provider: null });
   });
+});
+
+describe('mixed Indian languages', () => {
+  it('"venam" is no in Tamil and yes in Malayalam', () => {
+    const ta = analyze({ text: 'Engaloda boutique ku website venum, UPI mattum podhum. COD venam.' });
+    expect(ta.items.some((i) => i.key === 'pay-cod')).toBe(false);
+    expect(ta.notWanted?.map((n) => n.key)).toContain('pay-cod');
+    const ml = analyze({ text: 'Ente bakery kku website venam. Online booking venam, pettennu.' });
+    expect(ml.items.some((i) => i.key === 'booking' && i.status === 'confirmed')).toBe(true);
+    expect(ml.notWanted).toBeUndefined();
+  });
+  it.each([
+    ['en bakery ku website venum', 'ta'], ['maa restaurant kosam website kavali', 'te'], ['namma clinic ge website beku', 'kn'], ['ente shop nu website venam, pettennu', 'ml'], ['majhya salon sathi website pahije', 'mr'],
+    ['amar boutique er jonno website lagbe', 'bn'], ['mari dukan mate website joiye che', 'gu'], ['meri gym layi website chahidi hai', 'pa'], ['mujhe website chahiye', 'hi'], ['எனக்கு website வேணும்', 'ta'], ['माझ्या दुकानासाठी website पाहिजे', 'mr'], ['मुझे website चाहिए', 'hi'],
+  ])('%s is %s', (t, code) => expect(detectIndic(t)?.code).toBe(code));
+  it.each(['I need a website for my bakery with online ordering', 'We do dine in and takeaway, need an app', 'Logo for my mate, do it in 2 weeks please', 'Can you make a chai shop website'])('%s is plain English', (t) => expect(detectIndic(t)).toBeUndefined());
 });

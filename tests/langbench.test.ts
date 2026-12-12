@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import bench from '../bench/langbench.json';
 import { analyze, type ProjectType } from '../src/engine';
 
-interface Case { id: string; lang: string; type: string; text: string; settled: string[]; open: string[]; notWanted: string[] }
+interface Case { id: string; split: string; lang: string; type: string; text: string; settled: string[]; open: string[]; notWanted: string[] }
 const rows = (bench.cases as Case[]).map((c) => {
   const b = analyze({ text: c.text, projectType: c.type as ProjectType });
   const st = new Map(b.slots.map((s) => [s.id, s.status]));
@@ -20,7 +20,8 @@ const rows = (bench.cases as Case[]).map((c) => {
   };
 });
 const sum = (f: (r: (typeof rows)[0]) => number) => rows.reduce((a, r) => a + f(r), 0);
-const understood = sum((r) => r.c.settled.length - r.missed.length) / sum((r) => r.c.settled.length);
+const share = (rs: typeof rows) => rs.reduce((a, r) => a + r.c.settled.length - r.missed.length, 0) / rs.reduce((a, r) => a + r.c.settled.length, 0);
+const understood = share(rows);
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 describe('LangBench', () => {
@@ -28,7 +29,7 @@ describe('LangBench', () => {
     '# LangBench results (rules only, no AI)', '',
     `${rows.length} messages in ${new Set(rows.map((r) => r.c.lang)).size} languages mixed with English, in English letters or their own script.`, '',
     '| Measure | Result |', '| --- | --- |',
-    `| Stated decisions understood | ${pct(understood)} |`,
+    `| Stated decisions understood | ${pct(understood)} (seen ${pct(share(rows.filter((r) => r.c.split === 'seen')))}, unseen ${pct(share(rows.filter((r) => r.c.split === 'unseen')))}) |`,
     `| Open decisions wrongly settled | ${sum((r) => r.falselySettled.length)} of ${sum((r) => r.c.open.length)} |`,
     `| Ruled-out features recognised ("blog vendam") | ${sum((r) => r.ruled)} of ${sum((r) => r.c.notWanted.length)} |`,
     `| Ruled-out features wrongly confirmed | ${sum((r) => r.wrong.length)} |`,

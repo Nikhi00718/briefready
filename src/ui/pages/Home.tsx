@@ -128,7 +128,7 @@ export function Home() {
   ];
   const q = query.trim().toLowerCase();
   const shown = briefs.filter((b) => (filter === 'all' || bucket(b) === filter) && (!q || b.title.toLowerCase().includes(q)));
-  const examples = moreExamples ? SAMPLES : SAMPLES.slice(0, 3);
+  const examples = moreExamples ? SAMPLES : SAMPLES.slice(0, 4);
 
   return (
     <>
