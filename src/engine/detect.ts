@@ -5,11 +5,13 @@ import type { ProjectType } from './types';
 const SIGNALS: Record<Exclude<ProjectType, 'custom'>, [RegExp, number][]> = {
   website: [
     [/\b(?:website|web ?site|web ?page|landing page|home ?page|portfolio site)\b/gi, 3],
+    [/वेबसाइट|வெப்சைட்|వెబ్\u200c?సైట్|ವೆಬ್\u200c?ಸೈಟ್|വെബ്സൈറ്റ്|ওয়েবসাইট|વેબસાઇટ|ਵੈੱਬਸਾਈਟ/g, 3],
     [/\b(?:online store|e-?commerce|shopify|wordpress|wix|domain|hosting)\b/gi, 2],
     [/\b(?:a|my|our|the|new|ek|simple) site\b(?! visit)/gi, 2],
     [/\bsite\b/gi, 1],
   ],
   app: [
+    [/\bapp (?:venum|vendum|kavali|beku|venam|pahije|lagbe|chai|chahiye|joiye|chahida|madkodi)\b|ऐप|ஆப்|యాప్|ಆಪ್|ആപ്പ്|অ্যাপ/gi, 3],
     [/\b(?:mobile app|android app|ios app|iphone app|app for|an app|the app|application)\b/gi, 3],
     [/\b(?:play ?store|app ?store|android|ios|flutter|react native)\b/gi, 2],
     [/\b(?:app)\b/gi, 1],

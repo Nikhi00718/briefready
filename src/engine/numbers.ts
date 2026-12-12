@@ -1,6 +1,7 @@
 // Quantities in client messages (money, durations, counts, dates) and the
 // Number Guard (FR-7): a number in an item's label must appear, with the same
 // value, in the quote it cites; an approximate quote cannot back an exact label.
+import { AROUND_AFTER, AROUND_BEFORE, BUDGET_WORDS, INDIC_DATE_RE, INDIC_DURATION_RE, INDIC_MULT_RE, INDIC_NUM, INDIC_NUM_RE, INDIC_UNITS, indicMult, RUPEE_WORDS, UPTO_AFTER } from './lexicon/indic';
 import type { Span } from './types';
 
 export type QuantityKind = 'money' | 'duration' | 'count' | 'date' | 'number';
@@ -136,11 +137,15 @@ function toNumber(raw: string): number {
   return Number(raw.replace(/,/g, ''));
 }
 
+const INDIC_APPROX: [RegExp, Approx][] = [[new RegExp(String.raw`^\s*(?:${UPTO_AFTER})(?![\p{L}\p{M}])`, 'iu'), 'upper'], [new RegExp(String.raw`^\s*(?:${AROUND_AFTER})(?![\p{L}\p{M}])`, 'iu'), 'around']];
+const INDIC_AROUND = new RegExp(String.raw`(?:${AROUND_BEFORE})\s*$`, 'iu');
+
 function approxAround(text: string, span: Span): Approx {
   const before = text.slice(Math.max(0, span.start - 24), span.start);
   for (const [re, a] of APPROX_BEFORE) if (re.test(before)) return a;
   const after = text.slice(span.end, span.end + 16);
-  for (const [re, a] of APPROX_AFTER) if (re.test(after)) return a;
+  for (const [re, a] of [...APPROX_AFTER, ...INDIC_APPROX]) if (re.test(after)) return a;
+  if (INDIC_AROUND.test(before)) return 'around';
   return null;
 }
 
@@ -167,6 +172,25 @@ function wordMoney(text: string, anyContext = false): Quantity[] {
     if (NOT_MONEY_AFTER.test(text.slice(span.end, span.end + 20))) continue;
     if (!anyContext && !m[3] && !MONEY_CONTEXT.test(text.slice(Math.max(0, span.start - 40), span.start))) continue;
     out.push({ kind: 'money', value: MONEY_WORDS[m[1].toLowerCase()] * (MULT[m[2].toLowerCase()] ?? 1), unit: 'INR', approx: approxAround(text, span), text: m[0], span });
+  }
+  return out;
+}
+
+/** "25 aayiram", "oka laksha", "20 ಸಾವಿರ", "3000 roopa": the unit or the currency word says it is money. */
+const INDIC_MONEY_RE = new RegExp(String.raw`(?<![\p{L}\p{M}\p{N}.,])(?:(${NUM}|${INDIC_NUM_RE})\s*(${INDIC_MULT_RE})(?:\s*(?:${RUPEE_WORDS}))?|(${NUM})\s*(?:${RUPEE_WORDS}))(?![\p{L}\p{M}\p{N}])`, 'giu');
+const INDIC_CONTEXT = new RegExp(String.raw`(?:budget|${BUDGET_WORDS})[^\p{L}\p{M}]*(?:[\p{L}\p{M}]+[^\p{L}\p{M}]+){0,3}$`, 'iu');
+
+function indicMoney(text: string): Quantity[] {
+  const out: Quantity[] = [];
+  for (const m of text.matchAll(INDIC_MONEY_RE)) {
+    const span = { start: m.index!, end: m.index! + m[0].length };
+    if (NOT_MONEY_AFTER.test(text.slice(span.end, span.end + 20))) continue;
+    const num = m[1] ?? m[3];
+    const n = /\d/.test(num) ? toNumber(num) : INDIC_NUM[num.toLowerCase()];
+    // A bare "20 velu" needs a budget word before it; with a currency word it stands alone.
+    const currency = m[3] !== undefined || new RegExp(RUPEE_WORDS, 'iu').test(m[0]);
+    if (!currency && !INDIC_CONTEXT.test(text.slice(Math.max(0, span.start - 40), span.start))) continue;
+    out.push({ kind: 'money', value: n * (m[2] ? indicMult(m[2]) : 1), unit: 'INR', approx: approxAround(text, span), text: m[0], span });
   }
   return out;
 }
@@ -219,7 +243,7 @@ export function findMoney(text: string): Quantity[] {
       span,
     });
   }
-  for (const q of [...wordMoney(text), ...plainMoney(text)]) if (!out.some((o) => o.span.start < q.span.end && q.span.start < o.span.end)) out.push(q);
+  for (const q of [...indicMoney(text), ...wordMoney(text), ...plainMoney(text)]) if (!out.some((o) => o.span.start < q.span.end && q.span.start < o.span.end)) out.push(q);
   return out.sort((a, b) => a.span.start - b.span.start);
 }
 
@@ -272,6 +296,13 @@ export function findDurations(text: string): Quantity[] {
       span,
     });
   }
+  for (const m of text.matchAll(INDIC_DURATION_RE)) {
+    const span = { start: m.index!, end: m.index! + m[0].length };
+    if (out.some((q) => q.span.start < span.end && span.start < q.span.end)) continue;
+    const per = INDIC_UNITS.find(([re]) => re.test(m[3]))?.[1] ?? 1;
+    const n = /\d/.test(m[1]) ? Number(m[1]) : INDIC_NUM[m[1].toLowerCase()];
+    out.push({ kind: 'duration', value: n * per, max: m[2] ? Number(m[2]) * per : undefined, unit: 'days', approx: approxAround(text, span), text: m[0], span });
+  }
   return out;
 }
 
@@ -302,6 +333,10 @@ export function findDates(text: string): Quantity[] {
       out.push({ kind: 'date', value: NaN, approx: approxAround(text, span), text: m[0], span });
     }
   }
+  for (const m of text.matchAll(INDIC_DATE_RE)) {
+    const span = { start: m.index!, end: m.index! + m[0].length };
+    if (!out.some((q) => q.span.start < span.end && span.start < q.span.end)) out.push({ kind: 'date', value: NaN, approx: null, text: m[0], span });
+  }
   return out;
 }
 
@@ -330,6 +365,10 @@ function numericValues(text: string): { value: number; approx: Approx }[] {
   const out: { value: number; approx: Approx }[] = [];
   for (const q of [...findMoney(text), ...findDurations(text), ...findCounts(text)]) {
     for (const v of values(q)) out.push({ value: v, approx: q.approx });
+  }
+  for (const m of text.matchAll(INDIC_MONEY_RE)) {
+    const num = m[1] ?? m[3];
+    out.push({ value: (/\d/.test(num) ? toNumber(num) : INDIC_NUM[num.toLowerCase()]) * (m[2] ? indicMult(m[2]) : 1), approx: null });
   }
   for (const q of wordMoney(text, true)) out.push({ value: q.value, approx: q.approx });
   for (const q of findBareNumbers(text)) out.push({ value: q.value, approx: approxAround(text, q.span) });

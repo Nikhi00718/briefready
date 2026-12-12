@@ -1,0 +1,405 @@
+{
+  "version": "0.1",
+  "about": "LangBench v0.1: how well BriefReady reads clients who mix an Indian language with English, typed in English letters or in their own script. Written and labelled on 13 Dec 2026 before any rule for these languages existed. Written by the team, not collected from clients, and not yet checked by native speakers. 'settled' and 'open' list the decisions checked; others are not scored.",
+  "cases": [
+    {
+      "id": "ta1",
+      "lang": "ta",
+      "type": "website",
+      "text": "Vanakkam, en bakery ku oru website venum. Online order panra maari irukanum. Blog vendam. Budget 25 aayiram. Rendu vaarathukulla venum.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "ta2",
+      "lang": "ta",
+      "type": "app",
+      "text": "Enga gym ku app venum, members class book pannanum. Android mattum podhum, iPhone vendam. Seekiram mudinja nalla irukum.",
+      "settled": [
+        "goal",
+        "features",
+        "platforms"
+      ],
+      "open": [
+        "budget",
+        "deadline",
+        "paymentTerms"
+      ],
+      "notWanted": [
+        "plat-ios"
+      ]
+    },
+    {
+      "id": "ta3",
+      "lang": "ta",
+      "type": "design",
+      "text": "Logo venum enga juice kadaiku, 3 options kaattunga. 4000 budget. Adutha vaaram kudukanum.",
+      "settled": [
+        "goal",
+        "items",
+        "quantity",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "paymentTerms",
+        "revisions",
+        "files"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "te1",
+      "lang": "te",
+      "type": "website",
+      "text": "Maa restaurant kosam website kavali. Menu kanipinchali, online booking undali. Login vaddu. Budget 30 velu varaku. 3 vaarallo kavali.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "login"
+      ]
+    },
+    {
+      "id": "te2",
+      "lang": "te",
+      "type": "app",
+      "text": "Naa kirana shop ki app kavali, customers online order cheyyali, delivery tracking kuda. Budget oka laksha. Android chalu.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "platforms"
+      ],
+      "open": [
+        "deadline",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "te3",
+      "lang": "te",
+      "type": "website",
+      "text": "Maaku oka manchi website kavali, twaraga cheyandi. Entha avtundi cheppandi.",
+      "settled": [],
+      "open": [
+        "budget",
+        "deadline",
+        "pages",
+        "features",
+        "design"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "kn1",
+      "lang": "kn",
+      "type": "website",
+      "text": "Namma clinic ge website beku. Appointment booking irbeku. Blog beda. Budget 20 saavira. Eradu vaaradalli beku.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "kn2",
+      "lang": "kn",
+      "type": "app",
+      "text": "Namma hotel ge app madkodi, customers order madbeku mattu UPI alli pay madbeku. Android mattu iPhone eradu beku. Budget ondu laksha.",
+      "settled": [
+        "goal",
+        "features",
+        "platforms",
+        "budget"
+      ],
+      "open": [
+        "deadline",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "kn3",
+      "lang": "kn",
+      "type": "design",
+      "text": "Nam angadi ge logo beku, simple aagi. Bega beku. 3500 rupayi kodtini.",
+      "settled": [
+        "goal",
+        "items",
+        "budget"
+      ],
+      "open": [
+        "deadline",
+        "paymentTerms",
+        "files"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "mr1",
+      "lang": "mr",
+      "type": "website",
+      "text": "Majhya salon sathi website pahije. Online appointment ani photo gallery pahije. Blog nako. Budget 25 hajar paryant. Don athavdyat pahije.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "mr2",
+      "lang": "mr",
+      "type": "design",
+      "text": "Amchya hotel sathi menu card pahije, print karaycha ahe. Budget 3 hajar. Lavkar pahije.",
+      "settled": [
+        "goal",
+        "items",
+        "budget",
+        "usage"
+      ],
+      "open": [
+        "deadline",
+        "paymentTerms",
+        "files"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "bn1",
+      "lang": "bn",
+      "type": "website",
+      "text": "Amar boutique er jonno ekta website lagbe. Online order ar photo gallery thakbe. Blog lagbe na. Budget 20 hajar er moddhe. Dui soptaher moddhe chai.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "bn2",
+      "lang": "bn",
+      "type": "app",
+      "text": "Amader coaching center er jonno app chai, students attendance dekhte parbe. Shudhu Android. Taratari lagbe.",
+      "settled": [
+        "goal",
+        "platforms",
+        "features"
+      ],
+      "open": [
+        "budget",
+        "deadline",
+        "paymentTerms"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "ml1",
+      "lang": "ml",
+      "type": "website",
+      "text": "Ente bakery kku oru website venam. Online order cheyyan pattanam. Login venda. Budget 25 aayiram. Randu aazhchakkullil venam.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "login"
+      ]
+    },
+    {
+      "id": "ml2",
+      "lang": "ml",
+      "type": "design",
+      "text": "Njangalude studio kku logo venam, 2 options. 3000 roopa. Pettennu venam.",
+      "settled": [
+        "goal",
+        "items",
+        "quantity",
+        "budget"
+      ],
+      "open": [
+        "deadline",
+        "paymentTerms",
+        "files"
+      ],
+      "notWanted": []
+    },
+    {
+      "id": "gu1",
+      "lang": "gu",
+      "type": "website",
+      "text": "Mari dukan mate website joiye che. Online order ane UPI payment joiye. Blog nathi joito. Budget 20 hajar. Be athvadiya ma joiye.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "pa1",
+      "lang": "pa",
+      "type": "website",
+      "text": "Meri gym layi website chahidi hai. Online booking te photo gallery chahidi. Blog nahi chahida. Budget 25 hazaar. Do hafte vich chahidi.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "ta4s",
+      "lang": "ta",
+      "type": "website",
+      "text": "எங்க cafe க்கு website வேணும். Online order வேணும், blog வேண்டாம். பட்ஜெட் 30 ஆயிரம். 2 வாரத்துல வேணும்.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "hi4s",
+      "lang": "hi",
+      "type": "website",
+      "text": "मेरी बेकरी के लिए वेबसाइट चाहिए। ऑनलाइन ऑर्डर होना चाहिए। ब्लॉग नहीं चाहिए। बजट 25 हज़ार। दो हफ्ते में चाहिए।",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "kn4s",
+      "lang": "kn",
+      "type": "website",
+      "text": "ನಮ್ಮ clinic ಗೆ website ಬೇಕು. Online booking ಬೇಕು, blog ಬೇಡ. ಬಜೆಟ್ 20 ಸಾವಿರ. 2 ವಾರದಲ್ಲಿ ಬೇಕು.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "blog"
+      ]
+    },
+    {
+      "id": "te4s",
+      "lang": "te",
+      "type": "website",
+      "text": "మా restaurant కోసం website కావాలి. Online booking కావాలి, login వద్దు. బడ్జెట్ 30 వేలు. 3 వారాల్లో కావాలి.",
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "pages",
+        "paymentTerms",
+        "revisions"
+      ],
+      "notWanted": [
+        "login"
+      ]
+    }
+  ]
+}

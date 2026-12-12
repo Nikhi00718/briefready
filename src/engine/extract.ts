@@ -3,6 +3,7 @@
 // citing fails; evidence must come with the fact).
 import { CHOICE_TERMS, DESIGN_ITEMS, FEATURES, PAYMENT_METHODS, PLATFORMS, type FeatureEntry } from './lexicon/features';
 import { compile, INJECTION } from './lexicon/vague';
+import { detectIndic, FOR_WORDS, INDIC_DURATION_RE, MY_WORDS, NEED_WORDS, NOT_WORDS, SHOP_WORDS } from './lexicon/indic';
 import { isNegated } from './negation';
 import { findBudgets, findCounts, findDates, findDurations } from './numbers';
 import type { ProjectTemplate, SlotTemplate } from './projects/types';
@@ -64,7 +65,7 @@ function short(s: string, n = 70): string {
 // ── extractors ─────────────────────────────────────────────────────────────
 
 const GOAL_NOUNS = String.raw`website|web ?site|site|web ?page|landing page|online store|online shop|app|application|mobile app|logo|poster|brochure|menu card|banner|flyer|branding|visiting cards?|business cards?|social media posts?|tool|dashboard|system|software|portal|platform`;
-const BUSINESS = String.raw`bakery|shop|store|showroom|restaurant|cafe|café|clinic|salon|parlou?r|gym|school|classes|coaching|tuition(?: centre| center| classes)?|boutique|business|startup|company|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|medical|ngo|academy|dukaan|dukan|garage|farm|dairy|photography`;
+const BUSINESS = String.raw`bakery|shop|store|showroom|restaurant|cafe|café|clinic|salon|parlou?r|gym|school|classes|coaching(?: cent(?:er|re))?|tuition(?: centre| center| classes)?|boutique|business|startup|company|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|medical|ngo|academy|dukaan|dukan|garage|farm|dairy|photography`;
 const GOAL_RES = [
   new RegExp(String.raw`\b(?:${GOAL_NOUNS})\s+for\s+(?:my|our|a|an|the|mera|hamara|meri)?\s*([a-z][\w&' -]{1,40}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bwith\b|\bthat\b|\bwhich\b|\bso\b|\bwhere\b|\bto\b|\bin\b|\bjo\b|\bke\b))`, 'gi'),
   // "a portfolio website", "an ecommerce app" (adjectives such as "modern" are not a purpose).
@@ -76,6 +77,8 @@ const GOAL_RES = [
   new RegExp(String.raw`\b(?:my|our|mera|meri|hamara|hamari)\s+((?:\w+\s)?(?:bakery|shop|store|restaurant|cafe|café|clinic|salon|gym|school|coaching(?: centre| center| classes)?|boutique|business|startup|company|brand|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|ngo|academy|cloud kitchen|dukaan|dukan))\b`, 'gi'),
   // "restaurant ke liye", "apni saree dukaan ke liye"
   new RegExp(String.raw`(?<![\w])(?:(?:apni|apne|apna|mere|meri|mera|hamare|hamari|ek)\s+)?((?:(?!(?:chahiye|website|app|site|apni|apne|mere|meri|hamare|ek|ki|ke|ka)\b)[a-z]+\s)?(?:${BUSINESS}))\s+(?:ke|k|kay)\s+(?:liye|lie)\b`, 'gi'),
+  // "enga bakery ku", "maa restaurant kosam", "namma clinic ge", "amar boutique er jonno", "kadaiku"
+  new RegExp(String.raw`(?<![\p{L}\p{M}])(?:(?:${MY_WORDS})\s+)?((?:(?!(?:${MY_WORDS}|${NEED_WORDS}|website|app|logo|site|oru|ek|ekta)(?![\p{L}\p{M}]))[\p{L}\p{M}]+\s+)?(?:${BUSINESS}|${SHOP_WORDS}))(?:['’]?\s*)(?:${FOR_WORDS})(?![\p{L}\p{M}])`, 'giu'),
   // "I am a photographer", "We are a small gym in Mysuru"
   new RegExp(String.raw`\b(?:i am|i['’]m|we are|we['’]re)\s+(?:a|an)\s+(?:small\s+|new\s+)?([a-z][\w&' -]{2,30}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bin\b|\bfrom\b|\bat\b|\bbased\b|\bwho\b|\blooking\b))`, 'gi'),
 ];
@@ -193,7 +196,8 @@ function extractDeadline(ctx: Ctx, slot: SlotTemplate) {
     const before = ctx.text.slice(Math.max(0, q.span.start - 40), q.span.start);
     const after = ctx.text.slice(q.span.end, q.span.end + 12);
     if (/\b(?:support|maintenance|warranty|bug fix(?:es)?)\b/i.test(before + after)) continue;
-    if (!TIME_CUE.test(before) && !/^\s*(?:tak|mein|me|ke andar)\b/i.test(after)) {
+    const indic = new RegExp(INDIC_DURATION_RE.source, 'iu').test(q.text) && new RegExp(String.raw`^[^.!?\n।]{0,24}?(?:${NEED_WORDS})|^\s*(?:$|[.!?\n।])`, 'iu').test(ctx.text.slice(q.span.end, q.span.end + 50));
+    if (!indic && !TIME_CUE.test(before) && !/^\s*(?:tak|mein|me|ke andar)\b/i.test(after)) {
       // "2 months." on its own is probably the deadline, but the client did not say so: ask.
       if (isWhole(ctx, q.span)) add(ctx, slot.id, `Deadline? "${q.text}"`, q.span, { status: 'unclear', readings: [`Ready within ${q.text}`, 'Something else'] });
       continue;
@@ -377,6 +381,9 @@ function addChoiceItems(ctx: Ctx) {
 }
 
 const NEED_RE = /\b(?:should(?: be able to)?|must|need(?:s)?(?: to)?|want(?:s)?(?: to)?|would like(?: to)?|require(?:s)?|has to|have to|looking for)\s+(.{3,90})$/i;
+/** "members class book pannanum", "customers order cheyyali" */
+const INDIC_NEED_RE = new RegExp(String.raw`^(.{3,70}?)\s+(?:${NEED_WORDS})\s*$`, 'iu');
+const INDIC_DO_RE = /^(.{3,80}?\s[\p{L}\p{M}]{2,}(?:anum|aanum|yali|aali|beku|anam|\sparbe|ணும்|వాలి|ಬೇಕು))$/iu;
 const HINGLISH_NEED_RE = /^(.{3,70}?)\s+(?:chahiye|hona chahiye|hona hai|karna hai|banana hai|chahte hain|chahta hoon|chahti hoon)\b/i;
 const STOP = /^(?:it|this|that|a|an|the|to|be|have|get|make|do|something|anything|help|you|me|us|one|some|more|it to|to be)$/i;
 
@@ -387,12 +394,15 @@ function addNeedClauses(ctx: Ctx) {
       if (ctx.exclude.some((x) => overlaps(x, c.span))) continue;
       if (ctx.items.some((i) => i.quote && overlaps(i.quote.span, c.span))) continue;
       if (ctx.notWanted.some((n) => overlaps(n.quote.span, c.span)) || /\b(?:not?|don['’]?t|nahi|nahin|without)\b/i.test(c.text)) continue;
-      const m = c.text.match(NEED_RE) ?? c.text.match(HINGLISH_NEED_RE);
+      if (new RegExp(String.raw`(?<![\p{L}\p{M}])(?:${NOT_WORDS})(?![\p{L}\p{M}])`, 'iu').test(c.text)) continue;
+      const m = c.text.match(NEED_RE) ?? c.text.match(HINGLISH_NEED_RE) ?? c.text.match(INDIC_NEED_RE) ?? c.text.match(INDIC_DO_RE);
       if (!m) continue;
       const rest = m[1].replace(/[.!?]+$/, '').trim();
       const words = rest.split(/\s+/);
       if (words.length < 2 || words.length > 14 || STOP.test(rest)) continue;
-      if (/\b(?:website|site|app|logo|design|quote|price|help)\b$/i.test(rest) && words.length <= 3) continue;
+      // "Maaku oka manchi website kavali" asks for a website, not for a feature.
+      if (/\b(?:website|site|app|logo|design|quote|price|help)$/i.test(rest) && (words.length <= 3 || detectIndic(ctx.text))) continue;
+      if (/(?:வெப்சைட்|వెబ్‌?సైట్|ವೆಬ್‌?ಸೈಟ್|वेबसाइट|ওয়েবসাইট)$/u.test(rest)) continue;
       add(ctx, slotId, capitalise(short(rest)), c.span, { key: 'need-clause' });
     }
   }
