@@ -208,7 +208,7 @@ function extractDeadline(ctx: Ctx, slot: SlotTemplate) {
 
 /** Is this span a sentence or clause of its own ("2 months.", "15k only")? */
 function isWhole(ctx: Ctx, span: Span): boolean {
-  const rest = (c: Segment) => (ctx.text.slice(c.span.start, span.start) + ctx.text.slice(span.end, c.span.end)).replace(/\b(?:only|max|rs|please|pls|time|hai)\b|[^\p{L}\p{N}]/giu, '');
+  const rest = (c: Segment) => (ctx.text.slice(c.span.start, span.start) + ctx.text.slice(span.end, c.span.end)).replace(/\b(?:only|max(?:imum)?|rs|please|pls|time|hai|around|about|approx(?:imately)?|roughly|lagbhag|under|up ?to|within|tak)\b|[^\p{L}\p{N}]/giu, '');
   return ctx.sents.some((s) => [s, ...clauses(ctx.text, s)].some((c) => c.span.start <= span.start && c.span.end >= span.end && rest(c) === ''));
 }
 
@@ -230,7 +230,9 @@ function extractBudget(ctx: Ctx, slot: SlotTemplate) {
       continue;
     }
     if (q.bare) {
-      if (isWhole(ctx, q.span) && !ctx.items.some((i) => i.slot === slot.id)) add(ctx, slot.id, `Budget? "${q.text}"`, span, { status: 'unclear', readings: [`${q.text} is my full budget`, 'Something else'] });
+      if (!isWhole(ctx, q.span) || ctx.items.some((i) => i.slot === slot.id)) continue;
+      if (q.approx === 'upper') add(ctx, slot.id, `Budget: up to ${q.text}`, span);
+      else add(ctx, slot.id, `Budget? "${q.text}"`, span, { status: 'unclear', readings: [`${q.text} is my full budget`, 'Something else'] });
       continue;
     }
     if (q.approx === 'around') {

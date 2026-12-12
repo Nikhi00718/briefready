@@ -6,7 +6,8 @@ const SIGNALS: Record<Exclude<ProjectType, 'custom'>, [RegExp, number][]> = {
   website: [
     [/\b(?:website|web ?site|web ?page|landing page|home ?page|portfolio site)\b/gi, 3],
     [/\b(?:online store|e-?commerce|shopify|wordpress|wix|domain|hosting)\b/gi, 2],
-    [/\b(?:site)\b/gi, 1],
+    [/\b(?:a|my|our|the|new|ek|simple) site\b(?! visit)/gi, 2],
+    [/\bsite\b/gi, 1],
   ],
   app: [
     [/\b(?:mobile app|android app|ios app|iphone app|app for|an app|the app|application)\b/gi, 3],

@@ -34,7 +34,8 @@ export function Tour({ onDemo }: { onDemo: () => void }) {
       <ol className="small">
         <li>
           <strong>The brief.</strong> Tap <em>Bakery website</em> below, then <em>Review message</em>. Every requirement shows the client’s own words;
-          unclear and missing decisions are listed with what each one does to the price.
+          unclear and missing decisions are listed with what each one does to the price. Press <em>Run the AI second read</em>: anything the AI says
+          without the client’s exact words is blocked.
         </li>
         <li>
           <strong>Client pages in Indian languages.</strong> Open <em>Questions</em>, set the client’s language (for example हिन्दी), press <em>Share</em>, then{' '}
@@ -46,7 +47,7 @@ export function Tour({ onDemo }: { onDemo: () => void }) {
         </li>
         <li>
           <strong>Screenshots and voice notes.</strong> Start a new brief with <em>Try a sample screenshot</em>, then <em>Review message</em>. Each
-          requirement has <em>See it on screenshot 1</em>, and the phone number and email in the image are covered. A WhatsApp voice note works the
+          requirement has <em>See it on screenshot 1</em>, and the phone number and email in the image are covered. Use <em>Cover a face or name</em> for the rest. A WhatsApp voice note works the
           same way: its receipts say <em>▶ 0:07 in voice note 1</em> and play that moment.
         </li>
         <li>
