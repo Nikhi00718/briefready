@@ -728,3 +728,6 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .cover-box { position: absolute; background: #111; outline: 2px solid var(--accent); pointer-events: none; }
 .ai-card { margin-top: 0.75rem; }
 .ai-card p { margin: 0.35rem 0 0.6rem; }
+
+/* Long button labels wrap on phones instead of widening the page */
+@media (max-width: 640px) { .btn { white-space: normal; text-align: center; max-width: 100%; } }

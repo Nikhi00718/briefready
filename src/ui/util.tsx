@@ -1,5 +1,6 @@
 // Small UI helpers: icons, clipboard, download, toast, status tags.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { Impact, Status } from '../engine';
 
 export const Icon = {
@@ -144,7 +145,8 @@ export function timeAgo(iso: string): string {
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  return (
+  // On the body: inside a card, a fixed overlay is trapped by the card's blur effect.
+  return createPortal(
     <div className="overlay" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <div className="modal" style={wide ? { width: 'min(1000px, 100%)' } : undefined}>
         <div className="modal-head">
@@ -155,7 +157,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

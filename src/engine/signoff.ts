@@ -6,6 +6,7 @@
 import { clone, recompute, trace } from './brief';
 import { composeBilingual, translateDoc, type Catalog, type Lang } from './i18n';
 import { id, int, lang, LinkError, newNonce, NONCE, obj, relayRef, str, type RelayRef } from './links';
+import { isClientTask } from './deliverables';
 import { maskText } from './privacy';
 import { priceBook } from './pricing/books';
 import { buildQuote, priceEffect, ratesFor } from './pricing/quote';
@@ -79,7 +80,7 @@ export function agreementText(brief: Brief, opts: { price?: number; mask?: boole
   dels.forEach((d, i) => L.push(`${i + 1}. ${m(one(d.text))}${d.receipt ? ` (${m(one(d.receipt))})` : ''}`));
   L.push('');
   const deliverableSlots = new Set(tpl.slots.filter((s) => s.kind === 'deliverable').map((s) => s.id));
-  const terms = brief.items.filter((i) => !deliverableSlots.has(i.slot) && i.slot !== 'goal' && (i.status === 'confirmed' || i.status === 'assumption') && !i.changeOrder);
+  const terms = brief.items.filter((i) => (!deliverableSlots.has(i.slot) || (i.answerRef && isClientTask(i))) && i.slot !== 'goal' && (i.status === 'confirmed' || i.status === 'assumption') && !i.changeOrder);
   L.push('AGREED TERMS');
   if (!terms.length) L.push('- (none yet)');
   for (const t of terms) {

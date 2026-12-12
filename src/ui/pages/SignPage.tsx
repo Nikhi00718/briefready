@@ -73,7 +73,7 @@ export function SignPage({ payload }: { payload: string }) {
     return (
       <div className="client" lang={lang.english ? 'en' : req.l}>
         <div className="qcard">
-          <h1 style={{ marginTop: 0 }}>{done.approved ? t(k('sign.done')) : t('sign.doneRequest')}</h1>
+          <h1 style={{ marginTop: 0 }}>{done.relayed ? t('ui.relaySent', { name: req.f ?? t('ui.theSender') }) : done.approved ? t(k('sign.done')) : t('sign.doneRequest')}</h1>
           <p>{t(done.relayed ? 'sign.relaySentBody' : 'sign.doneBody', { name: req.f ?? t('ui.theSender') })}</p>
           <div className="row mt" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
             <a className="btn primary big wa" href={whatsappUrl(done.message)} target="_blank" rel="noopener noreferrer">

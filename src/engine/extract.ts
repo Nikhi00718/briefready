@@ -258,6 +258,11 @@ function extractCues(ctx: Ctx, slot: SlotTemplate) {
   for (const { span } of matchAll(ctx.text, re)) {
     if (ctx.exclude.some((x) => overlaps(x, span))) continue;
     if (isNegated(ctx.text, span)) continue;
+    // Where a design is used is the word itself ("instagram"), not the whole sentence around it.
+    if (slot.id === 'usage') {
+      if (add(ctx, slot.id, `${slot.label}: ${capitalise(ctx.text.slice(span.start, span.end))}`, span)) return;
+      continue;
+    }
     const c = clauseAt(ctx, span.start);
     if (!c) continue;
     if (add(ctx, slot.id, `${slot.label}: ${short(c.text)}`, c.span)) return;
@@ -323,6 +328,9 @@ function addVagueItems(ctx: Ctx, vague: VagueHit[]) {
 function addRiskItems(ctx: Ctx, risks: RiskHit[]) {
   for (const r of risks) {
     const slotId = resolveSlot(ctx.tpl, r.slot);
+    // "Unlimited revisions please" is a risk to settle, never at the same time an agreed term.
+    const cued = (i: BriefItem) => i.status === 'confirmed' && !i.key && i.quote && overlaps(i.quote.span, r.span) && ctx.tpl.slots.some((s) => s.id === i.slot && s.extractor === 'cues');
+    ctx.items = ctx.items.filter((i) => !cued(i));
     if (ctx.items.some((i) => i.quote && overlaps(i.quote.span, r.span) && i.status === 'unclear')) continue;
     ctx.items.push({
       id: uid('it'),

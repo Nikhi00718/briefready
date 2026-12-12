@@ -143,7 +143,8 @@ export function ReviewSections({ brief, update, focus, onFocus }: { brief: Brief
     setAnswering(null);
   }
 
-  const ruledOut = brief.notWanted ?? [];
+  // Not shown once it was asked for after all (an approved change order, or added by hand).
+  const ruledOut = (brief.notWanted ?? []).filter((n) => !live.some((i) => i.key === n.key));
 
   return (
     <>

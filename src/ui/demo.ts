@@ -34,9 +34,10 @@ function start(id: string, title: string, sample: string, client: string, freela
   return setMeta(b, { title: `${title} (demo)`, notes: NOTE });
 }
 
-/** The client answers every question with its first option, the way a reply link would bring it back. */
+/** The client answers every question, the way a reply link would bring it back. */
+const PICK: Record<string, string> = { budget: '₹15k–₹40k', revisions: '2 rounds' };
 function clientAnswers(b: Brief, payload: ReturnType<typeof shareRound>['payload'], at: Date): Brief {
-  const reply: ReplyPayload = { v: 1, b: b.id, r: payload.r, n: payload.n, at: at.getTime(), a: payload.q.map((q) => ({ i: q.i, v: q.o[0] ?? 'Not sure, please suggest' })) };
+  const reply: ReplyPayload = { v: 1, b: b.id, r: payload.r, n: payload.n, at: at.getTime(), a: payload.q.map((q) => ({ i: q.i, v: PICK[b.questions.find((x) => x.id === q.i)?.slot ?? ''] ?? q.o[0] ?? 'Not sure, please suggest' })) };
   return applyReply(b, reply, at);
 }
 
@@ -45,10 +46,12 @@ export function buildDemo(freelancer = 'Demo Freelancer', now = new Date()): Bri
   let bakery = setClientLang(start('bakery', 'Asha’s bakery website', 'bakery', 'Asha', freelancer, ago(now, 4)), 'hi', ago(now, 4));
   bakery = shareRound(bakery, '', ago(now, 3)).brief;
 
-  // 2. The client answered; the agreement went out four days ago and is waiting for their signature.
+  // 2. The client answered two rounds; the agreement went out four days ago and is waiting for their signature.
   let logo = start('logo', 'Brew Lane logo and posts', 'logo', 'Rohan (Brew Lane)', freelancer, ago(now, 9));
   const round = shareRound(logo, '', ago(now, 8));
   logo = clientAnswers(round.brief, round.payload, ago(now, 7));
+  const second = shareRound(logo, '', ago(now, 6));
+  logo = clientAnswers(second.brief, second.payload, ago(now, 5));
   logo = createSignoff(logo, { price: 18000 }, ago(now, 4)).brief;
 
   // 3. Signed, delivered and accepted; the invoice is three days past due.

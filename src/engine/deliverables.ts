@@ -2,7 +2,7 @@
 // each with a receipt, so every line can be ticked off and traced (Paska:
 // non-atomic requirements are split).
 import type { ProjectTemplate } from './projects/types';
-import { uid } from './text';
+import { capitalise, uid } from './text';
 import type { Brief, BriefItem, Deliverable, SlotState } from './types';
 
 function receiptOf(item: BriefItem, questionText?: string): string {
@@ -13,8 +13,16 @@ function receiptOf(item: BriefItem, questionText?: string): string {
   return '';
 }
 
-function clean(label: string): string {
-  return label.replace(/^(?:Payment|Platform): /, (m) => m).trim();
+/** "I'll send both": the client's own part, agreed with them but not something the freelancer delivers. */
+export function isClientTask(item: BriefItem): boolean {
+  if (item.key === 'content-client') return true;
+  return (item.slot === 'content' || item.slot === 'copy') && /\bI(?:['’]ll| will) send\b/i.test(item.label) && !/\b(?:you|together)\b/i.test(item.label);
+}
+
+/** How a line reads in the checklist and the agreement: "10 instagram posts", not the question it answers. */
+function clean(item: BriefItem): string {
+  const label = item.label.trim();
+  return item.slot === 'quantity' && item.quote && label.includes(': ') ? capitalise(label.slice(label.indexOf(': ') + 2)) : label;
 }
 
 export function buildDeliverables(tpl: ProjectTemplate, brief: Brief, slots: SlotState[]): Deliverable[] {
@@ -29,10 +37,10 @@ export function buildDeliverables(tpl: ProjectTemplate, brief: Brief, slots: Slo
   for (const item of brief.items) {
     if (!deliverableSlots.has(item.slot) || !applicable.has(item.slot)) continue;
     if (item.status !== 'confirmed' && item.status !== 'assumption') continue;
-    if (item.key === 'content-client' || takenItems.has(item.id)) continue;
+    if (isClientTask(item) || takenItems.has(item.id)) continue;
     // An unclear item in the same slot answered later: use the answer, not the vague words.
     const q = item.answerRef ? brief.questions.find((x) => x.id === item.answerRef!.questionId) : undefined;
-    const text = clean(item.label);
+    const text = clean(item);
     const key = text.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
