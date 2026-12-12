@@ -150,6 +150,9 @@ export function Home() {
             <a className="btn outline" href="#/how">
               How it works
             </a>
+            <button type="button" className="btn outline" onClick={openDemo} title="No sign-in: three sample briefs at different stages">
+              Open the demo workspace
+            </button>
           </div>
           <div className="preview" aria-label="Example: what BriefReady makes of a message">
             <p className="said">
@@ -172,9 +175,6 @@ export function Home() {
             </ul>
           </div>
         </div>
-        <Suspense fallback={null}>
-          <Tour onDemo={openDemo} />
-        </Suspense>
         <form className="card composer" onSubmit={review}>
           <label htmlFor="msg" className="composer-head">
             <strong>Client message</strong> <span className="muted small">WhatsApp, email, a DM, or a pasted chat export</span>
@@ -266,13 +266,17 @@ export function Home() {
             </button>
           </div>
           <div className="assure">
-            <span className="grow">Read in your browser. Nothing is uploaded unless you ask for the optional AI second read.</span>
+            <span className="grow">Read in your browser. The text is sent out only if you run the AI second read, and a voice note only when you add it.</span>
             <span className="tiny">
               {input.length.toLocaleString()} / {MAX_INPUT_CHARS.toLocaleString()}
             </span>
           </div>
         </form>
       </section>
+
+      <Suspense fallback={null}>
+        <Tour onDemo={openDemo} />
+      </Suspense>
 
       <section className="steps" aria-label="How it works">
         <div className="step">
@@ -315,7 +319,7 @@ export function Home() {
           <h2>
             Your briefs{briefs.length > 0 && <span className="count">{briefs.length}</span>}
           </h2>
-          <span className="hint">Saved only in this browser.</span>
+          <span className="hint">Saved in this browser.</span>
           <span className="grow" />
           {demoCount === 0 ? (
             <button className="btn sm" onClick={openDemo}>

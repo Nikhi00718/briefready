@@ -707,7 +707,8 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .send-steps li.done::marker { content: '✓  '; }
 
 /* First-visit tour (no sign-in) */
-.tour { margin: 0 0 1rem; }
+.tour { margin: 0 0 2rem; }
+@media (min-width: 1024px) { .tour ol { grid-template-columns: 1fr 1fr; column-gap: 3rem; } .tour li { padding-right: 0.5rem; } }
 .tour summary { cursor: pointer; }
 .tour ol { margin: 0.75rem 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
 .tour em { font-style: normal; font-weight: 600; }
@@ -731,3 +732,6 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 
 /* Long button labels wrap on phones instead of widening the page */
 @media (max-width: 640px) { .btn { white-space: normal; text-align: center; max-width: 100%; } }
+
+/* The hero background is wider than the page; clip it so nothing scrolls sideways (clip keeps the sticky header). */
+.shell { overflow-x: clip; }

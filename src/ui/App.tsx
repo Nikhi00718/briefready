@@ -61,7 +61,7 @@ export function App() {
             </nav>
           )}
           <span className="spacer" />
-          <span className="privacy-pill" title="Messages are analysed in your browser. Nothing is uploaded unless you press the AI button.">
+          <span className="privacy-pill" title="Messages and screenshots are read in your browser. Only what you choose leaves it: a voice note you add, the AI second read, and replies and sync, which are sealed first.">
             {clientView ? (
               'No sign-in needed'
             ) : (

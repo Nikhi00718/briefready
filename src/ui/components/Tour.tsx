@@ -33,7 +33,7 @@ export function Tour({ onDemo }: { onDemo: () => void }) {
       </p>
       <ol className="small">
         <li>
-          <strong>The brief.</strong> Tap <em>Bakery website</em> below, then <em>Review message</em>. Every requirement shows the client’s own words;
+          <strong>The brief.</strong> Tap <em>Bakery website</em> above, then <em>Review message</em>. Every requirement shows the client’s own words;
           unclear and missing decisions are listed with what each one does to the price. Press <em>Run the AI second read</em>: anything the AI says
           without the client’s exact words is blocked.
         </li>
@@ -59,7 +59,7 @@ export function Tour({ onDemo }: { onDemo: () => void }) {
         </li>
       </ol>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <span className="tiny muted">Everything you try stays in this browser. Delete it any time from “Your briefs”.</span>
+        <span className="tiny muted">What you try is saved in this browser. Delete it any time from “Your briefs”.</span>
         <button
           type="button"
           className="btn ghost sm"

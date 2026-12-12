@@ -332,7 +332,7 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
             <pre className="code" style={{ whiteSpace: 'pre-wrap' }}>
               {share.message}
             </pre>
-            <p className="tiny muted">The questions travel inside the link after the "#", which browsers never send to a server. Nothing is stored anywhere else.</p>
+            <p className="tiny muted">The questions travel inside the link after the "#", which browsers never send to a server. If the client's answers come back by themselves, they are sealed in the client's browser and only yours can open them.</p>
           </details>
         </Modal>
       )}
