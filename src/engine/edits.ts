@@ -123,7 +123,7 @@ export function setRates(input: Brief, rates: Record<string, number> | undefined
 export function mergeAiProposals(input: Brief, proposals: AiProposal[], now = new Date()): Brief {
   const brief = clone(input);
   const tpl = template(brief.projectType);
-  const res = lockProposals(brief.original, tpl, proposals, brief.items);
+  const res = lockProposals(brief.original, tpl, proposals, brief.items, brief.notWanted);
   brief.items.push(...res.accepted, ...res.blocked);
   brief.aiUsed = true;
   trace(brief, 'ai', `AI second read proposed ${proposals.length} item(s) from the masked message.`, 'info', now);

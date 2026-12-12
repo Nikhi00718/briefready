@@ -1,7 +1,8 @@
 // Reading real-life wording: features the client rules out, amounts without a currency sign, ranges,
 // Hinglish purposes and deadlines. Each case was a misread found on 12 Dec 2026.
 import { describe, expect, it } from 'vitest';
-import { analyze, checkChange, createSignoff } from '../src/engine';
+import { aiEnv, handleExtract } from '../server/extract';
+import { analyze, checkChange, createSignoff, mergeAiProposals } from '../src/engine';
 import { isNegated } from '../src/engine/negation';
 import { loadCatalog } from '../src/engine/i18n';
 import { findBudgets } from '../src/engine/numbers';
@@ -61,5 +62,23 @@ describe('deadlines, purpose and cues', () => {
   it('"Blinkit-like" is vague; a logo they already have is not work to do', () => {
     expect(analyze({ text: 'Want a Blinkit-like app' }).vague.map((v) => v.term)).toContain('Blinkit-like');
     expect(analyze({ text: 'Visiting cards for my firm. Logo we have.', projectType: 'design' }).items.some((i) => i.key === 'd-logo')).toBe(false);
+  });
+});
+
+describe('the AI second read', () => {
+  const b = analyze({ text: 'Need a website for my salon. No blog please. Login nahi chahiye. Show before and after pictures of haircuts.' });
+  const p = (label: string, quote: string) => ({ label, slot: 'features', status: 'confirmed' as const, quote });
+  it('cannot bring back what the client ruled out, even with a true quote', () => {
+    const r = mergeAiProposals(b, [p('Blog', 'blog'), p('Blog section', 'No blog please'), p('Login', 'Login nahi chahiye'), p('Before and after pictures', 'before and after pictures of haircuts')]);
+    const ai = r.items.filter((i) => i.source === 'ai');
+    expect(ai.filter((i) => i.status === 'blocked').map((i) => i.note)).toEqual(Array(3).fill('Quote Lock: the client ruled this out'));
+    expect(ai.filter((i) => i.status === 'confirmed').map((i) => i.label)).toEqual(['Before and after pictures']);
+  });
+  it('runs on a Groq key from either setting; another speech key does not switch it on', async () => {
+    expect(aiEnv({ BRIEFREADY_STT_KEY: 'gsk_x' })).toMatchObject({ BRIEFREADY_AI_PROVIDER: 'openai', BRIEFREADY_AI_BASE_URL: 'https://api.groq.com/openai/v1', BRIEFREADY_AI_KEY: 'gsk_x' });
+    expect(aiEnv({ BRIEFREADY_STT_KEY: 'sk-openai' }).BRIEFREADY_AI_KEY).toBeUndefined();
+    const status = async (env: object) => (await handleExtract(new Request('http://x/api/extract'), env, 'r')).json();
+    expect(await status({ BRIEFREADY_STT_KEY: 'gsk_x' })).toEqual({ enabled: true, provider: 'groq' });
+    expect(await status({ BRIEFREADY_STT_KEY: 'sk-x' })).toEqual({ enabled: false, provider: null });
   });
 });

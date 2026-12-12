@@ -91,6 +91,13 @@ async function privateBoxes(text: string, words: SourceWord[], bitmap: ImageBitm
   return boxes;
 }
 
+/** Cover more areas of a stored image; `width` is the width the boxes are measured in. */
+export async function coverImage(image: Blob, boxes: Box[], width: number): Promise<Blob> {
+  const bitmap = await createImageBitmap(image);
+  const k = bitmap.width / width;
+  return covered(bitmap, boxes.map((b) => ({ x: b.x * k, y: b.y * k, w: b.w * k, h: b.h * k })));
+}
+
 /** A copy of the image with the boxes covered, scaled to at most 1400 px wide, as JPEG. */
 async function covered(bitmap: ImageBitmap, boxes: Box[]): Promise<Blob> {
   const scale = Math.min(1, 1400 / bitmap.width);

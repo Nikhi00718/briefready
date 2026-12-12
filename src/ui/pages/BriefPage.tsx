@@ -139,7 +139,8 @@ export function BriefPage({ id }: { id: string }) {
       const nextBrief = mergeAiProposals(brief!, proposals);
       update(nextBrief);
       const blocked = nextBrief.items.filter((i) => i.status === 'blocked').length - brief!.items.filter((i) => i.status === 'blocked').length;
-      toast(`AI proposed ${proposals.length}. Quote Lock blocked ${blocked}.`);
+      const added = nextBrief.items.filter((i) => i.source === 'ai' && i.status !== 'blocked').length - brief!.items.filter((i) => i.source === 'ai' && i.status !== 'blocked').length;
+      toast(`AI read it: ${added} added, ${blocked} blocked, ${Math.max(0, proposals.length - added - blocked)} already found.`);
     } catch (e) {
       toast((e as Error).message);
     } finally {
@@ -313,6 +314,18 @@ export function BriefPage({ id }: { id: string }) {
             <div className="layout">
               <div className="left-col">
                 <MessagePanel brief={brief} focus={focus} onFocus={setFocus} />
+                {ai?.enabled && !brief.aiUsed && (
+                  <div className="card ai-card">
+                    <strong>AI second read</strong>
+                    <p className="small muted">
+                      The rules have read this message. An AI can look for anything they missed. Phone numbers and emails are masked first, the text goes to{' '}
+                      {ai.provider === 'groq' ? 'Groq' : 'the AI service'} only when you press this, and anything without the client’s exact words is blocked.
+                    </p>
+                    <button className="btn sm" disabled={aiBusy} onClick={runAi}>
+                      {aiBusy ? 'AI reading…' : 'Run the AI second read'}
+                    </button>
+                  </div>
+                )}
                 <TracePanel brief={brief} />
               </div>
               <div>

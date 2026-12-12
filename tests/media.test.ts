@@ -4,7 +4,7 @@ import { OCR_FILES } from '../server/ocrAssets';
 // Voice notes and screenshots as input (docs/MEDIA.md): receipts that lead back to a moment in the
 // recording or a box on the image, and the transcription endpoint's guards.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { analyze, composeMessage, fromBoxedLines, fromTimedWords, receiptLabel, receiptOf, type InputSource } from '../src/engine';
+import { analyze, composeMessage, fromBoxedLines, fromTimedWords, receiptLabel, receiptOf, withoutCovered, type InputSource } from '../src/engine';
 import { handleTranscribe, parseTranscript, resetSttRateLimit } from '../server/transcribe';
 
 function voice(words: string, start = 0, step = 0.5): InputSource {
@@ -38,6 +38,18 @@ describe('source receipts', () => {
     const r = receiptOf({ sources }, { start: at, end: at + 9 });
     expect(r).toMatchObject({ kind: 'image', boxes: [{ x: 10, y: 30, w: 15, h: 12 }, { x: 30, y: 30, w: 45, h: 12 }] });
     expect(receiptLabel(r)).toBe('screenshot 1');
+  });
+
+  it('covering part of a screenshot removes the words under it and keeps every other receipt exact', () => {
+    const line = (y: number, ...ws: string[]) => ws.map((w, i) => ({ w, box: { x: 10 + i * 100, y, w: 90, h: 20 } }));
+    const s: InputSource = { id: 'ss1', kind: 'image', name: 'Screenshot 1', width: 500, height: 200, ...fromBoxedLines([line(10, 'Meera', 'online'), line(60, 'Need', 'a', 'website'), line(110, 'budget', '30k')]) };
+    const c = withoutCovered(s, [{ x: 0, y: 0, w: 500, h: 40 }]);
+    expect(c.text).toBe('Need a website\nbudget 30k');
+    const { text, sources } = composeMessage('', [c]);
+    const at = text.indexOf('30k');
+    expect(receiptOf({ sources }, { start: at, end: at + 3 })).toMatchObject({ kind: 'image', boxes: [{ x: 110, y: 110 }] });
+    // A finger that barely touches a word does not remove it.
+    expect(withoutCovered(s, [{ x: 0, y: 0, w: 500, h: 12 }]).text).toBe(s.text);
   });
 
   it('a full review of a voice note: every confirmed item is an exact span and leads back to a time', () => {

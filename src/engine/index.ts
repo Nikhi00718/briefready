@@ -116,6 +116,6 @@ export {
   type Key,
   type Lang,
 } from './i18n';
-export { clock, composeMessage, fromBoxedLines, fromTimedWords, receiptLabel, receiptOf, sourceHeader, type InputSource, type SourceReceipt, type SourceWord } from './sources';
+export { clock, composeMessage, fromBoxedLines, fromTimedWords, receiptLabel, receiptOf, sourceHeader, withoutCovered, type InputSource, type SourceReceipt, type SourceWord } from './sources';
 // Relay, sync and mail are imported from their modules directly (./relay, ./sync, ./mail), so the code
 // that only lazy-loaded screens use stays out of the main bundle.

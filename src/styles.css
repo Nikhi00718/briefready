@@ -719,3 +719,12 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .ruled-out { margin-bottom: 0.75rem; }
 .ruled-out ul { margin: 0.35rem 0; padding-left: 1.2rem; }
 .ruled-out .receipt-note { display: inline; }
+
+/* Cover tool for screenshots */
+.media-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: flex-end; }
+.cover-frame { max-height: 60vh; overflow: auto; border-radius: var(--radius-sm); }
+.cover-area { touch-action: none; cursor: crosshair; user-select: none; }
+.cover-area img { display: block; width: 100%; height: auto; }
+.cover-box { position: absolute; background: #111; outline: 2px solid var(--accent); pointer-events: none; }
+.ai-card { margin-top: 0.75rem; }
+.ai-card p { margin: 0.35rem 0 0.6rem; }

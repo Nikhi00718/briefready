@@ -1,10 +1,12 @@
 // Add voice notes and screenshots to the client message (docs/MEDIA.md). Voice notes are transcribed by
 // the speech service only when added here; screenshots are read in this browser and their personal
 // details covered before anything is kept.
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { clock, type InputSource } from '../../engine';
 import { readScreenshot, transcribe, voiceEnabled } from '../media';
 import { useToast } from '../util';
+
+const CoverTool = lazy(() => import('./CoverTool').then((m) => ({ default: m.CoverTool })));
 
 export interface MediaItem {
   source: InputSource;
@@ -14,6 +16,7 @@ export interface MediaItem {
 export function MediaInputs({ items, onChange, onBusy }: { items: MediaItem[]; onChange: (m: MediaItem[]) => void; onBusy: (busy: boolean) => void }) {
   const toast = useToast();
   const [voiceOn, setVoiceOn] = useState<boolean | null>(null);
+  const [covering, setCovering] = useState<MediaItem | null>(null);
   const [working, setWorking] = useState<string | null>(null);
   const voiceRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
@@ -23,7 +26,8 @@ export function MediaInputs({ items, onChange, onBusy }: { items: MediaItem[]; o
   }, []);
 
   async function add(kind: 'audio' | 'image', file: File) {
-    const n = items.filter((i) => i.source.kind === kind).length + 1;
+    // One past the highest number in use: after a removal, counting would reuse a name and its stored file.
+    const n = Math.max(0, ...items.filter((i) => i.source.kind === kind).map((i) => Number(i.source.id.slice(2)) || 0)) + 1;
     onBusy(true);
     try {
       if (kind === 'audio') {
@@ -79,15 +83,27 @@ export function MediaInputs({ items, onChange, onBusy }: { items: MediaItem[]; o
                 {m.source.kind === 'audio' ? `${clock(m.source.duration ?? 0)} · ${m.source.words.length} words` : `${m.source.words.length} words read${m.source.redacted ? ` · ${m.source.redacted} personal detail${m.source.redacted === 1 ? '' : 's'} covered` : ''}`}
               </span>
               <span className="tiny media-preview">{m.source.text.slice(0, 160)}{m.source.text.length > 160 ? '…' : ''}</span>
+              <span className="media-actions">
+              {m.source.kind === 'image' && (
+                <button type="button" className="btn sm" onClick={() => setCovering(m)}>
+                  Cover a face or name
+                </button>
+              )}
               <button type="button" className="btn sm ghost" onClick={() => onChange(items.filter((x) => x !== m))} aria-label={`Remove ${m.source.name}`}>
                 Remove
               </button>
+              </span>
             </li>
           ))}
         </ul>
       )}
+      {covering && (
+        <Suspense fallback={null}>
+          <CoverTool item={covering} onClose={() => setCovering(null)} onDone={(next) => onChange(items.map((x) => (x === covering ? next : x)))} />
+        </Suspense>
+      )}
       <p className="tiny muted">
-        Screenshots are read in this browser; phone numbers, emails and UPI IDs are covered before the image is kept.{' '}
+        Screenshots are read in this browser; phone numbers, emails and UPI IDs are covered before the image is kept. Cover faces and names yourself with the button.{' '}
         {voiceOn === false ? 'Voice notes are not switched on for this site yet.' : 'A voice note is sent to the speech service only when you add it, to get its words and their timings.'} Every requirement still needs the client's words: from a voice note it plays the moment, from a screenshot it shows the place.
       </p>
     </div>

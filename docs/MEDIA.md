@@ -24,7 +24,7 @@ the recording** or **the place on the image**.
 | What | Where it goes | Kept |
 | --- | --- | --- |
 | Voice note audio | To the speech provider set on the server (Groq or OpenAI, chosen by the key), only when you add it | In this browser (IndexedDB) for playback; not on our server |
-| Screenshot | Nowhere: OCR runs in the browser with files served by this site (`/ocr/`), no CDN | In this browser, **after** phone numbers, emails, UPI IDs, links and ID numbers found in its text are blacked out, and faces where the browser can detect them (Chrome's FaceDetector) |
+| Screenshot | Nowhere: OCR runs in the browser with files served by this site (`/ocr/`), no CDN | In this browser, **after** phone numbers, emails, UPI IDs, links and ID numbers found in its text are blacked out. Faces and names: you cover them with **Cover a face or name** (drag over them, or one button for the chat's top bar); the words underneath leave the brief too |
 | Words from either | Into the brief, like typed text; Privacy Shield masks personal details in exports and before AI | With the brief |
 
 Deleting a brief, or **Wipe all**, deletes its recordings and screenshots too. The speech provider's own
@@ -58,7 +58,7 @@ checks the receipt pipeline and the rules on spoken wording, not speech or OCR a
 - **OCR reads printed chat text well and handwriting poorly.** Hindi in Devanagari is read; other
   scripts are not yet. A bad read can only lose requirements, never invent them: anything shown is
   still an exact span of what was read, and you can see the image.
-- **Covering is best effort.** It covers what the text patterns find and, on Chrome, faces. Check the
+- **Covering is best effort.** It covers what the text patterns find. Faces are found automatically only in browsers with the experimental `FaceDetector` (behind a flag in Chrome), so in practice you cover them by hand. Check the
   image before sharing an export.
 - **The first screenshot downloads about 8 MB** of OCR engine and language data (cached afterwards).
 

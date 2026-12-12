@@ -82,6 +82,22 @@ export function fromBoxedLines(lines: { w: string; box: NonNullable<SourceWord['
   return { text, words: out };
 }
 
+/** The same screenshot without the words under the covered areas, its offsets rebuilt. */
+export function withoutCovered(s: InputSource, areas: NonNullable<SourceWord['box']>[]): InputSource {
+  const hidden = (b: NonNullable<SourceWord['box']>) =>
+    areas.some((a) => {
+      const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      return w > 0 && h > 0 && w * h > b.w * b.h * 0.3;
+    });
+  const lines: { w: string; box: NonNullable<SourceWord['box']> }[][] = [[]];
+  s.words.forEach((x, i) => {
+    if (i && s.text.slice(s.words[i - 1].end, x.start).includes('\n')) lines.push([]);
+    if (x.box && !hidden(x.box)) lines[lines.length - 1].push({ w: s.text.slice(x.start, x.end), box: x.box });
+  });
+  return { ...s, ...fromBoxedLines(lines) };
+}
+
 /** The message the engine reads: what the freelancer pasted, then each source under its header. */
 export function composeMessage(typed: string, sources: InputSource[]): { text: string; sources: InputSource[] } {
   let text = typed.trim();
