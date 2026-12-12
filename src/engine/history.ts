@@ -33,7 +33,7 @@ export function snapshotText(brief: Brief): string {
 
 /** Hashes of every text sent to the client (signed or not): those versions are never merged or dropped. */
 function sentHashes(brief: Brief): Set<string> {
-  return new Set((brief.agreements ?? []).filter((a) => a.kind === 'brief').map((a) => a.hash));
+  return new Set((brief.agreements ?? []).filter((a) => a.kind === 'brief').map((a) => a.enHash ?? a.hash));
 }
 
 /**
@@ -103,7 +103,7 @@ export function diffLines(before: string, after: string): DiffLine[] {
 
 /** How a version relates to sign-off: the text the client signed, or one sent and not signed. */
 export function versionStatus(brief: Brief, v: BriefVersion): { signedBy?: string; signedAt?: string; sent?: boolean; agreementN?: number } {
-  const a = [...(brief.agreements ?? [])].reverse().find((x) => x.kind === 'brief' && x.hash === v.hash);
+  const a = [...(brief.agreements ?? [])].reverse().find((x) => x.kind === 'brief' && (x.enHash ?? x.hash) === v.hash);
   if (!a) return {};
   return a.signed ? { signedBy: a.signed.name, signedAt: a.signed.at, agreementN: a.n } : { sent: true, agreementN: a.n };
 }

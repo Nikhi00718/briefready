@@ -36,6 +36,21 @@ describe('hosting headers (T3, T6, T9)', () => {
     expect(headers['X-Content-Type-Options']).toBe('nosniff');
     expect(headers['X-Frame-Options']).toBe('DENY');
   });
+  it('the only outside address the app may call is the Gmail send API (T26)', () => {
+    const connect = headers['Content-Security-Policy'].match(/connect-src ([^;]+)/)![1].trim().split(/\s+/);
+    expect(connect).toEqual(["'self'", 'https://gmail.googleapis.com']);
+  });
+  it('the app pages are covered by the strict policy and the OCR exception is scoped to /ocr/ (T23)', () => {
+    expect(new RegExp(`^${cfg.headers[0].source}$`).test('/')).toBe(true);
+    expect(new RegExp(`^${cfg.headers[0].source}$`).test('/assets/index.js')).toBe(true);
+    expect(new RegExp(`^${cfg.headers[0].source}$`).test('/ocr/worker.min.js')).toBe(false);
+    const ocr = cfg.headers.find((h: { source: string }) => h.source === '/ocr/(.*)');
+    const ocrCsp: string = ocr.headers.find((h: { key: string }) => h.key === 'Content-Security-Policy').value;
+    // WebAssembly compilation only: still no 'unsafe-eval' or 'unsafe-inline' for scripts.
+    expect(ocrCsp).toContain("script-src 'self' 'wasm-unsafe-eval'");
+    expect(ocrCsp.replace("'wasm-unsafe-eval'", '')).not.toMatch(/unsafe/);
+    expect(ocrCsp).toContain("default-src 'none'");
+  });
 });
 
 describe('privacy (T6)', () => {

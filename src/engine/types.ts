@@ -1,6 +1,8 @@
 // Core data model for BriefReady. Everything in src/engine is pure TypeScript:
 // no DOM, no network, no storage. The UI, the optional AI layer and the
 // storage layer all talk to the engine through these types.
+import type { Lang } from './i18n';
+import type { InputSource } from './sources';
 
 export type ProjectType = 'website' | 'app' | 'design' | 'custom';
 
@@ -206,6 +208,19 @@ export interface ChangeCheck {
   reply: string;
 }
 
+/** One email approved with a passkey and sent from the freelancer's Gmail or opened in their mail app: what, to whom, and the fingerprint the passkey signed. */
+export interface SentEmail {
+  at: string;
+  to: string;
+  subject: string;
+  /** SHA-256 of recipient, subject and body: the passkey challenge. */
+  fingerprint: string;
+  /** What it was for (questions round, agreement, reminder…). */
+  kind: string;
+  /** 'mail-app': approved and opened in the freelancer's mail app; whether it was sent is not known. */
+  via?: 'gmail' | 'mail-app';
+}
+
 export interface Brief {
   /** Schema version of the stored object. */
   schema: 1;
@@ -244,10 +259,18 @@ export interface Brief {
   /** Who the brief is for and who prepared it, shown on exports and the client page. */
   clientName: string;
   freelancerName: string;
+  /** The language the client reads questions, agreements and invoices in (docs/LANGUAGES.md). Missing = English. */
+  clientLang?: Lang;
+  /** The client's email address, once the freelancer has emailed them (docs/SENDING.md). */
+  clientEmail?: string;
+  /** Emails sent from Gmail or opened in the mail app, each approved with a passkey over its exact text. */
+  emails?: SentEmail[];
   notes: string;
   /** Free-text document the freelancer edited by hand (null = generated). */
   documentOverride: string | null;
   aiUsed: boolean;
+  /** Voice notes and screenshots read into the message (docs/MEDIA.md): where each word came from. */
+  sources?: InputSource[];
   /** v2: every question text sent to the client, so wording is never repeated. */
   askLog?: { slot: string; text: string; round: number }[];
   /** Live Rupee Quote: the freelancer's own rates (rate id → rupees, or percent for 'rush'). Missing = sample rates. */
@@ -296,7 +319,10 @@ export interface Invoice {
   /** Udyam-registered: MSMED Act payment terms are printed and late interest is estimated. */
   msme: boolean;
   text: string;
+  /** SHA-256 of what the client reads: `text`, plus its translation when there is one. */
   hash: string;
+  /** The invoice in the client's language (docs/LANGUAGES.md), fingerprinted with the English. */
+  translated?: { lang: Lang; text: string };
   status: 'issued' | 'paid';
   paid?: { at: string; amount: number; ref: string };
   reminders?: string[];
@@ -311,8 +337,12 @@ export interface Agreement {
   at: string;
   /** The exact text the client sees and signs. */
   text: string;
-  /** SHA-256 of `text` (hex); the client's signature names this fingerprint. */
+  /** SHA-256 (hex) of what the client reads: `text`, plus its translation when there is one. The signature names this. */
   hash: string;
+  /** The same text in the client's language (docs/LANGUAGES.md), sent and fingerprinted with the English. */
+  translated?: { lang: Lang; text: string };
+  /** SHA-256 of the English `text` alone, when translated (version history matches on it). */
+  enHash?: string;
   /** Agreed fixed price, if the freelancer set one; otherwise the quote range at sending time. */
   price?: number;
   total: [number, number];

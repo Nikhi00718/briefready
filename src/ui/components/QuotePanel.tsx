@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { buildQuote, fmtRange, priceBook, quoteMessage, ratesFor, setRates, type Brief, type Quote, type QuoteLine } from '../../engine';
 import { saveRates } from '../../storage/store';
 import { copyText, useToast, whatsappUrl } from '../util';
+import { FIT } from './QuoteStrip';
 
 const STATE_TAG: Record<QuoteLine['state'], [string, string]> = {
   known: ['confirmed', 'Settled'],
@@ -12,26 +13,6 @@ const STATE_TAG: Record<QuoteLine['state'], [string, string]> = {
   open: ['unclear', 'Open'],
   check: ['missing', 'Check'],
 };
-
-const FIT: Record<Quote['fit'], [string, string]> = {
-  fits: ['confirmed', 'Fits the budget'],
-  'may-exceed': ['unclear', 'May exceed the budget'],
-  over: ['risk', 'Over the budget'],
-  unknown: ['neutral', 'No budget given'],
-};
-
-/** Compact strip for the page header and the Questions tab. */
-export function QuoteStrip({ brief, onOpen }: { brief: Brief; onOpen?: () => void }) {
-  const q = useMemo(() => buildQuote(brief), [brief]);
-  const [cls, text] = FIT[q.fit];
-  return (
-    <button className="quote-strip" onClick={onOpen} title="Live Rupee Quote: open the quote">
-      <span className="quote-strip-label">Quote</span>
-      <span className="quote-strip-range">{fmtRange(q.total)}</span>
-      {q.budget && <span className={`tag ${cls}`}>{text}</span>}
-    </button>
-  );
-}
 
 function RangeBar({ q, log }: { q: Quote; log: NonNullable<Brief['quoteLog']> }) {
   const max = Math.max(q.total[1], q.budget?.hi ?? 0, ...log.map((l) => l.hi)) * 1.08 || 1;

@@ -5,6 +5,7 @@ import { clone, recompute, trace } from './brief';
 import { numberGuard } from './numbers';
 import { lockProposals } from './quoteLock';
 import { template } from './projects';
+import { langEnglish, type Lang } from './i18n';
 import { uid } from './text';
 import type { AiProposal, Brief, BriefItem, Status } from './types';
 
@@ -81,6 +82,17 @@ export function setScopeFence(input: Brief, lines: string[]): Brief {
   const brief = clone(input);
   brief.scopeFence = lines.map((l) => l.slice(0, 200)).filter((l) => l.trim());
   brief.scopeFenceEdited = true;
+  return brief;
+}
+
+/** The language the client reads questions, agreements and invoices in. English clears it. */
+export function setClientLang(input: Brief, lang: Lang, now = new Date()): Brief {
+  const brief = clone(input);
+  if ((brief.clientLang ?? 'en') === lang) return brief;
+  if (lang === 'en') delete brief.clientLang;
+  else brief.clientLang = lang;
+  trace(brief, 'plan', `Client's language set to ${langEnglish(lang)}: questions, agreements and invoices go out in ${langEnglish(lang)} with the English alongside.`, 'info', now);
+  brief.updatedAt = now.toISOString();
   return brief;
 }
 

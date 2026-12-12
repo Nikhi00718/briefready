@@ -681,3 +681,36 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .memory-terms { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
 .memory-terms li { display: flex; gap: 0.75rem; align-items: center; border: 1px solid var(--line2); border-radius: 10px; padding: 0.5rem 0.7rem; }
 .memory-terms .grow { flex: 1; min-width: 0; }
+
+/* Client pages in Indian languages (docs/LANGUAGES.md): letter spacing splits Indic letter clusters. */
+.client:not(:lang(en)) h1, .client:not(:lang(en)) h2, .client:not(:lang(en)) .steps-mini, .client:not(:lang(en)) .qnum { letter-spacing: normal; text-transform: none; }
+.lang-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; margin: 0 0 0.9rem; }
+.lang-picker .select { width: auto; display: inline-block; margin-left: 0.35rem; padding-top: 0.3rem; padding-bottom: 0.3rem; }
+.lang-picker.compact { margin-bottom: 0.6rem; }
+
+/* Voice notes and screenshots (docs/MEDIA.md) */
+.media-inputs { margin: 0.75rem 0 0.25rem; }
+.media-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+.media-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.15rem 0.6rem; align-items: center; border: 1px solid var(--line2); border-radius: 10px; padding: 0.45rem 0.6rem; }
+.media-list .media-preview { grid-column: 1 / 3; color: var(--muted); white-space: pre-wrap; }
+.media-receipt { padding: 0.1rem 0.45rem; font-size: 0.78rem; }
+.shot-receipt { max-height: 70vh; overflow: auto; }
+.shot-inner { position: relative; }
+.shot-receipt img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+.shot-box { position: absolute; border: 2px solid var(--accent); border-radius: 4px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); pointer-events: none; }
+
+/* Answer relay, sync and email (docs/SENDING.md) */
+.arrived.compact { margin: 0.5rem 0 1rem; }
+.arrived .tag.ok { background: color-mix(in srgb, var(--green, #2e9e6a) 18%, transparent); }
+.send-steps { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+.send-steps li.done { color: var(--muted); }
+.send-steps li.done::marker { content: '✓  '; }
+
+/* First-visit tour (no sign-in) */
+.tour { margin: 0 0 1rem; }
+.tour summary { cursor: pointer; }
+.tour ol { margin: 0.75rem 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
+.tour em { font-style: normal; font-weight: 600; }
+.tour-reopen { margin: 0 0 0.5rem; }
+.tour-demo { margin: 0.75rem 0 0; }
+.tour-demo .btn { margin-left: 0.25rem; }

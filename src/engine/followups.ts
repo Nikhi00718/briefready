@@ -4,6 +4,7 @@
 // sent by the freelancer (copy or WhatsApp); invoices keep their own reminder flow (docs/INVOICE.md).
 // Pure functions; links are built by the UI from the same payloads the first message carried.
 import { clone, LINK_DAYS, trace } from './brief';
+import { tr, type Catalog } from './i18n';
 import { lateStatus, recordReminder, reminderMessage } from './invoice';
 import { changeOrderDays, rupees, workDays } from './signoff';
 import type { Agreement, Brief, Invoice } from './types';
@@ -128,7 +129,8 @@ export function waitingBoard(briefs: Brief[], now = new Date()): WaitItem[] {
 }
 
 /** The reminder text: short, polite, the same link again, and what happens next. */
-export function nudgeMessage(brief: Brief, item: WaitItem, link: string, now = new Date()): string {
+export function nudgeMessage(brief: Brief, item: WaitItem, link: string, now = new Date(), cat?: Catalog): string {
+  if (cat && cat.lang !== 'en') return localNudge(brief, item, link, now, cat);
   const hi = `Hi${brief.clientName ? ` ${one(brief.clientName).split(' ')[0]}` : ''}!`;
   const what = one(brief.title) || 'the project';
   switch (item.kind) {
@@ -151,6 +153,33 @@ export function nudgeMessage(brief: Brief, item: WaitItem, link: string, now = n
     case 'payment': {
       const inv = brief.invoices?.find((i) => i.id === item.ref.invoice);
       return inv ? reminderMessage(brief, inv, link, now) : '';
+    }
+  }
+}
+
+/** The same reminders in the client's language (docs/LANGUAGES.md). */
+function localNudge(brief: Brief, item: WaitItem, link: string, now: Date, cat: Catalog): string {
+  const name = brief.clientName ? ` ${one(brief.clientName).split(' ')[0]}` : '';
+  const title = one(brief.title) || tr(cat, 'doc.iWork');
+  switch (item.kind) {
+    case 'answers':
+      return tr(cat, 'msg.nudgeAnswers', { name, title, link, n: brief.questions.filter((q) => q.status === 'sent' && q.round === brief.agent.round).length });
+    case 'signoff':
+      return tr(cat, 'msg.nudgeSignoff', { name, title, link });
+    case 'change': {
+      const a = brief.agreements?.find((x) => x.n === item.ref.agreement);
+      const co = brief.changeOrders?.find((c) => c.id === a?.changeOrderId);
+      const amount = rupees(co ? co.lines.reduce((s, l) => s + l.amount, 0) : 0);
+      const d = co ? changeOrderDays(co) : undefined;
+      return d !== undefined
+        ? tr(cat, 'msg.nudgeChangeDays', { name, title, link, n: co?.n ?? '', amount, days: d === 1 ? tr(cat, 'doc.day') : tr(cat, 'doc.days', { n: d }) })
+        : tr(cat, 'msg.nudgeChange', { name, title, link, n: co?.n ?? '', amount });
+    }
+    case 'delivery':
+      return tr(cat, 'msg.nudgeDelivery', { name, title, link });
+    case 'payment': {
+      const inv = brief.invoices?.find((i) => i.id === item.ref.invoice);
+      return inv ? reminderMessage(brief, inv, link, now, cat) : '';
     }
   }
 }

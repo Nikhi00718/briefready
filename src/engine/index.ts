@@ -19,7 +19,7 @@ export {
   AgentError,
   type ReplyCheck,
 } from './agent';
-export { addDeliverable, addItem, editItem, mergeAiProposals, removeDeliverable, removeItem, setDeliverable, setMeta, setRates, setScopeFence } from './edits';
+export { addDeliverable, addItem, editItem, mergeAiProposals, removeDeliverable, removeItem, setDeliverable, setClientLang, setMeta, setRates, setScopeFence } from './edits';
 export { critique, MAX_WORDS, type CriticIssue } from './critic';
 export { buildHandoff, currentRound, questionsMessage, toMarkdown, toPlainText, toWhatsApp, understoodMessage } from './export';
 export {
@@ -31,13 +31,17 @@ export {
   LinkError,
   validateQuestionPayload,
   validateReplyPayload,
+  type LinkQuestion,
   type QuestionPayload,
   type ReplyPayload,
+  type RelayRef,
+  fromB64url,
+  toB64url,
 } from './links';
 export { checkChange } from './scope';
 export { parseChatExport, joinMessages, type ChatExport } from './whatsapp';
 export { priceBlockers } from './gapMap';
-export { maskText } from './privacy';
+export { findPrivate, maskText } from './privacy';
 export { PROJECTS, PROJECT_TYPES, template } from './projects';
 export { detectProjectType } from './detect';
 export { MAX_INPUT_CHARS, findQuote, localDay } from './text';
@@ -91,3 +95,27 @@ export {
   type InvoiceRequest,
   type ProfileCheck,
 } from './invoice';
+export {
+  availableLangs,
+  composeBilingual,
+  ENGLISH,
+  isLang,
+  langEnglish,
+  langName,
+  LANGS,
+  loadCatalog,
+  localizeQuestions,
+  questionsMessageFor,
+  mismatches,
+  splitBilingual,
+  tr,
+  translateDoc,
+  translateOption,
+  translateQuestion,
+  type Catalog,
+  type Key,
+  type Lang,
+} from './i18n';
+export { clock, composeMessage, fromBoxedLines, fromTimedWords, receiptLabel, receiptOf, sourceHeader, type InputSource, type SourceReceipt, type SourceWord } from './sources';
+// Relay, sync and mail are imported from their modules directly (./relay, ./sync, ./mail), so the code
+// that only lazy-loaded screens use stays out of the main bundle.

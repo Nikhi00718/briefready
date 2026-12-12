@@ -1,11 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, waitingBoard, clientKey, type Brief, type ProjectType } from '../../engine';
-import { loadRates, store, type BriefSummary } from '../../storage/store';
+import { CHANGED, loadRates, store, touchSettings, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
 import { Aurora } from '../components/Aurora';
 import { WaitingBoard } from '../components/WaitingBoard';
+import type { MediaItem } from '../components/MediaInputs';
+import { saveMedia } from '../../storage/media';
 import { timeAgo, useToast } from '../util';
+
+const ArrivedReplies = lazy(() => import('../components/Arrived').then((m) => ({ default: m.ArrivedReplies })));
+const Tour = lazy(() => import('../components/Tour').then((m) => ({ default: m.Tour })));
+const SyncCard = lazy(() => import('../components/SyncCard').then((m) => ({ default: m.SyncCard })));
+// Voice notes and screenshots load on demand (the OCR engine is fetched only when a screenshot is added).
+const MediaInputs = lazy(() => import('../components/MediaInputs').then((m) => ({ default: m.MediaInputs })));
 
 type Filter = 'all' | 'review' | 'client' | 'ready';
 
@@ -44,6 +52,9 @@ export function Home() {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [briefs, setBriefs] = useState<BriefSummary[]>(() => store.list());
+  // Voice notes and screenshots added to this message (docs/MEDIA.md).
+  const [media, setMedia] = useState<MediaItem[]>([]);
+  const [mediaBusy, setMediaBusy] = useState(false);
   // Waiting-on board: every brief's open requests to the client (docs/FOLLOWUPS.md).
   const full = useMemo(() => new Map(briefs.map((s) => [s.id, store.get(s.id)] as const).filter((e): e is [string, Brief] => e[1] !== null)), [briefs]);
   const waiting = useMemo(() => waitingBoard([...full.values()]), [full]);
@@ -59,25 +70,47 @@ export function Home() {
     if (chat.isExport) setKeep(new Set(chat.senders.filter((s) => !/^(me|you)$/i.test(s.name)).map((s) => s.name)));
   }, [chat.isExport, chat.senders.map((s) => s.name).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Briefs can change from another device (sync) or a reply page: keep the lists current.
+  useEffect(() => {
+    const on = () => setBriefs(store.list());
+    addEventListener(CHANGED, on);
+    return () => removeEventListener(CHANGED, on);
+  }, []);
+
   useEffect(() => {
     if (window.location.hash.includes('briefs')) document.getElementById('briefs')?.scrollIntoView();
   }, []);
 
   const input = chat.isExport ? joinMessages(chat, keep) : text;
 
-  function review(e?: React.FormEvent) {
+  // The demo workspace: sample briefs at different stages, instead of a demo login (there are no accounts).
+  async function openDemo() {
+    const { buildDemo } = await import('../demo');
+    for (const b of buildDemo(localStorage.getItem('briefready.name') || 'Demo Freelancer').reverse()) store.save(b);
+    setBriefs(store.list());
+    toast('Demo workspace ready: three sample briefs at different stages.');
+    setTimeout(() => document.querySelector('.wait-list, #briefs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+  const demoCount = briefs.filter((b) => b.id.startsWith('demo_')).length;
+
+  async function review(e?: React.FormEvent) {
     e?.preventDefault();
-    if (!input.trim()) {
-      toast('Paste a client message first, or try an example.');
+    if (!input.trim() && !media.length) {
+      toast('Paste a client message, add a voice note or screenshot, or try an example.');
       return;
     }
-    if (freelancerName) localStorage.setItem('briefready.name', freelancerName);
-    const args = { text: input, projectType: type, clientName: clientName || (chat.isExport ? [...keep][0] : ''), freelancerName };
+    if (freelancerName && freelancerName !== localStorage.getItem('briefready.name')) {
+      localStorage.setItem('briefready.name', freelancerName);
+      touchSettings();
+    }
+    const args = { text: input, projectType: type, clientName: clientName || (chat.isExport ? [...keep][0] : ''), freelancerName, sources: media.map((m) => m.source) };
     let brief = analyze(args);
     // Use the freelancer's saved rates for this project type in the Live Rupee Quote.
     const rates = loadRates(brief.projectType);
     if (rates) brief = analyze({ ...args, rates });
     store.save(brief);
+    // Keep each recording and (covered) screenshot next to the brief, so its receipts can play or show it.
+    await Promise.all(media.map((m) => saveMedia(brief.id, m.source.id, m.blob).catch(() => undefined)));
     go(`/b/${brief.id}`);
   }
 
@@ -139,6 +172,9 @@ export function Home() {
             </ul>
           </div>
         </div>
+        <Suspense fallback={null}>
+          <Tour onDemo={openDemo} />
+        </Suspense>
         <form className="card composer" onSubmit={review}>
           <label htmlFor="msg" className="composer-head">
             <strong>Client message</strong> <span className="muted small">WhatsApp, email, a DM, or a pasted chat export</span>
@@ -206,6 +242,9 @@ export function Home() {
               </label>
             </div>
           )}
+          <Suspense fallback={null}>
+            <MediaInputs items={media} onChange={setMedia} onBusy={setMediaBusy} />
+          </Suspense>
           <div className="toolbar">
             <label className="small muted" htmlFor="ptype">
               Project type
@@ -222,7 +261,7 @@ export function Home() {
               {showMore ? 'Hide names' : 'Add names'}
             </button>
             <span className="grow" />
-            <button type="submit" className="btn primary big" disabled={!input.trim()}>
+            <button type="submit" className="btn primary big" disabled={(!input.trim() && !media.length) || mediaBusy}>
               Review message →
             </button>
           </div>
@@ -258,6 +297,10 @@ export function Home() {
         </div>
       </section>
 
+      <Suspense fallback={null}>
+        <ArrivedReplies briefs={[...new Set(waiting.map((w) => w.briefId))].map((id) => full.get(id)!).filter(Boolean)} />
+      </Suspense>
+
       <WaitingBoard
         items={waiting}
         briefs={full}
@@ -274,6 +317,22 @@ export function Home() {
           </h2>
           <span className="hint">Saved only in this browser.</span>
           <span className="grow" />
+          {demoCount === 0 ? (
+            <button className="btn sm" onClick={openDemo}>
+              Open the demo workspace
+            </button>
+          ) : (
+            <button
+              className="btn ghost sm"
+              onClick={() => {
+                for (const b of briefs) if (b.id.startsWith('demo_')) store.remove(b.id);
+                setBriefs(store.list());
+                toast('Demo briefs removed.');
+              }}
+            >
+              Remove demo briefs
+            </button>
+          )}
           {briefs.length > 0 && (
             <button
               className="btn ghost danger sm"
@@ -290,7 +349,7 @@ export function Home() {
           )}
         </div>
         {briefs.length === 0 ? (
-          <p className="empty">No briefs yet. Paste a message above or try an example.</p>
+          <p className="empty">No briefs yet. Paste a message above, try an example, or open the demo workspace to see briefs at every stage.</p>
         ) : (
           <>
             <div className="library-tools">
@@ -337,6 +396,10 @@ export function Home() {
           </>
         )}
       </section>
+
+      <Suspense fallback={null}>
+        <SyncCard onSynced={() => setBriefs(store.list())} />
+      </Suspense>
     </>
   );
 }

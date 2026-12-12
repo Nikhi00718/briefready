@@ -9,6 +9,7 @@ import { lateStatus } from './invoice';
 import { template } from './projects';
 import { rupees, signedAgreement } from './signoff';
 import { localDay, uid } from './text';
+import type { Lang } from './i18n';
 import type { Brief, BriefItem } from './types';
 
 /**
@@ -38,6 +39,8 @@ export interface ClientProfile {
   terms: RememberedTerm[];
   payments: { invoices: number; paid: number; onTime: number; lateDaysAvg?: number; overdue: { number: string; due: number; daysLate: number; briefTitle: string }[] };
   changeOrders: { approved: number; total: number };
+  /** The language they read in last time (docs/LANGUAGES.md), if not English. */
+  lang?: Lang;
 }
 
 const HONORIFICS = /^(?:dr|mr|mrs|ms|miss|shri|smt|sri|prof)\.?\s+/i;
@@ -114,6 +117,7 @@ export function clientProfile(briefs: Brief[], current: Brief, now = new Date())
       overdue,
     },
     changeOrders: { approved: cos.length, total: cos.reduce((s, c) => s + c.lines.reduce((t, l) => t + l.amount, 0), 0) },
+    ...(past.find((b) => b.clientLang && b.clientLang !== 'en')?.clientLang ? { lang: past.find((b) => b.clientLang && b.clientLang !== 'en')!.clientLang } : {}),
   };
 }
 

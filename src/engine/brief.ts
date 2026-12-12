@@ -11,6 +11,7 @@ import { draftQuestion, PER_ROUND, rankQuestions } from './questions';
 import { draftQuestionV2, MAX_ASKS_PER_DECISION, MIN_VALUE } from './agentV2';
 import { formatMoney } from './numbers';
 import { buildQuote, fmtRange, rupeeValues } from './pricing/quote';
+import { composeMessage, type InputSource } from './sources';
 import { cleanInput, sentences, uid } from './text';
 import type { Brief, ProjectType, Question, TraceStep } from './types';
 import { scanRisks, scanVagueness } from './vagueness';
@@ -27,6 +28,10 @@ export interface AnalyzeInput {
   agent?: { version?: 1 | 2; order?: 'score' | 'template' | 'random'; seed?: number; rupee?: boolean };
   /** The freelancer's own rates for the Live Rupee Quote (rate id → amount). */
   rates?: Record<string, number>;
+  /** Voice notes and screenshots, added to the message under headers (docs/MEDIA.md). */
+  sources?: InputSource[];
+  /** Sources already placed in `text` (offsets set), when the message is analysed again. */
+  placedSources?: InputSource[];
 }
 
 export const MAX_ROUNDS = 3;
@@ -42,7 +47,11 @@ export function clone(brief: Brief): Brief {
 }
 
 export function analyze(input: AnalyzeInput, now = new Date()): Brief {
-  const original = cleanInput(input.text);
+  // Typed text first, then each voice note or screenshot under its header; offsets stay exact because
+  // the typed part is cleaned before the sources are placed and source words are cleaned as they are read.
+  const composed = input.sources?.length ? composeMessage(cleanInput(input.text), input.sources) : { text: input.text, sources: input.placedSources ?? [] };
+  const original = cleanInput(composed.text);
+  const placed = composed.sources.filter((s) => s.offset !== undefined && s.offset + s.text.length <= original.length);
   const words = original.split(/\s+/).filter(Boolean).length;
   const privacy = findPrivate(original);
   const detected = detectProjectType(original);
@@ -97,6 +106,7 @@ export function analyze(input: AnalyzeInput, now = new Date()): Brief {
     notes: '',
     documentOverride: null,
     aiUsed: false,
+    ...(placed.length ? { sources: placed } : {}),
   };
 
   const goal = ex.items.find((i) => i.slot === 'goal' && i.status === 'confirmed');
@@ -150,6 +160,7 @@ export function changeProjectType(brief: Brief, type: ProjectType, now = new Dat
       // Rate ids mean different work in each project type, so rates are not carried across; pass the
       // freelancer's saved rates for the new type instead.
       rates,
+      placedSources: brief.sources,
     },
     now,
   );

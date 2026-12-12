@@ -67,6 +67,30 @@ it is **over the budget**: you learn that before you quote, not after you build.
 every line shows the client's words behind it. Design and evaluation: [docs/QUOTE.md](docs/QUOTE.md) ·
 [ADR-0007](docs/adr/0007-live-rupee-quote.md).
 
+## Client pages in Indian languages
+
+Pick the client's language once (Hindi, Tamil, Kannada, Telugu, Marathi or Bengali). They read the
+questions, the agreement, change orders, the delivery note and the invoice in their language, with the
+English alongside; their answers come back in English, so your brief and quote stay exact. One
+fingerprint covers both versions, so they sign exactly what they read. Draft translations, pending
+native review. Details: [docs/LANGUAGES.md](docs/LANGUAGES.md) · [ADR-0013](docs/adr/0013-client-pages-in-indian-languages.md).
+
+## Replies that come back by themselves, sync, and email
+
+With the answer relay on, the client's answers and signatures arrive in BriefReady without them sending
+anything back: sealed in their browser, opened only by yours, and applied only when you review them. Turn
+on sync to use the same briefs on your phone and laptop. For email, your
+passkey approves the exact text, then it opens in your own mail app to send. Details: [docs/SENDING.md](docs/SENDING.md) ·
+[ADR-0015](docs/adr/0015-relay-sync-and-gmail.md).
+
+## Voice notes and screenshots
+
+Add the client's WhatsApp voice notes and screenshots next to (or instead of) typed text. Voice notes are
+transcribed with word timings; screenshots are read in your browser, with phone numbers, emails and UPI
+IDs covered before the image is kept. A requirement from a voice note plays the moment the client said
+it; one from a screenshot shows where it is on the image. Voice notes need a speech key on the hosting.
+Details: [docs/MEDIA.md](docs/MEDIA.md) · [ADR-0014](docs/adr/0014-voice-notes-and-screenshots.md).
+
 ## Client memory
 
 Name the client, and a returning client is recognised from your earlier briefs: what they agreed

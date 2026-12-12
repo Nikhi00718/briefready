@@ -138,7 +138,8 @@ function approxAround(text: string, span: Span): Approx {
   return null;
 }
 
-const NOT_MONEY_AFTER = /^\s*(?:followers|users|views|visitors|customers|people|members|downloads|products|items|orders|likes|subscribers|pages|photos|km|kg|sq\.?\s?ft|%)/i;
+// Same line only: in a chat or a screenshot, the next line is a new message ("30k\nCustomers should pay…").
+const NOT_MONEY_AFTER = /^[ \t]*(?:followers|users|views|visitors|customers|people|members|downloads|products|items|orders|likes|subscribers|pages|photos|km|kg|sq\.?\s?ft|%)/i;
 const MONEY_CONTEXT = /(?:budget|price|cost|pay|paying|rate|charge|fees?|quote|amount|spend|rs|inr|₹|rupees|paise|kharcha|paisa|bajat)\W*(?:\w+\W+){0,4}$/i;
 
 export function findMoney(text: string): Quantity[] {

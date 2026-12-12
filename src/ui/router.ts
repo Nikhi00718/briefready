@@ -1,5 +1,5 @@
 // Hash router: #/ (home), #/b/<id> (brief), #/a/<payload> (client answers),
-// #/r/<payload> (reply import), #/s/<payload> (client sign page), #/k/<payload> (signature import), #/how. Everything after '#' stays in the browser.
+// #/r/<payload> (reply import), #/s/<payload> (client sign page), #/k/<payload> (signature import), #/sync/<secret> (link a device), #/how. Everything after '#' stays in the browser.
 import { useEffect, useState } from 'react';
 
 export type Route =
@@ -11,6 +11,7 @@ export type Route =
   | { name: 'signed'; payload: string }
   | { name: 'invoice'; payload: string }
   | { name: 'how' }
+  | { name: 'sync'; secret: string }
   | { name: 'notfound' };
 
 export function parseRoute(hash: string): Route {
@@ -24,6 +25,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'k' && parts[1]) return { name: 'signed', payload: parts.slice(1).join('/') };
   if (parts[0] === 'i' && parts[1]) return { name: 'invoice', payload: parts.slice(1).join('/') };
   if (parts[0] === 'how') return { name: 'how' };
+  if (parts[0] === 'sync' && parts[1]) return { name: 'sync', secret: parts[1] };
   return { name: 'notfound' };
 }
 

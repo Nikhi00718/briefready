@@ -14,13 +14,18 @@ import {
   revokeAgreement,
   rupees,
   sendChangeOrder,
+  tr,
   workDays,
   signedAgreement,
   type Brief,
+  type Catalog,
   type ChangeOrder,
   type SignRequest,
 } from '../../engine';
+import { catalogFor, LanguagePicker, useCatalog } from '../lang';
 import { baseUrl } from '../router';
+import { withRelay } from '../relay';
+import { EmailButton } from './EmailButton';
 import { copyText, useToast, whatsappUrl } from '../util';
 
 type Update = (b: Brief) => void;
@@ -29,10 +34,15 @@ const fp = (h: string) => h.slice(0, 12).replace(/(.{4})/g, '$1 ').trim();
 const day = (iso: string) => new Date(iso).toLocaleString();
 
 async function linkOf(req: SignRequest): Promise<string> {
-  return linkFor('s', await encodePayload(req), baseUrl());
+  return linkFor('s', await encodePayload(await withRelay(req, req.b)), baseUrl());
 }
 
-function inviteText(req: SignRequest, link: string): string {
+function inviteText(req: SignRequest, link: string, cat?: Catalog | null): string {
+  // In the client's language when the request carries one (docs/LANGUAGES.md).
+  if (cat && req.l === cat.lang) {
+    const key = req.k === 'delivery' ? 'msg.inviteDelivery' : req.k === 'change' ? 'msg.inviteChange' : 'msg.inviteBrief';
+    return tr(cat, key, { name: req.c ? ` ${req.c}` : '', title: req.t, link });
+  }
   if (req.k === 'delivery')
     return `Hi${req.c ? ' ' + req.c : ''}! The work for "${req.t}" is delivered. Please check the delivery list and accept it in one tap (no sign-in): ${link}`;
   return req.k === 'change'
@@ -40,8 +50,9 @@ function inviteText(req: SignRequest, link: string): string {
     : `Hi${req.c ? ' ' + req.c : ''}! Here is our agreement for "${req.t}": what I will deliver, the price and what is not included. Please read it and sign in one tap (no sign-in needed): ${link}`;
 }
 
-export function ShareLink({ req }: { req: SignRequest }) {
+export function ShareLink({ req, brief, update }: { req: SignRequest; brief: Brief; update: Update }) {
   const toast = useToast();
+  const cat = useCatalog(req.l);
   const [link, setLink] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -53,12 +64,19 @@ export function ShareLink({ req }: { req: SignRequest }) {
   if (!link) return <p className="small muted">Preparing the link…</p>;
   return (
     <div className="row mt" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
-      <a className="btn sm primary wa" href={whatsappUrl(inviteText(req, link))} target="_blank" rel="noopener noreferrer">
+      <a className="btn sm primary wa" href={whatsappUrl(inviteText(req, link, cat))} target="_blank" rel="noopener noreferrer">
         Send on WhatsApp
       </a>
-      <button className="btn sm" onClick={async () => toast((await copyText(inviteText(req, link))) ? 'Message with the link copied.' : 'Copy failed.')}>
+      <button className="btn sm" onClick={async () => toast((await copyText(inviteText(req, link, cat))) ? 'Message with the link copied.' : 'Copy failed.')}>
         Copy message
       </button>
+      <EmailButton
+        brief={brief}
+        subject={req.k === 'delivery' ? `Delivery of "${req.t}": please check and accept` : req.k === 'change' ? `Change order for "${req.t}"` : `Our agreement for "${req.t}"`}
+        body={inviteText(req, link, cat)}
+        kind={`${req.k === 'brief' ? 'agreement' : req.k === 'change' ? 'change order' : 'delivery'} ${req.a}`}
+        onSent={update}
+      />
       <a className="btn sm ghost" href={link} target="_blank" rel="noopener noreferrer">
         Preview client page
       </a>
@@ -78,9 +96,9 @@ export function SignoffPanel({ brief, update }: { brief: Brief; update: Update }
   const diff = useMemo(() => changesSinceSigned(brief), [brief]);
   const open = brief.slots.filter((s) => s.status === 'missing' || s.status === 'unclear').length;
 
-  function send() {
+  async function send() {
     const n = Number(price.replace(/[^\d]/g, ''));
-    const { brief: next } = createSignoff(brief, { price: price.trim() && n > 0 ? n : undefined });
+    const { brief: next } = createSignoff(brief, { price: price.trim() && n > 0 ? n : undefined, catalog: await catalogFor(brief) });
     update(next);
     toast('Agreement ready. Send the link to the client.');
   }
@@ -91,6 +109,7 @@ export function SignoffPanel({ brief, update }: { brief: Brief; update: Update }
         <h2>Client sign-off</h2>
         <span className="hint">The client approves this exact version in one tap. Its fingerprint proves which text they signed.</span>
       </div>
+      <LanguagePicker brief={brief} update={update} compact />
 
       {signed && (
         <div className="notice good">
@@ -127,7 +146,7 @@ export function SignoffPanel({ brief, update }: { brief: Brief; update: Update }
           <p className="small">
             <span className="tag blue">Waiting for signature</span> Agreement {pending.n} sent {day(pending.at)} · fingerprint <code>{fp(pending.hash)}</code> · link expires {day(pending.expires)}
           </p>
-          <ShareLink req={requestFor(brief, pending.n)!} />
+          <ShareLink req={requestFor(brief, pending.n)!} brief={brief} update={update} />
           <button className="btn sm ghost mt" onClick={() => update(revokeAgreement(brief, pending.n))}>
             Withdraw this link
           </button>
@@ -260,7 +279,7 @@ function ChangeOrderCard({ brief, co, update }: { brief: Brief; co: ChangeOrder;
       )}
       {pending && (
         <>
-          <ShareLink req={requestFor(brief, pending.n)!} />
+          <ShareLink req={requestFor(brief, pending.n)!} brief={brief} update={update} />
           <button className="btn sm ghost mt" onClick={() => update(revokeAgreement(brief, pending.n))}>
             Withdraw
           </button>
@@ -270,9 +289,9 @@ function ChangeOrderCard({ brief, co, update }: { brief: Brief; co: ChangeOrder;
         <button
           className="btn sm primary mt"
           disabled={total <= 0}
-          onClick={() => {
+          onClick={async () => {
             const next = editChangeOrder(brief, co.id, edits());
-            update(sendChangeOrder(next, co.id).brief);
+            update(sendChangeOrder(next, co.id, new Date(), await catalogFor(next)).brief);
           }}
         >
           Send for approval

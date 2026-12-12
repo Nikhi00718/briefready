@@ -23,16 +23,19 @@ import { AgentPanel } from '../components/AgentPanel';
 import { Markdown } from '../components/Markdown';
 import { MessagePanel } from '../components/MessagePanel';
 import { AgreedScope, DecisionLog, DeliverablesSection, DocumentModal, ExportPanel, ScopeFenceSection, ScopeGuardPanel, TracePanel } from '../components/MoreSections';
-import { QuotePanel, QuoteStrip } from '../components/QuotePanel';
+import { QuoteStrip } from '../components/QuoteStrip';
 import { ReviewSections } from '../components/ReviewSections';
-import { ChangeOrdersPanel, SignoffPanel } from '../components/SignoffPanels';
-import { PaymentPanel } from '../components/PaymentPanel';
 import { WaitingBoard } from '../components/WaitingBoard';
-import { ClientMemoryCard } from '../components/ClientMemory';
 import { go } from '../router';
 import { clearChange, copyText, describeChange, download, Menu, readChange, slugify, useToast, whatsappUrl, type ChangeNote } from '../util';
 
 // Opened rarely; loaded only when the History tab is opened.
+const ClientMemoryCard = lazy(() => import('../components/ClientMemory').then((m) => ({ default: m.ClientMemoryCard })));
+const ArrivedReplies = lazy(() => import('../components/Arrived').then((m) => ({ default: m.ArrivedReplies })));
+const SignoffPanel = lazy(() => import('../components/SignoffPanels').then((m) => ({ default: m.SignoffPanel })));
+const ChangeOrdersPanel = lazy(() => import('../components/SignoffPanels').then((m) => ({ default: m.ChangeOrdersPanel })));
+const QuotePanel = lazy(() => import('../components/QuotePanel').then((m) => ({ default: m.QuotePanel })));
+const PaymentPanel = lazy(() => import('../components/PaymentPanel').then((m) => ({ default: m.PaymentPanel })));
 const HistoryPanel = lazy(() => import('../components/HistoryPanel').then((m) => ({ default: m.HistoryPanel })));
 
 type Tab = 'review' | 'questions' | 'quote' | 'brief' | 'scope' | 'payment' | 'history';
@@ -274,6 +277,11 @@ export function BriefPage({ id }: { id: string }) {
           </div>
         )}
 
+        {/* Client replies that arrived through the answer relay (docs/SENDING.md). */}
+        <Suspense fallback={null}>
+          <ArrivedReplies briefs={[brief]} compact />
+        </Suspense>
+
         {/* Shown when a reminder is due or a link expired; the full list is on the home page. */}
         {(() => {
           const due = waitingOn(brief).filter((i) => i.nudge.state === 'ready' || i.nudge.state === 'expired');
@@ -291,7 +299,11 @@ export function BriefPage({ id }: { id: string }) {
 
         {tab === 'review' && (
           <>
-            {memory && <ClientMemoryCard brief={brief} profile={memory} update={update} />}
+            {memory && (
+              <Suspense fallback={null}>
+                <ClientMemoryCard brief={brief} profile={memory} update={update} />
+              </Suspense>
+            )}
             {blockers.length > 0 && (
               <div className="notice" style={{ marginBottom: '1rem' }}>
                 <strong>Before you quote:</strong> {blockers.length} open decision{blockers.length === 1 ? '' : 's'} still change the price —{' '}
@@ -318,7 +330,9 @@ export function BriefPage({ id }: { id: string }) {
 
         {tab === 'payment' && (
           <div style={{ maxWidth: 900 }}>
-            <PaymentPanel brief={brief} update={update} />
+            <Suspense fallback={<div className="muted small">Opening payment…</div>}>
+              <PaymentPanel brief={brief} update={update} />
+            </Suspense>
           </div>
         )}
 
@@ -330,7 +344,9 @@ export function BriefPage({ id }: { id: string }) {
 
         {tab === 'quote' && (
           <div style={{ maxWidth: 900 }}>
-            <QuotePanel brief={brief} update={update} onAsk={() => open('questions')} />
+            <Suspense fallback={<div className="muted small">Opening the quote…</div>}>
+              <QuotePanel brief={brief} update={update} onAsk={() => open('questions')} />
+            </Suspense>
           </div>
         )}
 
@@ -356,7 +372,9 @@ export function BriefPage({ id }: { id: string }) {
               </article>
             </div>
             <div>
-              <SignoffPanel brief={brief} update={update} />
+              <Suspense fallback={<p className="muted">Opening…</p>}>
+                <SignoffPanel brief={brief} update={update} />
+              </Suspense>
               <DeliverablesSection brief={brief} update={update} />
               <ScopeFenceSection brief={brief} update={update} />
               <section className="card section" id="notes">
@@ -379,7 +397,9 @@ export function BriefPage({ id }: { id: string }) {
             </div>
             <div>
               <ScopeGuardPanel brief={brief} update={update} />
-              <ChangeOrdersPanel brief={brief} update={update} />
+              <Suspense fallback={<p className="muted">Opening…</p>}>
+                <ChangeOrdersPanel brief={brief} update={update} />
+              </Suspense>
             </div>
           </div>
         )}

@@ -12,6 +12,9 @@ import {
   type Brief,
   type WaitItem,
 } from '../../engine';
+import { catalogFor, questionShare } from '../lang';
+import { withRelay } from '../relay';
+import { EmailButton } from './EmailButton';
 import { baseUrl, go } from '../router';
 import { copyText, useToast, whatsappUrl } from '../util';
 
@@ -29,14 +32,16 @@ const short = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day
 async function linkForItem(brief: Brief, item: WaitItem): Promise<string | null> {
   if (item.kind === 'answers') {
     const p = currentRoundPayload(brief);
-    return p ? linkFor('a', await encodePayload(p), baseUrl()) : null;
+    if (!p) return null;
+    // The same language as the first link, so the reminder opens the same page.
+    return (await questionShare(brief, p, [])).link;
   }
   if (item.kind === 'payment') {
     const inv = brief.invoices?.find((i) => i.id === item.ref.invoice);
     return inv ? linkFor('i', await encodePayload(invoiceRequest(brief, inv)), baseUrl()) : null;
   }
   const req = item.ref.agreement !== undefined ? requestFor(brief, item.ref.agreement) : undefined;
-  return req ? linkFor('s', await encodePayload(req), baseUrl()) : null;
+  return req ? linkFor('s', await encodePayload(await withRelay(req, brief.id)), baseUrl()) : null;
 }
 
 function WaitRow({ brief, item, onUpdate, showTitle }: { brief: Brief; item: WaitItem; onUpdate: (b: Brief) => void; showTitle: boolean }) {
@@ -51,7 +56,7 @@ function WaitRow({ brief, item, onUpdate, showTitle }: { brief: Brief; item: Wai
       toast('The link for this could not be rebuilt. Open the brief and send it again.');
       return;
     }
-    setDraft(nudgeMessage(brief, item, link));
+    setDraft(nudgeMessage(brief, item, link, new Date(), await catalogFor(brief)));
   }
 
   const status =
@@ -104,6 +109,18 @@ function WaitRow({ brief, item, onUpdate, showTitle }: { brief: Brief; item: Wai
             <button className="btn sm" onClick={async () => toast((await copyText(draft)) ? 'Copied. Paste it in your chat or email.' : 'Copy failed.')}>
               Copy
             </button>
+            <EmailButton
+              brief={brief}
+              subject={`Reminder: ${brief.title || 'our project'}`}
+              body={draft}
+              kind={`reminder: ${item.label}`}
+              onSent={(b) => {
+                // Opened in the mail app: not known to be sent, so "I sent it" stays for the freelancer.
+                if (b.emails?.at(-1)?.via === 'mail-app') return onUpdate(b);
+                onUpdate(recordNudge(b, item));
+                setDraft(null);
+              }}
+            />
             <button
               className="btn sm ghost"
               onClick={() => {
