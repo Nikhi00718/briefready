@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>BriefReady, Round 3 final, Team Picka</title>
+<link rel="stylesheet" href="round3.css" />
+</head>
+<body>
+
+<!-- 1 COVER -->
+<section class="page">
+  <div class="xs">CodeAstra India 2026 · Round 3, the final build · Team Picka</div>
+  <h1 class="mt4">BriefReady</h1>
+  <div style="font-size:15.6pt;color:var(--blue);font-weight:600;margin-top:2mm">From a vague client message to a paid invoice. Every step has a receipt.</div>
+  <p class="sub" style="font-size:10.6pt;margin-top:3mm">A freelancer pastes a client message, or adds a voice note or a screenshot. BriefReady shows what the client <b>confirmed</b> in their own words, what is <b>unclear</b>, what is <b>missing</b> and what they <b>do not want</b>. It asks the few questions worth asking, in the client's language, then carries the job through price, signature, change orders, delivery and a UPI invoice.</p>
+  <img class="shot" src="../screens/r3/02-tanglish.jpg" alt="A Tanglish message reviewed" />
+  <div class="cap">A Tanglish message, read in the browser: budget "25 aayiram", deadline "Rendu vaarathukulla", and "Blog vendam" kept out as something the client does not want.</div>
+  <div class="cover-band" style="margin-top:4mm;padding:5mm 7mm">
+    <div class="grid g2">
+      <div><div class="xs" style="color:#C3D2E0">LIVE PROJECT, NO SIGN IN NEEDED</div><div style="font-size:12pt;font-weight:600">briefready-bice.vercel.app</div></div>
+      <div><div class="xs" style="color:#C3D2E0">SOURCE CODE</div><div style="font-size:12pt;font-weight:600">github.com/Nikhi00718/briefready</div></div>
+    </div>
+    <div class="mt3 small" style="color:#E6EDF3"><b>Start here:</b> press <b>Open the demo workspace</b> for three sample jobs at different stages, or follow the 3 minute tour on the start page. There are no accounts, so there is no demo login to enter.</div>
+  </div>
+  <div class="grid g2 mt4 small">
+    <div><b>Nikhil V</b>, team leader<br><span class="muted">Engine, agent, security</span></div>
+    <div><b>Vaishnavi D N S</b><br><span class="muted">Product, UI, research</span></div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 2 PRODUCT -->
+<section class="page">
+  <div class="sh"><span class="sno">01</span><h4 style="margin:0">The problem and the product</h4></div>
+  <h2>Clients write vaguely. Freelancers pay for the guess.</h2>
+  <p class="sub">"Need a website quickly, around 25k, something modern." Quoting on that means unpaid changes and arguments later. BriefReady does not guess. It shows what was said and what was not, and gets the rest agreed.</p>
+  <img class="shot" src="../screens/r3/03-ai.jpg" alt="Confirmed requirements with receipts" />
+  <div class="cap">Every confirmed line shows the client's exact words. The last two came from the optional AI second read. It understood "fix a time without calling me" as booking, and was allowed in only because those words are really in the message.</div>
+  <div class="flow mt4 small">
+    <div class="card"><div class="n">1 · READ</div>Text, WhatsApp export, voice note or screenshot. English and nine Indian languages mixed with it.</div>
+    <div class="card"><div class="n">2 · VERIFY</div>No receipt, no fact. Numbers must match. What the client ruled out stays out.</div>
+    <div class="card"><div class="n">3 · ASK</div>At most five plain questions, ranked by how much each answer moves the price.</div>
+    <div class="card"><div class="n">4 · AGREE</div>The client signs the exact text. Later "small changes" become priced change orders.</div>
+    <div class="card"><div class="n">5 · GET PAID</div>Delivery accepted, UPI invoice, polite reminders, evidence pack.</div>
+  </div>
+  <div class="grid g3 mt4 small">
+    <div class="card"><h3>Who it is for</h3><p>Freelancers and small studios in India who get work over WhatsApp: websites, apps, design and other projects.</p></div>
+    <div class="card"><h3>What makes it different</h3><p>AI reads, code verifies, people decide. The rules produce the whole brief. AI can only suggest, and code checks every suggestion against the client's words.</p></div>
+    <div class="card"><h3>Private by design</h3><p>Reading happens in the browser. What leaves it, and when, is listed inside the app. Replies and synced briefs are sealed first, so our server cannot read them.</p></div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 3 IMPROVEMENT 1 -->
+<section class="page">
+  <div class="sh"><span class="sno">02</span><h4 style="margin:0">Improvement 1 of 3</h4></div>
+  <h2>Answers come back by themselves. Work follows you to any device.</h2>
+  <p class="sub">In Round 2 the client had to send a reply link back by hand. Now their page seals the answer and it arrives on its own, waiting for the freelancer to review it.</p>
+  <div class="grid" style="grid-template-columns:auto 1fr;gap:5mm">
+    <div style="display:flex;gap:3mm"><img class="phone" src="../screens/r3/08-client-tamil.jpg" alt="Client answers in Tamil" /><img class="phone" src="../screens/r3/09-client-sent.jpg" alt="Sent" /></div>
+    <div class="small">
+      <img class="shot" src="../screens/r3/10-arrived.jpg" alt="Replies arrived" />
+      <div class="cap">The freelancer sees the reply within a minute. Nothing is applied until they press Review and Apply.</div>
+      <div class="card mt3"><h3>Sealed answer relay</h3><p>The link carries a private mailbox number and key after the #, which browsers never send to a server. The client's page encrypts the reply. The server keeps only the encrypted message, for 14 days. Signatures, change orders and delivery acceptance use the same path.</p></div>
+    </div>
+  </div>
+  <div class="grid mt4" style="grid-template-columns:1.15fr 1fr;gap:4mm">
+    <div><img class="shot" src="../screens/r3/13-passkey.jpg" alt="Passkey approval" /><div class="cap">The passkey signed this exact email. Change one word and the approval is dropped.</div></div>
+    <div class="small">
+      <div class="card"><h3>Sync across devices</h3><p>Scan a code on your phone and the same briefs, waiting list and client memory are there, encrypted before they are uploaded. If two devices change different briefs, both changes are kept. For the same brief, the later edit wins.</p></div>
+      <div class="card mt2"><h3>Email approved by fingerprint, face or PIN</h3><p>A passkey approves the exact recipient, subject and text. The email then opens in the freelancer's own mail app to send.</p></div>
+      <div class="card mt2 warn"><h3>Changed from our plan</h3><p>We promised sending straight from Gmail. That code is written, but public use needs Google's review, so it is <b>switched off</b> and has not been tried against Google. The passkey approval we promised is live.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 4 IMPROVEMENT 2 -->
+<section class="page">
+  <div class="sh"><span class="sno">03</span><h4 style="margin:0">Improvement 2 of 3</h4></div>
+  <h2>Voice notes you can replay. Screenshots that show the line.</h2>
+  <p class="sub">Clients send requirements as WhatsApp voice notes and screenshots. Both are now input, and the rule stays the same: no receipt, no fact. You can hear it or see it.</p>
+  <img class="shot" src="../screens/r3/06-voice.jpg" alt="Voice note receipts" style="height:96mm;object-fit:cover;object-position:0 100%" />
+  <div class="cap">Each requirement from a voice note plays the second the client said it. This clip is a computer generated voice, used for testing.</div>
+  <div class="grid mt3" style="grid-template-columns:1fr 1fr 1.05fr;gap:4mm">
+    <div><img class="shot" src="../screens/r3/05-image-receipt.jpg" alt="Receipt on the image" /><div class="cap">The receipt for "Deadline: 20th January", outlined on the client's own screenshot (a made up sample chat).</div></div>
+    <div><img class="shot" src="../screens/r3/04-cover.jpg" alt="Cover tool" /><div class="cap">Phone numbers and emails are blacked out automatically. Faces and names are covered by dragging, and those words leave the brief too.</div></div>
+    <div class="small">
+      <div class="card"><h3>How it works</h3><ul class="l"><li>Voice: Whisper through Groq, with a start and end time for every word. Sent only when you add the note.</li><li>Screenshots: read inside the browser with Tesseract. Never uploaded.</li><li>English plus any one of nine Indian languages in their own script.</li><li>Recordings and images stay on the device and go when the brief is deleted.</li></ul></div>
+      <div class="card mt3 warn"><h3>Changed from our plan</h3><p>We planned our own Whisper server. A speech service gives the same word timings with nothing to keep running. Reading screenshots on the device is more private than the server we planned.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 5 IMPROVEMENT 3 -->
+<section class="page">
+  <div class="sh"><span class="sno">04</span><h4 style="margin:0">Improvement 3 of 3</h4></div>
+  <h2>The client reads, answers, signs and pays in their language.</h2>
+  <p class="sub">Questions, agreements, change orders, delivery notes and invoices in Hindi, Tamil, Kannada, Telugu, Marathi and Bengali, with the English next to it.</p>
+  <div class="grid" style="grid-template-columns:auto 1fr;gap:5mm">
+    <img class="phone" src="../screens/r3/12-sign-hindi.jpg" alt="Agreement in Hindi" style="height:108mm" />
+    <div class="small">
+      <div class="card"><h3>One signature covers both languages</h3><p>The agreement holds the English and the translation, and one SHA 256 fingerprint covers the whole text. Change either version and the link refuses to open for signing. Amounts, dates and the client's own words are copied, never translated, and a test compares every number line by line.</p></div>
+      <div class="card mt3"><h3>Answers stay exact</h3><p>The client taps an option in Tamil, and the English option comes back. The price and the brief are the same as if they had answered in English.</p></div>
+      <div class="card mt3"><h3>We went further: it also reads these languages</h3><p>Clients type the way they talk. BriefReady now reads Hinglish, Tanglish, Tenglish, Kanglish, Manglish, and Marathi, Bengali, Gujarati and Punjabi mixed with English, in English letters or their own script. It names the mix it found, and offers client pages in that language when it has them.</p></div>
+    </div>
+  </div>
+  <div class="grid g2 mt4 small">
+    <div>
+      <table>
+        <tr><th>What the client typed</th><th>What BriefReady reads</th></tr>
+        <tr><td>Budget 25 aayiram varaikum</td><td>Budget up to 25,000</td></tr>
+        <tr><td>Eradu vaaradalli beku</td><td>Deadline in two weeks</td></tr>
+        <tr><td>Login vaddu · Blog nako · blog வேண்டாம்</td><td>Not wanted</td></tr>
+        <tr><td>COD venam, in a Tamil message</td><td>No cash on delivery</td></tr>
+        <tr><td>Booking venam, in a Malayalam message</td><td>Wants booking</td></tr>
+      </table>
+      <div class="cap">"Venam" means opposite things in Tamil and Malayalam, so the language is worked out first.</div>
+    </div>
+    <div class="card">
+      <h3>Measured on LangBench</h3>
+      <table>
+        <tr><th>Rules only, no AI</th><th>Understood</th></tr>
+        <tr><td>First 21 messages, before this work</td><td>38.5%</td></tr>
+        <tr><td><b>18 new messages, first try</b></td><td><b>87.3%</b></td></tr>
+        <tr><td>All 39, after fixing what they showed</td><td>99.3%</td></tr>
+      </table>
+      <p class="xs mt2">87.3% is the number to expect on new messages. We wrote the messages ourselves. The translations and word lists still need checking by native speakers.</p>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 6 MORE -->
+<section class="page">
+  <div class="sh"><span class="sno">05</span><h4 style="margin:0">More improvements after Round 2</h4></div>
+  <h2>We tried to break our own product, then fixed what broke.</h2>
+  <p class="sub">Beyond the three promises, we read our own output the way a client or a judge would. These are problems we found, and what we did about them.</p>
+  <table>
+    <tr><th style="width:38%">What we found</th><th>What changed</th></tr>
+    <tr><td>"No blog please" was confirmed as a request for a blog</td><td>Anything the client rules out is kept out of the work, shown with their words, and listed as not included in the agreement</td></tr>
+    <tr><td>"Budget 5000" was missed without ₹ or k</td><td>Plain numbers, "pachas hazaar" and "20k to 30k" are read. An amount on its own is asked about, not assumed</td></tr>
+    <tr><td>A trick message made the AI add "Budget 5 lakh"</td><td>Text that gives orders can never be used as evidence, even when its words really are in the message</td></tr>
+    <tr><td>"Unlimited revisions" was listed as an agreed term</td><td>Risky wording stays open until it is settled. The client's own tasks are no longer listed as our deliverables</td></tr>
+    <tr><td>The estimate still showed after the client signed a price</td><td>A signed brief shows the agreed price, with approved change orders added</td></tr>
+    <tr><td>Faces in screenshots were not covered in most browsers</td><td>A cover tool that blacks out the stored image for good</td></tr>
+    <tr><td>First time visitors saw an empty app</td><td>A demo workspace, sample messages, a sample screenshot and a 3 minute tour</td></tr>
+  </table>
+  <img class="shot mt4" src="../screens/r3/07-waiting.jpg" alt="Demo workspace waiting board" />
+  <div class="cap">The demo workspace: three jobs built with the app's real steps. One waits for answers, one for a signature, one has a late invoice.</div>
+  <div class="grid g2 mt4 small">
+    <div class="card"><h3>AI second read, now live</h3><p>An open model (gpt oss 120b on Groq) looks for anything the rules missed. It runs only when the freelancer presses the button, on text with phone numbers, emails and ID numbers masked. Each suggestion must carry the client's exact words, matching numbers and the right topic, or it is shown as blocked with the reason.</p></div>
+    <div class="card"><h3>A real example of the check working</h3><p>For "Budget saath hazaar" (60,000) the AI answered 7,000. <b>Number Guard</b> blocked it, because the client never said that number. The rules had already kept the client's own words.</p></div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 7 QUOTE TO PAYMENT -->
+<section class="page">
+  <div class="sh"><span class="sno">06</span><h4 style="margin:0">From quote to payment</h4></div>
+  <h2>The part where freelancers usually lose money.</h2>
+  <p class="sub">Built in Round 2 and tightened in Round 3. Every step uses the records from the step before it.</p>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr;gap:4mm">
+    <div>
+      <img class="shot" src="../screens/r3/11-quote.jpg" alt="Live quote" />
+      <div class="cap"><b>Live Rupee Quote.</b> Priced from the freelancer's own rates. It is a range while decisions are open, and answers narrow it. Questions are ranked partly by the rupees they settle.</div>
+      <img class="shot mt3" src="../screens/r3/14-change-order.jpg" alt="Change order" />
+      <div class="cap"><b>Change orders.</b> "Can you also add 2 more pages and an online store? Small change only." becomes ₹16,000 and 4 more working days, ready for the client to approve in one tap.</div>
+    </div>
+    <div>
+      <img class="shot" src="../screens/r3/15-invoice.jpg" alt="Client invoice" />
+      <div class="cap"><b>UPI invoice.</b> Pay link and QR with the amount filled in. No gateway, and no money passes through us. The demo uses a UPI ID that no bank serves.</div>
+    </div>
+  </div>
+  <div class="grid g4 mt4 small">
+    <div class="card"><h3>Sign off</h3><p>The client signs one exact text, identified by its fingerprint, with a one time code and a 14 day limit.</p></div>
+    <div class="card"><h3>Reminders</h3><p>One polite reminder per item after a few quiet days, weekly for a late invoice. You send it.</p></div>
+    <div class="card"><h3>MSMED Act</h3><p>For Udyam registered freelancers: the 45 day limit, days late and an interest estimate.</p></div>
+    <div class="card"><h3>Evidence pack</h3><p>Every approved text, fingerprint, invoice and reminder in one file.</p></div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 8 FEATURES -->
+<section class="page">
+  <div class="sh"><span class="sno">07</span><h4 style="margin:0">Complete list of features</h4></div>
+  <h2>Everything that works today.</h2>
+  <p class="sub">Features marked <span class="new" style="margin:0">R3</span> were added or finished after Round 2.</p>
+  <div class="feat card">
+    <h3>Reading the client</h3>
+    <ul><li>Paste text or a WhatsApp chat export</li><li>Voice notes with a time for every word <span class="new">R3</span></li><li>Screenshots read on the device, in English and nine Indian languages <span class="new">R3</span></li><li>Nine Indian languages mixed with English <span class="new">R3</span></li><li>Project type detection: website, app, design, custom</li><li>Plain and spoken amounts, ranges and deadlines <span class="new">R3</span></li></ul>
+    <h3>The brief</h3>
+    <ul><li>Confirmed requirements, each with its receipt (Quote Lock)</li><li>Unclear wording with possible meanings (Vagueness Lens)</li><li>Missing decisions, 12 to 15 per project type (Gap Map)</li><li>What the client does not want <span class="new">R3</span></li><li>Risky phrases such as "unlimited revisions" (Risk Radar)</li><li>Deliverables checklist, and what is not included</li><li>Edit anything, readiness score, how it was worked out</li><li>Copy as Markdown, text or WhatsApp, download, print</li><li>Build Handoff and "What I understood" message</li></ul>
+    <h3>Clarify Agent</h3>
+    <ul><li>At most 5 questions a round and 3 rounds</li><li>Ranked by information gain and rupees settled</li><li>Understands "not sure", vague and contradicting answers</li><li>Question Critic checks the wording</li><li>Never repeats a question's wording</li><li>Follow up questions added or dropped by each answer</li><li>Stops when the brief is ready to quote</li></ul>
+    <h3>Working with the client</h3>
+    <ul><li>One tap answer page, no login</li><li>Client pages in six Indian languages <span class="new">R3</span></li><li>Replies arrive by themselves, sealed <span class="new">R3</span></li><li>Email approved with a passkey <span class="new">R3</span></li><li>Waiting board and one gentle reminder per item</li><li>Client memory: "Same as last time?"</li></ul>
+    <h3>Price, agreement and payment</h3>
+    <ul><li>Live Rupee Quote from your own rates</li><li>Budget check: fits, may exceed, over</li><li>Signature on one exact text, with a fingerprint</li><li>Scope Guard and change orders with price and days</li><li>Version history, compared with the signed text</li><li>Delivery acceptance, invoice, GST, advance</li><li>UPI pay link and QR code</li><li>MSMED Act terms and interest estimate</li><li>Evidence pack for disputes</li></ul>
+    <h3>Trust and privacy</h3>
+    <ul><li>AI second read, every suggestion checked <span class="new">R3</span></li><li>Number Guard: numbers must match the quote</li><li>Trick instructions treated as text, never obeyed</li><li>Phone, email, UPI and ID numbers masked</li><li>Cover tool for faces and names <span class="new">R3</span></li><li>Replies and synced briefs stored sealed <span class="new">R3</span></li></ul>
+    <h3>Everyday use</h3>
+    <ul><li>Same briefs on phone and laptop <span class="new">R3</span></li><li>Opens and reviews text offline after the first visit</li><li>Installable as an app</li><li>Demo workspace, sample screenshot and tour <span class="new">R3</span></li></ul>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 9 ARCHITECTURE -->
+<section class="page">
+  <div class="sh"><span class="sno">08</span><h4 style="margin:0">Technical architecture and implementation</h4></div>
+  <h2>One pure engine. Everything else plugs into it.</h2>
+  <p class="sub">The engine is plain TypeScript with no screen, storage or server code in it. The same engine runs in the browser and in the tests.</p>
+  <svg viewBox="0 0 720 268" style="width:100%;display:block" font-family="Segoe UI, Arial" font-size="10.5">
+    <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6E7A86"/></marker></defs>
+    <rect x="1" y="1" width="470" height="266" rx="10" fill="#fff" stroke="#C3D2E0"/><text x="14" y="20" font-weight="700" fill="#2C4256">The browser (freelancer and client)</text>
+    <g fill="#F3F2EE" stroke="#DCE1E5"><rect x="14" y="34" width="132" height="34" rx="6"/><rect x="14" y="76" width="132" height="34" rx="6"/><rect x="14" y="118" width="132" height="34" rx="6"/></g>
+    <g fill="#1F2B37" text-anchor="middle"><text x="80" y="55">Message, chat export</text><text x="80" y="97">Screenshot, Tesseract</text><text x="80" y="139">Voice note, word times</text></g>
+    <rect x="176" y="34" width="180" height="222" rx="8" fill="#E6EDF3" stroke="#3F5D78" stroke-width="1.4"/><text x="266" y="53" text-anchor="middle" font-weight="700" fill="#2C4256">Engine (pure TypeScript)</text>
+    <g fill="#fff" stroke="#C3D2E0"><rect x="188" y="62" width="156" height="26" rx="5"/><rect x="188" y="94" width="156" height="26" rx="5"/><rect x="188" y="126" width="156" height="26" rx="5"/><rect x="188" y="158" width="156" height="26" rx="5"/><rect x="188" y="190" width="156" height="26" rx="5"/><rect x="188" y="222" width="156" height="26" rx="5"/></g>
+    <g fill="#1F2B37" text-anchor="middle"><text x="266" y="79">Privacy Shield, language</text><text x="266" y="111">Extraction, Quote Lock</text><text x="266" y="143">Gap Map, Clarify Agent</text><text x="266" y="175">Quote and rate card</text><text x="266" y="207">Sign off, change orders</text><text x="266" y="239">Invoice, translations</text></g>
+    <g fill="#E5EEE6" stroke="#BFD4C3"><rect x="386" y="62" width="74" height="48" rx="6"/><rect x="386" y="126" width="74" height="48" rx="6"/><rect x="386" y="190" width="74" height="48" rx="6"/></g>
+    <g fill="#1F2B37" text-anchor="middle"><text x="423" y="83">Screens,</text><text x="423" y="97">React 19</text><text x="423" y="147">Briefs and</text><text x="423" y="161">media stored</text><text x="423" y="211">Sealing,</text><text x="423" y="225">passkeys</text></g>
+    <rect x="520" y="1" width="199" height="266" rx="10" fill="#fff" stroke="#E2CFA9"/><text x="533" y="20" font-weight="700" fill="#9C7432">Vercel functions</text>
+    <g fill="#F4ECDC" stroke="#E2CFA9"><rect x="533" y="34" width="173" height="42" rx="6"/><rect x="533" y="88" width="173" height="42" rx="6"/><rect x="533" y="160" width="173" height="42" rx="6"/><rect x="533" y="214" width="173" height="42" rx="6"/></g>
+    <g fill="#1F2B37" text-anchor="middle"><text x="619" y="52">/api/transcribe</text><text x="619" y="66" fill="#6E7A86">Whisper on Groq</text><text x="619" y="106">/api/extract</text><text x="619" y="120" fill="#6E7A86">gpt oss 120b on Groq</text><text x="619" y="178">/api/relay</text><text x="619" y="192" fill="#6E7A86">Upstash, sealed, 14 days</text><text x="619" y="232">/api/sync</text><text x="619" y="246" fill="#6E7A86">Upstash, sealed, 90 days</text></g>
+    <g stroke="#6E7A86" stroke-width="1.2" fill="none" marker-end="url(#a)"><path d="M146 51H175"/><path d="M146 93H175"/><path d="M146 135H175"/><path d="M356 150H385"/><path d="M356 86H385"/><path d="M356 214H385"/><path d="M460 205C492 205 498 181 532 181"/><path d="M460 222C492 222 498 235 532 235"/></g>
+    <g stroke="#9C7432" stroke-width="1.2" stroke-dasharray="4 3" fill="none" marker-end="url(#a)"><path d="M460 78C492 78 498 55 532 55"/><path d="M460 92C492 92 498 109 532 109"/></g>
+  </svg>
+  <div class="cap">Solid lines to the server: sealed before they leave. Dashed lines: only when the freelancer adds a voice note or presses the AI button.</div>
+  <div class="grid g2 mt3 small">
+    <div class="card"><h3>Stack</h3><p>TypeScript (strict), React 19, Vite 8, Vitest. Vercel for hosting and functions. Upstash Redis for sealed messages. Groq for speech and the optional AI read. Tesseract.js served from our own site. GitHub Actions runs types, tests, build and a dependency audit.</p></div>
+    <div class="card"><h3>How a fact is made</h3><p>Every word of a voice note or screenshot keeps its position in the text and its time or place. Quote Lock checks that an item's quote is an exact piece of that text. So one rule covers typing, speech and images, and a receipt can be played or shown.</p></div>
+    <div class="card"><h3>Encryption</h3><p>AES 256 GCM in the browser. Keys come from a secret that stays on the freelancer's devices. The mailbox number is bound into each message, so a message cannot be moved to another brief. Sync writes check a version number, so one device cannot silently overwrite another.</p></div>
+    <div class="card"><h3>Security</h3><p>26 threats listed with their controls. Strict content policy with no inline scripts. Size and rate limits on the endpoints. Keys stay on the server. Links are checked field by field, with one time codes and expiry.</p></div>
+    <div class="card"><h3>Choosing questions</h3><p>Each open decision is scored by its impact, how much an answer would tell us, and the rupees it would remove from the price range. The method comes from published research on asking useful questions (14 papers, with notes in the repository).</p></div>
+    <div class="card"><h3>Adding a language or project type</h3><p>Both are data files. A language is one list of phrases, loaded only when needed, with tests that fail if a phrase or a number is missing.</p></div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 10 TESTING -->
+<section class="page">
+  <div class="sh"><span class="sno">09</span><h4 style="margin:0">Testing</h4></div>
+  <h2>439 automated tests, four benchmarks, and a run on the live site.</h2>
+  <p class="sub">The benchmarks run with the tests and write their results into the repository.</p>
+  <div class="grid g4 kpi">
+    <div class="card"><div class="big">439</div><div class="xs">automated tests, all passing</div></div>
+    <div class="card"><div class="big">100%</div><div class="xs">of quotes exact, on all three reading benchmarks</div></div>
+    <div class="card"><div class="big">0 of 33</div><div class="xs">ruled out features wrongly confirmed, after fixes</div></div>
+    <div class="card"><div class="big">38</div><div class="xs">screens checked at phone and tablet width</div></div>
+  </div>
+  <table class="mt4">
+    <tr><th style="width:19%">Benchmark</th><th style="width:33%">What it checks</th><th>Result</th></tr>
+    <tr><td><b>BriefBench</b><br>30 messages</td><td>Are the right decisions left open, and nothing invented?</td><td>Open decisions found 95.1%, false flags 1.6%. On 14 new messages, first try: 97.0% and 1.7%, with 1 of 8 ruled out features wrongly confirmed, since fixed</td></tr>
+    <tr><td><b>LangBench</b><br>39 messages</td><td>Nine Indian languages mixed with English</td><td>18 new messages, first try: 87.3% understood, and 1 ruled out feature wrongly confirmed. After fixes: 99.3% of all 39</td></tr>
+    <tr><td><b>MediaBench</b><br>12 cases</td><td>Receipts from voice notes and screenshots</td><td>Every quote leads back to its second or its place on the image. Open decisions found 95.9%, false flags 3.7%</td></tr>
+    <tr><td><b>AgentBench</b><br>17 simulated clients</td><td>Does the agent record what the client really meant?</td><td>0 wrong decisions, 0 "not sure" answers recorded as decided, 95.2% correct, 82.4% ready to quote</td></tr>
+  </table>
+  <div class="grid g2 mt4 small">
+    <div class="card"><h3>Checked by hand, 12 and 13 December</h3>
+      <p><b>On the live site</b></p>
+      <ul class="l"><li>Questions sent, answered as the client, reply arrived sealed, applied</li><li>Sync brought every brief back to a cleared browser</li><li>Voice note transcribed in about 3 seconds, every word right, receipts at the right second</li><li>Sample screenshot read, covered and outlined</li><li>Passkey approval in Microsoft Edge with a virtual security device, dropped after one edit</li><li>Opened and reviewed a message with the network off</li></ul>
+      <p class="mt2"><b>On a local copy</b></p>
+      <ul class="l"><li>Signature, change order and delivery acceptance through the relay</li><li>Screenshots in Tamil and Kannada script</li></ul>
+    </div>
+    <div class="card warn"><h3>What we have not tested, said plainly</h3>
+      <ul class="l"><li>We wrote all the benchmark messages. They are not from real clients, and one person labelled them.</li><li>Voice was tested with a computer generated English voice. Accuracy on real Hinglish or Tanglish speech is not measured.</li><li>Translations and word lists have not been checked by native speakers.</li><li>User tests with freelancers have not been done yet.</li><li>The passkey has not been tried with a real fingerprint reader.</li><li>Sending straight from Gmail is switched off and untested.</li></ul>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 11 PROMISED AND DELIVERED -->
+<section class="page">
+  <div class="sh"><span class="sno">10</span><h4 style="margin:0">What we promised and what we delivered</h4></div>
+  <h2>All three improvements are live. One part of the first changed.</h2>
+  <p class="sub">These are the three improvements we named in Round 2. They were built after the Round 2 submission, between 9 and 13 December.</p>
+  <table>
+    <tr><th style="width:29%">Promised in Round 2</th><th style="width:12%">Status</th><th>Delivered</th></tr>
+    <tr><td><b>1. Hands free sending.</b> Encrypted answer relay</td><td class="ok">Live</td><td>Answers, signatures, change orders and delivery acceptance arrive by themselves, sealed</td></tr>
+    <tr><td>Waiting board and client memory on every device</td><td class="ok">Live</td><td>Encrypted sync of briefs and settings. The board and the memory are worked out from the briefs</td></tr>
+    <tr><td>Gmail, with a passkey on the exact text</td><td class="part">Changed</td><td>The passkey on the exact text is live. The email opens in your own mail app instead of going through Gmail</td></tr>
+    <tr><td><b>2. Voice notes and screenshots.</b> Receipts with time and place</td><td class="ok">Live</td><td>Play the second, or see the outlined words</td></tr>
+    <tr><td>Faces and phone numbers hidden</td><td class="ok">Live</td><td>Numbers and emails automatically. Faces and names by hand, with the cover tool</td></tr>
+    <tr><td><b>3. Client pages in Indian languages</b></td><td class="ok">Live</td><td>Six languages for questions, agreements, change orders, delivery and invoices, under one signature. Native review still to come</td></tr>
+    <tr><td>Added on top</td><td class="ok">Live</td><td>Reading clients who mix nine Indian languages with English</td></tr>
+  </table>
+  <h3 class="mt5">Changes to the plan, and why</h3>
+  <table>
+    <tr><th style="width:29%">Plan</th><th style="width:33%">What we built</th><th>Why</th></tr>
+    <tr><td>Send from Gmail inside the app</td><td>Passkey approval, then the user's mail app</td><td>Google reviews apps that send mail. Until then every user sees an "unverified app" warning</td></tr>
+    <tr><td>Our own Whisper server</td><td>A speech service, used only when a note is added</td><td>Same word timings, and no server of our own to keep running</td></tr>
+    <tr><td>Screenshots read on a server</td><td>Read inside the browser</td><td>Client screenshots never leave the device</td></tr>
+    <tr><td>Automatic face blurring</td><td>A tool to cover faces by hand</td><td>Browsers do not offer face detection by default, and a face missed silently would be worse than a manual step</td></tr>
+    <tr><td>40 real client messages and 5 user tests</td><td>69 messages we wrote ourselves, in two benchmarks</td><td>Real messages need clients' permission. This is first on the roadmap</td></tr>
+  </table>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+
+<!-- 12 ROADMAP -->
+<section class="page">
+  <div class="sh"><span class="sno">11</span><h4 style="margin:0">Product roadmap and future development</h4></div>
+  <h2>What comes next.</h2>
+  <p class="sub">In order. First prove it with real people, then finish what changed, then grow.</p>
+  <div class="grid g3">
+    <div class="card small"><span class="chip c-sage">Next 30 days</span><h3>Prove it with real people</h3><ul class="l"><li>Five freelancers use it on live jobs. Target: message to questions sent in under 5 minutes.</li><li>40 real client messages, shared with permission, labelled separately by both of us.</li><li>Native speakers review all six translations and the word lists.</li><li>Measure voice accuracy on real Hinglish and Tanglish notes.</li></ul></div>
+    <div class="card small"><span class="chip c-ochre">1 to 3 months</span><h3>Finish what we changed</h3><ul class="l"><li>Google's review, then sending from Gmail with the same passkey check.</li><li>Client pages in Malayalam, Gujarati and Punjabi, which the app already reads.</li><li>Automatic face covering on the device.</li><li>WhatsApp Business: questions and reminders from the freelancer's number, after approval.</li></ul></div>
+    <div class="card small"><span class="chip c-blue">3 to 6 months</span><h3>From a tool to a business</h3><ul class="l"><li>Small teams: shared briefs, with roles.</li><li>Rate insights: how similar jobs were priced, from people who choose to share.</li><li>UPI payment status matched to the invoice.</li><li>Price books for photography, video, events and tuition.</li></ul></div>
+  </div>
+  <div class="grid g2 mt4 small">
+    <div class="card"><h3>How it can earn</h3><p>Free for a few active briefs. A low monthly plan for unlimited briefs, sync, voice notes and evidence packs. Most of the work happens in the user's browser, so running costs should stay low. We will test the price with the first 20 freelancers.</p></div>
+    <div class="card"><h3>What will not change</h3><p>No fact without the client's words. Nothing sent without the freelancer. No question asked twice. Client replies and synced briefs stay unreadable to our server.</p></div>
+  </div>
+  <div class="card small mt4"><h3>Where to find each item in the repository</h3>
+    <table>
+      <tr><td style="width:36%">Architecture and decisions</td><td><code>docs/ARCHITECTURE.md</code>, 15 decision records in <code>docs/adr</code></td></tr>
+      <tr><td>The three improvements</td><td><code>docs/SENDING.md</code>, <code>docs/MEDIA.md</code>, <code>docs/LANGUAGES.md</code></td></tr>
+      <tr><td>Testing and benchmark results</td><td><code>docs/TESTING.md</code>, <code>bench/</code></td></tr>
+      <tr><td>Security</td><td><code>docs/SECURITY.md</code></td></tr>
+      <tr><td>Every change from the plan, with reasons</td><td><code>docs/CHANGES.md</code></td></tr>
+      <tr><td>Research behind the design</td><td><code>docs/research</code></td></tr>
+    </table>
+  </div>
+  <div class="cover-band mt5" style="text-align:center">
+    <div style="font-size:13pt;font-weight:600">"BriefReady doesn't guess what the client wants. It helps you find out, and keeps the receipt."</div>
+    <div class="small mt2" style="color:#E6EDF3">briefready-bice.vercel.app · github.com/Nikhi00718/briefready · Team Picka</div>
+  </div>
+  <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
+</section>
+</body>
+</html>

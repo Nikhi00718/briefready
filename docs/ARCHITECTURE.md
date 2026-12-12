@@ -13,12 +13,17 @@ flowchart LR
   end
   AIC -. masked text only .-> FN["/api/extract<br/>serverless function"]
   FN -. JSON proposals .-> AIC
-  FN -. if a key is set .-> LLM["LLM provider<br/>Gemini / Anthropic / OpenAI-compatible"]
+  FN -. if a key is set .-> LLM["LLM provider<br/>Groq on the live site"]
+  UI -. voice note, when added .-> STT["/api/transcribe"] -.-> WH["Whisper (Groq)"]
+  UI == sealed replies ==> RL["/api/relay"] ==> KV[("Upstash Redis<br/>ciphertext only")]
+  UI == sealed snapshot ==> SY["/api/sync"] ==> KV
 ```
 
 - **The engine is the product.** It runs in the browser, needs no network, and is the only place
   that decides what is a fact (NFR-1, NFR-6).
-- **The server is optional.** Static files are enough for every feature except the AI second read.
+- **The server is optional for the core.** Reading a message, the brief, questions, quote, sign-off, change orders
+  and invoices need only static files. The server adds the AI second read, voice notes, replies that arrive by
+  themselves, and sync. It stores only ciphertext ([SENDING.md](SENDING.md)).
 - **The AI never decides.** Its proposals enter through `mergeAiProposals`, which applies Quote Lock
   and Number Guard; it cannot create "missing" items, questions, or send anything.
 
@@ -43,6 +48,12 @@ run in Node tests, a CLI, or a future server unchanged.
 | `lexicon/vague.ts` | Vagueness Lens dictionary (English + Hinglish) by category with readings | Femmer et al. |
 | `lexicon/features.ts` | feature glossary (online ordering, booking, login …) | Paska (glossary search) |
 | `projects/*.ts` | Gap Map templates per project type: slots, impacts, detectors, question templates, follow-ups | Femmer RQ3, Kobalczyk |
+| `lexicon/indic.ts` | nine Indian languages mixed with English: want, don't want, amounts, weeks; language detection ([LANGUAGES.md](LANGUAGES.md)) | — |
+| `negation.ts` | features the client names only to rule them out | — |
+| `sources.ts` | voice notes and screenshots as text with a time or a place for each word ([MEDIA.md](MEDIA.md)) | — |
+| `relay.ts`, `sync.ts` | sealing of replies, snapshots and their merge | — |
+| `mail.ts` | email text, passkey check, mail-app draft | — |
+| `pricing/`, `signoff.ts`, `invoice.ts`, `i18n/` | quote, agreements and change orders, invoices, client-page languages | — |
 | `detect.ts` | project type detection | — |
 | `vagueness.ts` | scan the message with the lens; suppression rules (numbers cancel vagueness; "should" ignored) | Femmer et al. |
 | `extract.ts` | rule extraction of confirmed/unclear items with spans; coordination ("X or Y") | Paska |
@@ -115,11 +126,12 @@ status. It is a plain JSON object, so storage and export are trivial and version
   it in `projects/index.ts`. No engine change.
 - **New vague phrase or language**: add entries in `lexicon/vague.ts` (with a test case).
 - **New AI provider**: add a provider in `server/providers.ts`; the client and Quote Lock are unchanged.
-- **New storage** (e.g. cloud sync in Round 3): implement the `BriefStore` interface.
-- **New sharing channel** (e.g. Gmail): a UI action that uses `export.ts` and `links.ts`.
+- **New storage**: implement the `BriefStore` interface (briefs) or `Kv` in `server/relay.ts` (sealed data).
+- **New client language**: a catalog in `i18n/`; **new language to read**: an entry in `lexicon/indic.ts`.
+- **New sharing channel**: a UI action that uses `export.ts` and `links.ts`.
 
 ## 9. Deployment
 
 Vite builds static files to `dist/`. Vercel serves them with security headers from `vercel.json`
-and runs `api/extract.ts` as a Node function. Without an AI key the function returns 503
-`ai_disabled` and the UI shows "rules only".
+and runs `api/*.ts` as Node functions: `extract`, `transcribe`, `relay`, `sync` and `gmail` (off). Each one
+reports itself off without its key, and the UI then hides or explains that part.

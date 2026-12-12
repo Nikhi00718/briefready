@@ -12,29 +12,36 @@ website for my bakery, quickly, budget around ₹25k") into a draft brief you ca
 Then the client answers through a one-tap link (no login), and the brief updates itself. Everything
 is editable and can be copied as Markdown, plain text or WhatsApp text, downloaded or printed.
 
-**Live:** https://briefready-bice.vercel.app · **Team Picka** (Nikhil V, Vaishnavi D N S) · CodeAstra India 2026, Round 2
+**Live:** https://briefready-bice.vercel.app · **Team Picka** (Nikhil V, Vaishnavi D N S) · CodeAstra India 2026, Round 3
 
 > AI reads · code verifies · people decide
 
-![BriefReady review screen](docs/screens/02-review.png)
+![A Tanglish message reviewed in BriefReady](docs/screens/r3/02-tanglish.jpg)
 
-Project PDF (Round 2): [docs/BriefReady_TeamPicka_Round2.pdf](docs/BriefReady_TeamPicka_Round2.pdf)
+**Round 3:** [project PDF](docs/BriefReady_TeamPicka_Round3.pdf) · [every submission item](docs/SUBMISSION.md) · [what changed from the plan](docs/CHANGES.md)
 
 ## Try it in one minute
 
-1. Open the live link, click **Bakery website**, then **Review message**.
-2. See confirmed / unclear / missing, with highlights in the message. Edit anything.
-3. Scroll to **Questions for the client** → **Share 5 questions** → **Preview client page**.
-4. Answer as the client → **Send my answers** → open the reply link → **Apply to the brief**. Readiness jumps from 3/14 to 8/15.
-5. **Copy brief ▾** or **Document (edit)** to copy, edit, download or print the result.
+No account, no sign-in. **Open the demo workspace** loads three sample jobs at different stages, or:
 
-Other examples on the start page: Hinglish app request, logo + posts with "unlimited revisions",
-a clear request, a prompt-injection test, and a WhatsApp chat export.
+1. Click **Tanglish website** (or **Bakery website**), then **Review message**: confirmed, unclear, missing, and what the client does not want.
+2. **Send client pages in தமிழ்**, then **Questions** → **Share** → **Preview client page**.
+3. Answer as the client → **Send my answers**. Back on the brief, **Replies arrived** → **Review** → **Apply**.
+4. On a new brief, **Try a sample screenshot**, then **See it on screenshot 1** on any requirement.
 
-## Features (Round 2)
+Other examples: Hinglish app, logo + posts with "unlimited revisions", a clear request, a prompt-injection
+test and a WhatsApp chat export.
+
+## Features
 
 | Feature | What it does |
 | --- | --- |
+| **Replies by themselves** (Round 3) | The client's answers, signatures and approvals arrive encrypted and wait for your review |
+| **Sync** (Round 3) | The same briefs, waiting board and client memory on phone and laptop, encrypted before upload |
+| **Voice notes and screenshots** (Round 3) | Receipts you can play or see; screenshots read on the device; a tool to cover faces and names |
+| **Six client languages, nine read** (Round 3) | Client pages in Hindi, Tamil, Kannada, Telugu, Marathi, Bengali; reads Tanglish, Kanglish, Hinglish and six more mixes |
+| **"The client does not want"** (Round 3) | "No blog please" and "blog vendam" are kept out of the work and listed as not included |
+| **Passkey approval** (Round 3) | Your fingerprint, face or PIN approves the exact text of every email |
 | Quote Lock | Every confirmed item is created from an exact span of the message; AI proposals whose quote is not in the message are blocked |
 | Number Guard | Numbers in a label must match the quote; "around ₹25k" can never become "₹25,000 fixed" |
 | Vagueness Lens | High-precision vague-word dictionary (English + Hinglish) with readings; numbers cancel vagueness |
@@ -88,7 +95,7 @@ passkey approves the exact text, then it opens in your own mail app to send. Det
 Add the client's WhatsApp voice notes and screenshots next to (or instead of) typed text. Voice notes are
 transcribed with word timings; screenshots are read in your browser, with phone numbers, emails and UPI
 IDs covered before the image is kept. A requirement from a voice note plays the moment the client said
-it; one from a screenshot shows where it is on the image. Voice notes need a speech key on the hosting.
+it; one from a screenshot shows where it is on the image. Voice notes run through Groq on the live site.
 Details: [docs/MEDIA.md](docs/MEDIA.md) · [ADR-0014](docs/adr/0014-voice-notes-and-screenshots.md).
 
 ## Client memory
@@ -149,19 +156,19 @@ src/engine/   pure TypeScript domain engine (no DOM, no network) — the product
 src/ui/       React UI (pages + components) that calls only the engine's public API
 src/storage/  BriefStore interface + localStorage adapter
 src/ai/       client for the optional AI second read
-server/       provider-agnostic AI handler (Web Request → Response)
-api/          Vercel function wrapper
-tests/        237 unit, behaviour, security, quote, sign-off, invoice, history, follow-up, client-memory, agent, BriefBench and AgentBench tests (Vitest)
-bench/        BriefBench + AgentBench cases and the latest results
+server/       handlers for the AI read, speech, the sealed relay and sync (Web Request → Response)
+api/          Vercel function wrappers
+tests/        439 tests, including the four benchmarks (Vitest)
+bench/        BriefBench, LangBench, MediaBench and AgentBench cases and the latest results
 docs/         spec, architecture, ADRs, security, research notes, submission answers
 ```
 
-Stack: TypeScript, React 19, Vite 8, Vitest, Vercel (static + one function). Runtime libraries: React and a QR encoder (loaded only on the invoice page).
+Stack: TypeScript, React 19, Vite 8, Vitest, Vercel (static + functions), Upstash Redis (sealed data only), Groq (speech, optional AI read). Runtime libraries: React, a QR encoder and Tesseract.js, the last two loaded only when used.
 Design and reasons: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [ADRs](docs/adr).
 
 ## Research behind the design
 
-Six papers were read in full; each note ends with the design decisions taken from it:
+Fourteen papers were read in full; each note ends with the design decisions taken from it:
 [docs/research/README.md](docs/research/README.md). Highlights: dictionary checks only for
 high-precision vagueness categories (Femmer et al., JSS 2017); missing information from a domain
 checklist, not a model (K C et al., RE 2025); questions ranked by expected information gain
@@ -181,9 +188,10 @@ npm test
 npm run bench
 ```
 
-BriefBench (16 labelled requests, dev + held-out): quote precision 100%, number fidelity 100%,
-gap recall 93.7% (88.2% on held-out), false flags 3.2%. See [bench/RESULTS.md](bench/RESULTS.md)
-and the limitations there. Security controls and tests: [docs/SECURITY.md](docs/SECURITY.md).
+BriefBench (30 labelled requests): quote precision and number fidelity 100%, gap recall 95.1%, false flags
+1.6% ([results](bench/RESULTS.md)). LangBench (39 messages in nine language mixes): 87.3% of stated decisions
+understood on 18 unseen messages, first run ([results](bench/LANG_RESULTS.md)). The messages were written by
+the team; the limitations are in each file. Security controls and tests: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Run locally
 
@@ -194,7 +202,8 @@ npm ci; npm run dev
 Optional AI second read (server-side only): set `BRIEFREADY_AI_KEY` and optionally
 `BRIEFREADY_AI_PROVIDER` (`gemini` | `anthropic` | `openai`), `BRIEFREADY_AI_MODEL`,
 `BRIEFREADY_AI_BASE_URL` (for OpenAI-compatible servers such as Ollama). Without a key the
-product works fully with the rules engine and says "AI off · rules only".
+product works fully with the rules engine. Voice notes: `BRIEFREADY_STT_KEY` (a Groq key also runs the AI
+second read). Relay and sync: `KV_REST_API_URL` and `KV_REST_API_TOKEN`; in development they use memory.
 
 ## Documentation
 

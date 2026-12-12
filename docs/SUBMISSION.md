@@ -1,140 +1,174 @@
-# CodeAstra India 2026 — Round 2 submission (Team Picka)
+# CodeAstra India 2026, Round 3 submission (Team Picka)
 
-Team leader: Nikhil V · Member: Vaishnavi D N S · Product: **BriefReady**
+Team leader: Nikhil V. Member: Vaishnavi D N S. Product: **BriefReady**.
 
-## Links
+This page has one section for each item on the Round 3 list. The Round 2 version is in
+[SUBMISSION_ROUND2.md](SUBMISSION_ROUND2.md).
 
-| Item | Link |
-| --- | --- |
-| Working project | https://briefready-bice.vercel.app |
-| Source code | https://github.com/Nikhi00718/briefready |
-| Updated project PDF | `BriefReady_TeamPicka_Round2.pdf` (in the repo under `docs/`) |
+## 1. Final working project link
 
-Both links open without sign-in. Briefs are stored in the visitor's own browser, so each judge starts with
-an empty board and the one-click examples.
+https://briefready-bice.vercel.app
 
-**Two-minute path for judges:**
-1. Open the link, click *Bakery website*, then *Review message*. Look at Confirmed / Unclear / Missing and the highlighted message.
-2. *Questions* → *Share 5 questions* → *Preview client page*. Tap the answers, then *Prepare my answers*.
-3. Open the reply link → *Apply to the brief*. Readiness goes from 3/14 to 8/15.
-4. Open the *Quote* tab: ₹18k – ₹70.2k from the message, ₹28.5k – ₹44k after the answers.
-5. *Export* → *Copy*.
+No account and no sign in. Press **Open the demo workspace** to start with three sample jobs, or follow the
+3 minute tour on the start page. Samples are included for text, a Tanglish message and a screenshot.
 
-**Five more minutes (the rest of the job):**
-1. Start from the sample *A clear request*.
-2. *Brief* → *Send for client sign-off* → *Preview client page* → sign → open the reply link → *Record signature*.
-3. *Scope changes* → paste "Can you also add 2 more pages and an online store? Small change only." → *Make a change order* (₹16,000, +4 working days).
-4. *Payment*: tick the delivered items, then create the invoice. The client page shows *Pay with UPI* and a QR code.
-5. Start another brief with the same client name to see **client memory**.
+## 2. Final source code repository
 
-## 1. List of completed features
+https://github.com/Nikhi00718/briefready
 
-Central workflow (the scored part):
-1. Paste a vague request (or a WhatsApp chat export) → draft brief in under a second, in the browser.
-2. **Confirmed requirements**, each with the client's exact words as a receipt (**Quote Lock**).
-3. **Unclear wording** with what each phrase could mean (**Vagueness Lens**, English + Hinglish).
-4. **Missing decisions** from a per-project-type checklist (**Gap Map**: website, app, design, custom; 12–15 decisions each, including payment terms and "when it counts as done").
-5. **Original request quoted** in the brief, with highlights linking each phrase to its item.
-6. **Deliverables checklist**, one action per line, each traced to a quote or an answer.
-7. **Questions for the client**: one plain question per open decision, quoting the client's words, with tap options, "Not sure" and "Other"; at most 5 per round.
-8. **Edit everything**: items, questions, deliverables, scope fence, title, notes, and the whole document as free text.
-9. **Copy and export**: Markdown, plain text, WhatsApp text, `.md` download, print to PDF; personal details masked by default.
+The Round 2 version is kept under the tag `round2-submission`.
 
-Agent features:
+## 3. Final product PDF
 
-10. **Clarify Agent v2** rounds: approve → share a one-tap answer link (no login) → client answers → reply link applied → follow-up decisions added or pruned → next round.
-    - Max 5 questions × 3 rounds, Stop/Resume.
-    - Answers are **classified before they are applied**: clear, "not sure" (the agent proposes a standard term instead), vague, or contradicting the message. Conflicts and vague answers get repair questions first.
-    - Stops at **quote-ready**, never repeats a question's wording, and explains why each question ranks where it does.
-11. **AgentBench**: 12 messages and 17 simulated clients with hidden true answers, dev + held-out (`npm run agentbench`).
-    - Wrong decisions: 3 → 0.
-    - "Not sure" recorded as decided: 19 → 0.
-    - Quote-ready: 70.6% → 82.4%.
-12. **Question Critic** (jargon, double questions, length, leading wording) and **Number Guard** (numbers must match their quote).
+`docs/BriefReady_TeamPicka_Round3.pdf`, 12 pages.
 
-Pricing, agreement and payment:
+## 4. Complete list of features
 
-13. **Live Rupee Quote** from the freelancer's own rates.
-    - A range while decisions are open, narrowing with each answer.
-    - Budget fit (fits / may exceed / over).
-    - Questions ranked by the rupees their answer removes from the range (expected value of perfect information).
-    - A quote message to copy or send on WhatsApp.
-14. **Client sign-off**: the client signs the exact agreement text in one tap.
-    - The text's SHA-256 fingerprint must match on the way back.
-    - One-time code, 14-day expiry and withdraw.
-    - "Changes since signed" is listed.
-15. **Change orders**: Scope Guard finds new work in a later "small change" message and prices it from the rate card.
-    - **Extra working days** come from the freelancer's day rate.
-    - The client approves price and time in one tap.
-    - The work joins the brief and the quote.
-16. **Version history** of the agreement text, with the signed version marked and a line diff.
-17. **Delivery to payment**:
-    - the client accepts the delivery list;
-    - the invoice is built from approved records (signed price + change orders − advance, + GST);
-    - the client invoice page has a **UPI pay link and QR code**;
-    - **MSMED Act** terms for Udyam-registered freelancers: 45-day cap, days late and an interest estimate;
-    - an evidence pack.
-18. **Waiting-on board** across briefs: answers, signatures, change orders, delivery, payment. One gentle reminder per item after a few quiet days, with the same link, sent by the freelancer.
-19. **Client memory**: a returning client is recognised from earlier briefs.
-    - It shows what they confirmed before (payment terms, rounds of changes, content…) with receipts, and how they paid.
-    - Remembered terms become proposals, asked as "Last time we agreed … Same for this project?" in one tap.
+**Reading the client**
+1. Paste a message or a WhatsApp chat export.
+2. Add a voice note. Every word keeps its time. (Round 3)
+3. Add a screenshot. It is read on the device, in English and nine Indian languages. (Round 3)
+4. Understand clients who mix English with Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati or Punjabi. (Round 3)
+5. Detect the kind of project: website, app, design or custom.
 
-Trust features:
+**The brief**
 
-20. **Privacy Shield**: phones, emails, UPI IDs, links and ID numbers masked in exports and before AI.
-21. **Prompt-injection guard**: instruction-like text is treated as data, struck through and reported.
-22. **Link security** for answer, reply, sign-off and invoice links: URL fragment only, caps, strict validation, nonce, expiry, fingerprints.
-23. **Agent Trace**, **Decision Log**, **Risk Radar** ("unlimited revisions", "pay after launch"), **"What I understood"** message, **Build Handoff** export.
-24. **Optional AI second read** (Gemini / Anthropic / OpenAI-compatible via server env); every proposal passes Quote Lock. Off on the public demo (no key), and the UI says so.
-25. Installable web app that works offline after the first visit; responsive down to phone width.
+6. Confirmed requirements, each with the client's exact words (Quote Lock).
+7. Unclear wording, with what it could mean (Vagueness Lens).
+8. Missing decisions, 12 to 15 for each kind of project (Gap Map).
+9. What the client does not want, listed as not included in the agreement. (Round 3)
+10. Warnings for risky phrases such as "unlimited revisions" (Risk Radar).
+11. Deliverables checklist, readiness score and a record of how everything was worked out.
+12. Edit anything. Copy as Markdown, plain text or WhatsApp. Download or print.
 
-**Quality evidence:**
-- 237 automated tests (unit, behaviour, security, BriefBench, AgentBench).
-- BriefBench: quote precision 100%, number fidelity 100%, gap recall 93.7% (88.2% held-out), false flags 3.2%.
-- No console or CSP errors on the live site.
+**Asking the client**
 
-## 2. Technology and implementation details
+13. At most five questions in a round and three rounds, ranked by how much each answer is worth.
+14. One tap answer page with no login.
+15. Understands "not sure", vague answers and answers that contradict the message.
+16. Client pages in Hindi, Tamil, Kannada, Telugu, Marathi and Bengali. (Round 3)
+17. Answers, signatures and approvals come back by themselves, encrypted. (Round 3)
 
-- **Language and frameworks**: TypeScript (strict), React 19, Vite 8; Vitest for tests; GitHub Actions CI (typecheck, tests, build, `npm audit`).
-  - Runtime libraries: react, react-dom, a font package, and `qrcode-generator` (MIT, loaded only on the invoice page).
-- **Architecture**: a pure TypeScript domain engine (`src/engine`, no DOM or network) is the product.
-  - The React UI calls only the engine's public API, and storage sits behind a `BriefStore` interface. Dependencies point inward.
-  - The AI is a provider-agnostic server handler.
-  - Details: `docs/ARCHITECTURE.md`, ADRs 0001–0012.
-- **Engine pipeline**: clean input → Privacy Shield → project-type detection → Vagueness Lens + Risk Radar → rule extraction with exact character spans → Gap Map slot states → question drafting, valuation and ranking → deliverables and scope fence → trace.
-- **Question value (agent v2)**: impact × expected information gain × follow-ups, plus 2·log₂(1 + rupees/1000).
-  - The rupees are the expected narrowing of the quote range by the answer.
-  - Answers are classified before they are applied.
-  - Details: `docs/AGENT.md`, `docs/QUOTE.md`.
-- **Links**: JSON → deflate-raw → base64url in the URL fragment (`#/a/`, `#/r/`, `#/s/`, `#/k/`, `#/i/`), with size caps and field-level validation.
-  - Sign-off and invoice texts carry a SHA-256 fingerprint (a FIPS 180-4 implementation, tested against Node's crypto).
-- **Payment**: the standard `upi://pay` deep link and QR; no gateway, and no money through our code.
-- **Hosting and security**: Vercel static hosting + one Node function.
-  - CSP `script-src 'self'` and `style-src 'self'`, `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, HSTS.
-  - No `innerHTML` anywhere (tested).
-  - AI endpoint: POST/JSON only, size cap, rate limit, timeout; the key stays on the server.
-  - Threat model T1–T20: `docs/SECURITY.md`.
-- **Research basis**: fourteen papers read in full, with design decisions recorded (`docs/research/`).
+**Price, agreement and payment**
 
-## 3. Changes made to the original plan
+18. Live Rupee Quote from the freelancer's own rates, with a budget check.
+19. Client signature on one exact text, identified by its fingerprint.
+20. Change orders with price and extra working days for "small changes".
+21. Version history, compared with the signed text.
+22. Delivery acceptance, invoice, UPI pay link and QR code.
+23. MSMED Act terms, interest estimate and an evidence pack.
+24. Waiting board with one polite reminder for each item.
+25. Client memory, with "Same as last time?" questions.
 
-Summary (full table with reasons in `docs/CHANGES.md`, rows 1–24):
-1. **Engine:** moved from a Python server to TypeScript in the browser. There is no server to fail during judging, and it is private by default.
-2. **AI:** rules first, AI optional and gated. The literature shows LLM citations and "missing info" lists are unreliable.
-3. **Question ranking:** made exact (expected information gain). Agent v2 adds answer understanding, the rupee value of each question and AgentBench.
-4. **Question Critic, basic Scope Guard, Risk Radar and Build Handoff:** pulled forward into Round 2.
-5. **Answer and sign-off links:** they carry the data in the URL fragment instead of a server database.
-6. **Round 3 improvement 1 built early:** sign-off by fingerprint, change orders priced from the rate card with extra days, version history.
-7. **Round 3 improvement 2, the local part, built early:** one reminder per item and a waiting-on board. Gmail sending and the encrypted relay stay in Round 3.
-8. **Added:** the Live Rupee Quote, delivery → UPI invoice with MSMED Act terms, client memory, WhatsApp chat import, the "what I understood" message and offline install.
-9. **Voice notes and screenshots:** still Round 3.
+**Trust and everyday use**
 
-## 4. Three major improvements for Round 3
+26. Optional AI second read. Every suggestion is checked against the client's words. (Live since Round 3)
+27. Instructions hidden in a message are treated as text and never obeyed.
+28. Phone numbers, emails, UPI IDs and ID numbers are masked. A cover tool hides faces and names in screenshots. (Cover tool: Round 3)
+29. A passkey (fingerprint, face or PIN) approves the exact text of every email. (Round 3)
+30. The same briefs on phone and laptop, encrypted before upload. (Round 3)
+31. Opens and reviews text offline after the first visit. Can be installed as an app.
+32. Demo workspace, sample screenshot and a guided tour. (Round 3)
 
-(Details in the PDF and `docs/ROUND3.md`.)
-1. **Hands-free sending and an answer relay**:
-   - send-only Gmail where every email needs the freelancer's passkey on that exact text;
-   - an end-to-end encrypted relay, so answers, signatures and acceptances arrive automatically;
-   - the waiting board and client memory synced across devices.
-2. **Voice notes and chat screenshots as input**: Hinglish transcription with timestamped receipts ("0:42 in the voice note") and OCR with face and phone redaction. Quote Lock's "no receipt, no fact" rule is kept for audio and images.
-3. **Client pages in Indian languages**: the client answers, signs, approves and pays in Hindi, Tamil, Kannada, Telugu, Marathi or Bengali. Answers map back to the same decisions, and the agreement shows both languages; the client signs the version they read.
+## 5. Technical architecture and implementation summary
+
+BriefReady is one engine with everything else around it. The engine is plain TypeScript with no screen, storage or
+server code, so the same engine runs in the browser and in the tests.
+
+**How a message becomes a brief.** The text is checked for personal details and for its language. Rules then
+find requirements, and every requirement is created from an exact piece of the client's message. A checklist for that
+kind of project shows what is missing. The agent drafts one plain question for each open decision and ranks them.
+Answers are understood before they are applied.
+
+**Voice and images.** Each word of a voice note or screenshot keeps its position in the text, and its time or its
+place on the image. One rule then covers typing, speech and images: no exact quote, no requirement.
+
+**The AI's role.** The rules produce the whole brief without AI. The AI second read can only suggest. Each suggestion
+must quote the client exactly, its numbers must match, it must be about the right topic, it must not be something the
+client ruled out, and it must not come from a hidden instruction. Anything else is shown as blocked.
+
+**Encryption.** Client replies and synced briefs are encrypted in the browser with AES 256 GCM. The keys travel in the
+part of the link that browsers never send to a server. The server stores only encrypted data, for 14 days (replies)
+or 90 days (sync).
+
+**Stack.** TypeScript, React 19, Vite 8, Vitest, Vercel hosting and functions, Upstash Redis, Groq (Whisper large v3
+turbo for speech, gpt oss 120b for the optional AI read) and Tesseract.js in the browser. GitHub Actions runs type
+checks, tests, the build and a dependency audit.
+
+**Security.** 26 threats are written down with their controls. Strict content security policy, size and rate limits,
+one time codes, expiry on links, and keys kept on the server.
+
+More detail: [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md) and 15 decision records in [adr](adr).
+
+## 6. Improvements completed after Round 2
+
+These were built after the Round 2 submission, between 9 and 13 December.
+
+**The three we named**
+
+1. **Hands free sending.**
+   Answers, signatures, change orders and delivery acceptance now arrive by themselves, encrypted. Briefs, the waiting
+   board and client memory sync across devices. Every email needs a passkey on its exact text.
+   *Changed:* we planned to send straight from Gmail. That code is written but switched off, because Google reviews
+   apps that send mail and until then every user sees a warning. The approved email opens in the user's own mail app.
+2. **Voice notes and screenshots as input.**
+   A requirement from a voice note plays the second the client said it. One from a screenshot shows the words outlined.
+   Phone numbers and emails are covered automatically.
+   *Changed:* we use a speech service instead of our own server, we read screenshots on the device instead of on a
+   server, and faces are covered by hand with a cover tool.
+3. **Client pages in Indian languages.**
+   Questions, agreements, change orders, delivery notes and invoices in six languages, with the English next to it and
+   one signature over both. We also taught the app to read nine Indian languages mixed with English.
+
+**Other improvements**
+
+* "No blog please" is no longer read as a request for a blog.
+* Plain amounts such as "budget 5000", amounts in words, and ranges are understood.
+* A hidden instruction can no longer get a false budget into the brief through the AI.
+* Agreements read better, and risky wording is never shown as agreed.
+* After signing, the agreed price replaces the estimate.
+* Demo workspace, sample screenshot, guided tour and a cleaner phone layout.
+
+Every change from the original plan, with the reason, is in [CHANGES.md](CHANGES.md).
+
+## 7. Testing details
+
+**Automated:** 439 tests, all passing. They cover the engine, the agent, links, security, languages, the encrypted
+relay, sync, passkeys, voice notes, screenshots and the demo.
+
+**Benchmarks**
+
+| Benchmark | Size | Result |
+| --- | --- | --- |
+| BriefBench | 30 messages | Quotes exact 100%. Open decisions found 95.1%. False flags 1.6%. On 14 new messages, first try: 97.0% and 1.7%, with 1 of 8 ruled out features wrongly confirmed, since fixed |
+| LangBench | 39 messages in 9 language mixes | 18 new messages, first try: 87.3% understood. After fixes: 99.3% of all 39 |
+| MediaBench | 12 voice and screenshot cases | Every quote leads back to its time or place. Open decisions found 95.9%. False flags 3.7% |
+| AgentBench | 17 simulated clients | 0 wrong decisions. 95.2% correct. 82.4% ready to quote |
+
+**By hand on the live site:** questions, reply, review and apply; sync to a cleared browser; a voice note; a
+screenshot; passkey approval in Microsoft Edge with a virtual security device; and opening the app with the network off.
+Signature, change order and delivery acceptance through the relay were checked on a local copy.
+
+**What is not tested yet**
+
+* The benchmark messages were written by us, not collected from clients.
+* Voice was tested with a computer generated English voice. Accuracy on real Hinglish or Tanglish speech is not measured.
+* Translations and language word lists have not been checked by native speakers.
+* We have not run user tests with freelancers yet.
+
+More detail: [TESTING.md](TESTING.md) and the result files in [bench](../bench).
+
+## 8. Product roadmap and future development plan
+
+**Next 30 days: prove it with real people.** Five freelancers on live jobs, with a target of under 5 minutes from
+message to questions sent. 40 real client messages shared with permission. Native speakers review every language.
+Voice accuracy measured on real Hinglish and Tanglish notes.
+
+**1 to 3 months: finish what changed.** Google's review, then sending from Gmail. Client pages in Malayalam, Gujarati
+and Punjabi. Automatic face covering on the device. Questions and reminders through WhatsApp Business after approval.
+
+**3 to 6 months: from a tool to a business.** Shared briefs for small teams. Rate insights from people who choose to
+share. UPI payment status matched to the invoice. Price books for photography, video, events and tuition.
+
+**How it can earn.** Free for a few active briefs, and a low monthly plan for unlimited briefs, sync, voice notes and
+evidence packs. We will test the price with the first 20 freelancers.
