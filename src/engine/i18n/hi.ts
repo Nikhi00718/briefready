@@ -147,6 +147,7 @@ export const HI: Catalog = {
     'doc.clientAnswerQ': '(आपका जवाब, राउंड {n} ({q}))',
     'doc.clientSaid': '(आपका जवाब: {quote})',
     'doc.addedByYou': '(मैंने जोड़ा)',
+    'doc.leftOut': '(आपके कहने पर शामिल नहीं: {quote})',
     'doc.assumption': '(मान लिया गया — आपसे पुष्टि बाकी)',
     'doc.days': '{n} कामकाजी दिन',
     'doc.day': '1 कामकाजी दिन',

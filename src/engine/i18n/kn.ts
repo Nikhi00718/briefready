@@ -147,6 +147,7 @@ export const KN: Catalog = {
     'doc.clientAnswerQ': '(ನಿಮ್ಮ ಉತ್ತರ, ಸುತ್ತು {n} ({q}))',
     'doc.clientSaid': '(ನಿಮ್ಮ ಉತ್ತರ: {quote})',
     'doc.addedByYou': '(ನಾನು ಸೇರಿಸಿದ್ದು)',
+    'doc.leftOut': '(ನೀವು ಹೇಳಿದಂತೆ ಸೇರಿಸಿಲ್ಲ: {quote})',
     'doc.assumption': '(ಊಹೆ — ನಿಮ್ಮೊಂದಿಗೆ ಖಚಿತಪಡಿಸಬೇಕು)',
     'doc.days': '{n} ಕೆಲಸದ ದಿನಗಳು',
     'doc.day': '1 ಕೆಲಸದ ದಿನ',

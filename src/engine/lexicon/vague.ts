@@ -98,7 +98,7 @@ export const VAGUE: VagueEntry[] = [
   {
     id: 'size-like-big-app',
     category: 'size',
-    pattern: String.raw`like (?:amazon|flipkart|zomato|swiggy|uber|ola|instagram|facebook|whatsapp|airbnb|netflix|myntra|meesho|zepto|blinkit|paytm|phonepe|youtube|linkedin)`,
+    pattern: String.raw`like (?:amazon|flipkart|zomato|swiggy|uber|ola|instagram|facebook|whatsapp|airbnb|netflix|myntra|meesho|zepto|blinkit|paytm|phonepe|youtube|linkedin)|(?:amazon|flipkart|zomato|swiggy|uber|ola|instagram|facebook|airbnb|netflix|myntra|meesho|zepto|blinkit|paytm|phonepe|youtube|linkedin)(?:[- ](?:like|type|style)| (?:jaisa|jaisi|jaise))`,
     slot: 'features',
     readings: ['Same look and feel only', 'The same core features only', 'Everything it does (a much larger budget)'],
     why: '"Like <big app>" can mean the look, one feature, or years of engineering.',

@@ -191,7 +191,7 @@ export function questionsMessageFor(payload: QuestionPayload, link: string, cat:
 
 // ── documents ─────────────────────────────────────────────────────────────
 
-const RECEIPTS: Key[] = ['doc.proposal', 'doc.memory', 'doc.addedByMe', 'doc.addedByYou', 'doc.yourAnswer', 'doc.clientAnswerQ', 'doc.clientAnswer', 'doc.clientSaid', 'doc.coReceipt', 'doc.dNotYet', 'doc.assumption'];
+const RECEIPTS: Key[] = ['doc.leftOut', 'doc.proposal', 'doc.memory', 'doc.addedByMe', 'doc.addedByYou', 'doc.yourAnswer', 'doc.clientAnswerQ', 'doc.clientAnswer', 'doc.clientSaid', 'doc.coReceipt', 'doc.dNotYet', 'doc.assumption'];
 
 /** "4 working days", "1 working day", "2.5 working days". */
 function days(cat: Catalog, s: string): string {

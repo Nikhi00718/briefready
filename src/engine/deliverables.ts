@@ -59,8 +59,11 @@ export function buildDeliverables(tpl: ProjectTemplate, brief: Brief, slots: Slo
 export function buildScopeFence(tpl: ProjectTemplate, brief: Brief, deliverables: Deliverable[]): string[] {
   const keys = new Set(brief.featureKeys);
   for (const i of brief.items) if (i.key) keys.add(i.key);
-  return tpl.scopeFence
+  // First what the client ruled out, in their words, then the usual limits for this kind of project.
+  const ruledOut = (brief.notWanted ?? []).filter((n) => !keys.has(n.key)).map((n) => `${n.label} (left out, as you asked: “${n.quote.text.slice(0, 80)}”)`);
+  const usual = tpl.scopeFence
     .filter((f) => !(f.unlessKeys ?? []).some((k) => keys.has(k)))
     .filter((f) => !f.unlessDeliverable || !deliverables.some((d) => f.unlessDeliverable!.test(d.text)))
     .map((f) => f.text);
+  return [...ruledOut, ...usual];
 }

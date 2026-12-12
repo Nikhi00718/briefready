@@ -1,4 +1,5 @@
 // Project type detection (FR-2). Keyword scoring; the user can always override.
+import { isNegated } from './negation';
 import type { ProjectType } from './types';
 
 const SIGNALS: Record<Exclude<ProjectType, 'custom'>, [RegExp, number][]> = {
@@ -13,7 +14,7 @@ const SIGNALS: Record<Exclude<ProjectType, 'custom'>, [RegExp, number][]> = {
     [/\b(?:app)\b/gi, 1],
   ],
   design: [
-    [/\b(?:logos?|posters?|banners?|brochures?|flyers?|visiting cards?|business cards?|menu cards?|thumbnails?|packaging|branding|brand kit|invitations?|social media posts?|instagram posts?)\b/gi, 3],
+    [/\b(?:logos?|posters?|banners?|brochures?|flyers?|visiting cards?|business cards?|menu cards?|thumbnails?|packaging|branding|brand kit|invitations?|wedding cards?|reels? covers?|social media posts?|instagram posts?|(?:card|label|menu|poster|t-?shirt|invite) designs?)\b/gi, 3],
     [/\b(?:graphic design|designer|illustrations?|mockups?|canva|photoshop|illustrator)\b/gi, 2],
   ],
 };
@@ -23,7 +24,10 @@ export function detectProjectType(text: string): ProjectType {
   let bestScore = 0;
   for (const [type, signals] of Object.entries(SIGNALS) as [ProjectType, [RegExp, number][]][]) {
     let score = 0;
-    for (const [re, w] of signals) score += (text.match(re)?.length ?? 0) * w;
+    for (const [re, w] of signals) {
+      // "We don't need an app, only a website" is not a request for an app.
+      for (const m of text.matchAll(re)) if (!isNegated(text, { start: m.index!, end: m.index! + m[0].length })) score += w;
+    }
     if (score > bestScore) {
       best = type;
       bestScore = score;

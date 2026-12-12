@@ -147,6 +147,7 @@ export const TA: Catalog = {
     'doc.clientAnswerQ': '(உங்கள் பதில், சுற்று {n} ({q}))',
     'doc.clientSaid': '(உங்கள் பதில்: {quote})',
     'doc.addedByYou': '(நான் சேர்த்தது)',
+    'doc.leftOut': '(நீங்கள் கேட்டபடி சேர்க்கப்படவில்லை: {quote})',
     'doc.assumption': '(அனுமானம் — உங்களிடம் உறுதிசெய்ய வேண்டும்)',
     'doc.days': '{n} வேலை நாட்கள்',
     'doc.day': '1 வேலை நாள்',

@@ -147,6 +147,7 @@ export const MR: Catalog = {
     'doc.clientAnswerQ': '(तुमचे उत्तर, फेरी {n} ({q}))',
     'doc.clientSaid': '(तुमचे उत्तर: {quote})',
     'doc.addedByYou': '(मी जोडले)',
+    'doc.leftOut': '(तुम्ही सांगितल्याप्रमाणे समाविष्ट नाही: {quote})',
     'doc.assumption': '(गृहीत — तुमच्याकडून पुष्टी बाकी)',
     'doc.days': '{n} कामाचे दिवस',
     'doc.day': '1 कामाचा दिवस',

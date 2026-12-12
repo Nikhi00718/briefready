@@ -714,3 +714,8 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .tour-reopen { margin: 0 0 0.5rem; }
 .tour-demo { margin: 0.75rem 0 0; }
 .tour-demo .btn { margin-left: 0.25rem; }
+
+/* Features the client ruled out */
+.ruled-out { margin-bottom: 0.75rem; }
+.ruled-out ul { margin: 0.35rem 0; padding-left: 1.2rem; }
+.ruled-out .receipt-note { display: inline; }

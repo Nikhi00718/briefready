@@ -3,16 +3,18 @@
 // citing fails; evidence must come with the fact).
 import { CHOICE_TERMS, DESIGN_ITEMS, FEATURES, PAYMENT_METHODS, PLATFORMS, type FeatureEntry } from './lexicon/features';
 import { compile, INJECTION } from './lexicon/vague';
-import { findCounts, findDates, findDurations, findMoney } from './numbers';
+import { isNegated } from './negation';
+import { findBudgets, findCounts, findDates, findDurations } from './numbers';
 import type { ProjectTemplate, SlotTemplate } from './projects/types';
 import { capitalise, clauses, matchAll, overlaps, sentences, uid, type Segment } from './text';
-import type { BriefItem, PrivacyHit, Span, VagueHit } from './types';
+import type { BriefItem, NotWanted, PrivacyHit, Span, VagueHit } from './types';
 import type { RiskHit } from './vagueness';
 
 export interface ExtractResult {
   items: BriefItem[];
   activated: string[];
   featureKeys: string[];
+  notWanted: NotWanted[];
   injection?: { text: string; span: Span };
 }
 
@@ -24,6 +26,7 @@ interface Ctx {
   items: BriefItem[];
   activated: Set<string>;
   featureKeys: Set<string>;
+  notWanted: NotWanted[];
 }
 
 function quoteOf(text: string, span: Span) {
@@ -61,22 +64,28 @@ function short(s: string, n = 70): string {
 // ── extractors ─────────────────────────────────────────────────────────────
 
 const GOAL_NOUNS = String.raw`website|web ?site|site|web ?page|landing page|online store|online shop|app|application|mobile app|logo|poster|brochure|menu card|banner|flyer|branding|visiting cards?|business cards?|social media posts?|tool|dashboard|system|software|portal|platform`;
+const BUSINESS = String.raw`bakery|shop|store|showroom|restaurant|cafe|café|clinic|salon|parlou?r|gym|school|classes|coaching|tuition(?: centre| center| classes)?|boutique|business|startup|company|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|medical|ngo|academy|dukaan|dukan|garage|farm|dairy|photography`;
 const GOAL_RES = [
   new RegExp(String.raw`\b(?:${GOAL_NOUNS})\s+for\s+(?:my|our|a|an|the|mera|hamara|meri)?\s*([a-z][\w&' -]{1,40}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bwith\b|\bthat\b|\bwhich\b|\bso\b|\bwhere\b|\bto\b|\bin\b|\bjo\b|\bke\b))`, 'gi'),
   // "a portfolio website", "an ecommerce app" (adjectives such as "modern" are not a purpose).
   new RegExp(
-    String.raw`\b(?:a|an|my|our)\s+((?!(?:simple|basic|small|new|good|nice|modern|premium|cool|sleek|quick|proper|professional|beautiful|attractive|full|complete|mobile|web|online|single|one|landing|static|dynamic|custom|great|best)\b)[a-z][\w-]{2,20}(?:\s(?!(?:website|site|app)\b)[a-z][\w-]{2,20})?)\s+(?:website|web ?site|site|app|application)\b`,
+    String.raw`\b(?:a|an|my|our)\s+((?!(?:existing|current|old|own|simple|basic|small|new|good|nice|modern|premium|cool|sleek|quick|proper|professional|beautiful|attractive|full|complete|mobile|web|online|single|one|landing|static|dynamic|custom|great|best)\b)[a-z][\w-]{2,20}(?:\s(?!(?:website|site|app)\b)[a-z][\w-]{2,20})?)\s+(?:website|web ?site|site|app|application)\b`,
     'gi',
   ),
   new RegExp(String.raw`\b(?:i|we)\s+(?:run|own|have|manage|started|opened)\s+(?:a|an)\s+(?:small\s+|new\s+)?([a-z][\w&' -]{1,30}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bin\b|\bnear\b|\bcalled\b))`, 'gi'),
   new RegExp(String.raw`\b(?:my|our|mera|meri|hamara|hamari)\s+((?:\w+\s)?(?:bakery|shop|store|restaurant|cafe|café|clinic|salon|gym|school|coaching(?: centre| center| classes)?|boutique|business|startup|company|brand|firm|agency|hotel|studio|kitchen|dhaba|hospital|pharmacy|ngo|academy|cloud kitchen|dukaan|dukan))\b`, 'gi'),
+  // "restaurant ke liye", "apni saree dukaan ke liye"
+  new RegExp(String.raw`(?<![\w])(?:(?:apni|apne|apna|mere|meri|mera|hamare|hamari|ek)\s+)?((?:(?!(?:chahiye|website|app|site|apni|apne|mere|meri|hamare|ek|ki|ke|ka)\b)[a-z]+\s)?(?:${BUSINESS}))\s+(?:ke|k|kay)\s+(?:liye|lie)\b`, 'gi'),
+  // "I am a photographer", "We are a small gym in Mysuru"
+  new RegExp(String.raw`\b(?:i am|i['’]m|we are|we['’]re)\s+(?:a|an)\s+(?:small\s+|new\s+)?([a-z][\w&' -]{2,30}?)(?=\s*(?:[,.!?;:\n]|$|\band\b|\bin\b|\bfrom\b|\bat\b|\bbased\b|\bwho\b|\blooking\b))`, 'gi'),
 ];
 
 function extractGoal(ctx: Ctx, slot: SlotTemplate) {
   for (const re of GOAL_RES) {
     for (const { match, span } of matchAll(ctx.text, re)) {
       const entity = match[1].trim().replace(/\s+/g, ' ');
-      if (!entity || /^(it|this|that|me|us|you|them|free|now)$/i.test(entity)) continue;
+      if (!entity || /^(it|this|that|me|us|you|them|free|now|team|group|bit|big|little|new|looking|existing|current|old)$/i.test(entity)) continue;
+      if (isNegated(ctx.text, span)) continue;
       const noun = ctx.tpl.noun === 'project' ? '' : ` ${ctx.tpl.noun}`;
       const label = re === GOAL_RES[0] || re === GOAL_RES[1] ? `${capitalise(entity)}${noun}` : `For: ${entity}`;
       if (add(ctx, slot.id, label, span, { key: 'goal' })) return;
@@ -114,6 +123,15 @@ function extractLexicon(ctx: Ctx, slot: SlotTemplate, entries: FeatureEntry[], l
     for (const m of ctx.text.matchAll(re)) {
       const span = { start: m.index!, end: m.index! + m[0].length };
       if (ctx.exclude.some((x) => overlaps(x, span))) continue;
+      // "We have a logo", "logo we have", "logo hai already": theirs to send, not work to do.
+      if (e.key === 'd-logo' && (/\b(?:have|got) (?:a |an |the |our |my )?$/i.test(ctx.text.slice(Math.max(0, span.start - 16), span.start)) || /^\s*(?:(?:we|i) (?:already )?have|(?:hai )?already|pehle se hai)\b/i.test(ctx.text.slice(span.end, span.end + 20)))) continue;
+      if (isNegated(ctx.text, span)) {
+        if (!ctx.notWanted.some((n) => n.key === e.key)) {
+          const c = clauseAt(ctx, span.start);
+          ctx.notWanted.push({ label: `${labelPrefix}${e.label}`, key: e.key, quote: quoteOf(ctx.text, c ? c.span : span) });
+        }
+        continue;
+      }
       const item = add(ctx, slot.id, `${labelPrefix}${e.label}`, span, { key: e.key });
       if (item) {
         ctx.featureKeys.add(e.key);
@@ -174,14 +192,24 @@ function extractDeadline(ctx: Ctx, slot: SlotTemplate) {
   for (const q of findDurations(ctx.text)) {
     const before = ctx.text.slice(Math.max(0, q.span.start - 40), q.span.start);
     const after = ctx.text.slice(q.span.end, q.span.end + 12);
-    if (!TIME_CUE.test(before) && !/^\s*(?:tak|mein|me|ke andar)\b/i.test(after)) continue;
     if (/\b(?:support|maintenance|warranty|bug fix(?:es)?)\b/i.test(before + after)) continue;
+    if (!TIME_CUE.test(before) && !/^\s*(?:tak|mein|me|ke andar)\b/i.test(after)) {
+      // "2 months." on its own is probably the deadline, but the client did not say so: ask.
+      if (isWhole(ctx, q.span)) add(ctx, slot.id, `Deadline? "${q.text}"`, q.span, { status: 'unclear', readings: [`Ready within ${q.text}`, 'Something else'] });
+      continue;
+    }
     if (q.approx === 'around') {
       add(ctx, slot.id, `Deadline: about ${q.text}`, widen(ctx.text, q.span), { status: 'unclear', readings: ['Exactly that', 'A little later is fine', 'It is a hard deadline'] });
     } else {
       add(ctx, slot.id, `Deadline: ${q.approx === 'upper' ? 'within ' : ''}${q.text}`, widen(ctx.text, q.span));
     }
   }
+}
+
+/** Is this span a sentence or clause of its own ("2 months.", "15k only")? */
+function isWhole(ctx: Ctx, span: Span): boolean {
+  const rest = (c: Segment) => (ctx.text.slice(c.span.start, span.start) + ctx.text.slice(span.end, c.span.end)).replace(/\b(?:only|max|rs|please|pls|time|hai)\b|[^\p{L}\p{N}]/giu, '');
+  return ctx.sents.some((s) => [s, ...clauses(ctx.text, s)].some((c) => c.span.start <= span.start && c.span.end >= span.end && rest(c) === ''));
 }
 
 const HEDGE_BEFORE = /(?:around|approx\.?|approximately|about|roughly|nearly|close to|~|lagbhag|takriban|almost|under|below|less than|within|upto|up to|max(?:imum)?|not more than|at most|no more than|at least|minimum|min\.?|more than|above|over)\s*$/i;
@@ -194,8 +222,17 @@ function widen(text: string, span: Span): Span {
 }
 
 function extractBudget(ctx: Ctx, slot: SlotTemplate) {
-  for (const q of findMoney(ctx.text)) {
+  for (const q of findBudgets(ctx.text)) {
     const span = widen(ctx.text, q.span);
+    if (q.max !== undefined) {
+      // "20k to 30k" is one budget with two ends, not two budgets.
+      add(ctx, slot.id, `Budget: ${q.text}`, span, { status: 'unclear', readings: ['The higher figure is my limit', 'Closer to the lower figure', 'Depends on what is included'] });
+      continue;
+    }
+    if (q.bare) {
+      if (isWhole(ctx, q.span) && !ctx.items.some((i) => i.slot === slot.id)) add(ctx, slot.id, `Budget? "${q.text}"`, span, { status: 'unclear', readings: [`${q.text} is my full budget`, 'Something else'] });
+      continue;
+    }
     if (q.approx === 'around') {
       add(ctx, slot.id, `Budget: around ${q.text}`, span, {
         status: 'unclear',
@@ -220,6 +257,7 @@ function extractCues(ctx: Ctx, slot: SlotTemplate) {
   const re = new RegExp(slot.cues.source, slot.cues.flags.includes('g') ? slot.cues.flags : slot.cues.flags + 'g');
   for (const { span } of matchAll(ctx.text, re)) {
     if (ctx.exclude.some((x) => overlaps(x, span))) continue;
+    if (isNegated(ctx.text, span)) continue;
     const c = clauseAt(ctx, span.start);
     if (!c) continue;
     if (add(ctx, slot.id, `${slot.label}: ${short(c.text)}`, c.span)) return;
@@ -338,6 +376,7 @@ function addNeedClauses(ctx: Ctx) {
     for (const c of clauses(ctx.text, s)) {
       if (ctx.exclude.some((x) => overlaps(x, c.span))) continue;
       if (ctx.items.some((i) => i.quote && overlaps(i.quote.span, c.span))) continue;
+      if (ctx.notWanted.some((n) => overlaps(n.quote.span, c.span)) || /\b(?:not?|don['’]?t|nahi|nahin|without)\b/i.test(c.text)) continue;
       const m = c.text.match(NEED_RE) ?? c.text.match(HINGLISH_NEED_RE);
       if (!m) continue;
       const rest = m[1].replace(/[.!?]+$/, '').trim();
@@ -392,6 +431,7 @@ export function extractItems(
     items: [],
     activated: new Set(),
     featureKeys: new Set(),
+    notWanted: [],
   };
   // Features first so payments know whether they apply.
   const order = [...tpl.slots].sort((a, b) => (a.extractor === 'features' ? -1 : b.extractor === 'features' ? 1 : 0));
@@ -402,5 +442,5 @@ export function extractItems(
   addRiskItems(ctx, risks);
   addNeedClauses(ctx);
   ctx.items.sort((a, b) => (a.quote?.span.start ?? 0) - (b.quote?.span.start ?? 0));
-  return { items: ctx.items, activated: [...ctx.activated], featureKeys: [...ctx.featureKeys], injection };
+  return { items: ctx.items, activated: [...ctx.activated], featureKeys: [...ctx.featureKeys], notWanted: ctx.notWanted.filter((n) => !ctx.featureKeys.has(n.key)), injection };
 }

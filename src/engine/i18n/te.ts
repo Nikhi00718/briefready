@@ -147,6 +147,7 @@ export const TE: Catalog = {
     'doc.clientAnswerQ': '(మీ జవాబు, రౌండ్ {n} ({q}))',
     'doc.clientSaid': '(మీ జవాబు: {quote})',
     'doc.addedByYou': '(నేను చేర్చినది)',
+    'doc.leftOut': '(మీరు చెప్పినట్లు చేర్చలేదు: {quote})',
     'doc.assumption': '(అంచనా — మీతో ధృవీకరించాలి)',
     'doc.days': '{n} పని దినాలు',
     'doc.day': '1 పని దినం',

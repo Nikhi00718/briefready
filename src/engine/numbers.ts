@@ -29,6 +29,8 @@ const WORD_NUM: Record<string, number> = {
   'couple of': 2,
   three: 3,
   teen: 3,
+  das: 10,
+  pandrah: 15,
   four: 4,
   char: 4,
   five: 5,
@@ -44,7 +46,7 @@ const WORD_NUM: Record<string, number> = {
   twenty: 20,
   thirty: 30,
 };
-const WORD_NUM_RE = '(?:a couple of|couple of|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|ek|teen|paanch|an?)';
+const WORD_NUM_RE = '(?:a couple of|couple of|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|ek|teen|paanch|das|pandrah|(?:do|char)(?=\\s+(?:din|hafte|hafta|mahine|mahina)\\b)|an?)';
 const NUM = String.raw`\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
 
 const MULT: Record<string, number> = {
@@ -105,6 +107,10 @@ const MONTHS = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?
 const DATE_RES: RegExp[] = [
   new RegExp(String.raw`\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:${MONTHS})\b(?:\s+\d{4})?`, 'gi'),
   new RegExp(String.raw`\b(?:${MONTHS})\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4})?`, 'gi'),
+  // "by March end", "before February", "in March" (not "in may" as a verb: the month needs a cue)
+  new RegExp(String.raw`\b(?:by|before|till|until|in)\s+(?:the\s+)?(?:end\s+of\s+|mid[- ])?(?:${MONTHS})(?:[- ]end)?\b(?!\s+\d)`, 'gi'),
+  new RegExp(String.raw`\b(?:${MONTHS})(?:[- ]end\b(?:\s+tak\b)?|\s+(?:ke\s+(?:end|ant)\s+)?tak\b)`, 'gi'),
+  /\b(?:is|agle|iss)\s+(?:mahine|hafte|month|week)(?:\s+ke\s+(?:end|ant|aakhir))?(?:\s+tak)?\b/gi,
   // "12/01" or "12/01/2027" or "12-01-2027"; a bare "2-3" is a range, not a date.
   /\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g,
   /\b\d{1,2}-\d{1,2}-\d{2,4}\b/g,
@@ -140,7 +146,48 @@ function approxAround(text: string, span: Span): Approx {
 
 // Same line only: in a chat or a screenshot, the next line is a new message ("30k\nCustomers should pay…").
 const NOT_MONEY_AFTER = /^[ \t]*(?:followers|users|views|visitors|customers|people|members|downloads|products|items|orders|likes|subscribers|pages|photos|km|kg|sq\.?\s?ft|%)/i;
-const MONEY_CONTEXT = /(?:budget|price|cost|pay|paying|rate|charge|fees?|quote|amount|spend|rs|inr|₹|rupees|paise|kharcha|paisa|bajat)\W*(?:\w+\W+){0,4}$/i;
+const MONEY_CONTEXT = /(?<![a-z])(?:budget|price|cost|pay|paying|rate|charge|fees?|quote|amount|spend|rs|inr|₹|rupees|paise|kharcha|paisa|bajat)\W*(?:\w+\W+){0,4}$/i;
+
+/** Amounts written in words: "pachas hazaar", "thirty thousand", "one lakh". */
+const MONEY_WORDS: Record<string, number> = {
+  one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, five: 5, paanch: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, das: 10, twelve: 12, fifteen: 15, pandrah: 15, twenty: 20, bees: 20, 'twenty five': 25, pachees: 25, pachis: 25, thirty: 30, tees: 30,
+  'thirty five': 35, forty: 40, chalis: 40, chaalis: 40, 'forty five': 45, fifty: 50, pachas: 50, pachaas: 50, sixty: 60, saath: 60, seventy: 70, sattar: 70, eighty: 80, assi: 80, ninety: 90, nabbe: 90,
+};
+const MONEY_WORD_RE = new RegExp(String.raw`(?<![a-z])(${Object.keys(MONEY_WORDS).sort((a, b) => b.length - a.length).join('|')})[\s-]+(thousand|hazaar|hazar|hajar|lakhs?|lacs?|crores?)\b(?:\s*(rupees?|rs\b\.?|inr))?`, 'gi');
+
+/** A plain number is a budget only right after a money word: "budget 5000", "budget is 25000 fixed". */
+const PLAIN_RE = new RegExp(String.raw`(?<![a-z])(?:budget|bajat|price|cost|fees?|pay|quote|spend|kharcha)\b[^\d\n.!?,;]{0,24}?(?<![\d.,])(${NUM})(?![\d,.]*\d)(?!\s*(?:${MULT_RE}|rupees?|rs|inr|bucks|dollars?|usd)\b|\s*\/-|\s*%)`, 'gi');
+const NOT_MONEY_UNIT = /^[ \t]*(?:-|to|or)?[ \t]*\d*[ \t]*(?:days?|weeks?|months?|years?|hours?|din|hafte|mahine|times?|parts?|installments?|st\b|nd\b|rd\b|th\b)/i;
+
+function wordMoney(text: string, anyContext = false): Quantity[] {
+  const out: Quantity[] = [];
+  for (const m of text.matchAll(MONEY_WORD_RE)) {
+    const span = { start: m.index!, end: m.index! + m[0].length };
+    if (NOT_MONEY_AFTER.test(text.slice(span.end, span.end + 20))) continue;
+    if (!anyContext && !m[3] && !MONEY_CONTEXT.test(text.slice(Math.max(0, span.start - 40), span.start))) continue;
+    out.push({ kind: 'money', value: MONEY_WORDS[m[1].toLowerCase()] * (MULT[m[2].toLowerCase()] ?? 1), unit: 'INR', approx: approxAround(text, span), text: m[0], span });
+  }
+  return out;
+}
+
+function plainMoney(text: string): Quantity[] {
+  const out: Quantity[] = [];
+  for (const m of text.matchAll(PLAIN_RE)) {
+    const value = toNumber(m[1]);
+    const end = m.index! + m[0].length;
+    const span = { start: end - m[1].length, end };
+    const after = text.slice(end, end + 20);
+    if (!(value >= 500) || NOT_MONEY_AFTER.test(after) || NOT_MONEY_UNIT.test(after)) continue;
+    out.push({ kind: 'money', value, unit: 'INR', approx: approxAround(text, span), text: m[1], span });
+  }
+  // "3500 budget", "8000 ka budget"
+  for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.,])(${NUM})(?=\s*(?:ka |max )?budget\b)`, 'gi'))) {
+    const span = { start: m.index!, end: m.index! + m[0].length };
+    if (toNumber(m[1]) >= 500) out.push({ kind: 'money', value: toNumber(m[1]), unit: 'INR', approx: approxAround(text, span), text: m[0], span });
+  }
+  return out;
+}
 
 export function findMoney(text: string): Quantity[] {
   const out: Quantity[] = [];
@@ -153,7 +200,8 @@ export function findMoney(text: string): Quantity[] {
     const after = text.slice(end, end + 20);
     if (NOT_MONEY_AFTER.test(after)) continue;
     const before = text.slice(Math.max(0, start - 40), start);
-    const inContext = MONEY_CONTEXT.test(before);
+    // "4k budget", "30k ka budget hai": the money word can also follow the amount.
+    const inContext = MONEY_CONTEXT.test(before) || /^\s*(?:ka |is (?:my |our |the )?|max )?budget\b/i.test(after);
     if (!hasCurrency && !(mult && inContext) && !(mult && /k|lakh|lac|crore|cr/i.test(mult) && inContext)) {
       if (!(mult && /^(k|lakhs?|lacs?|crores?|cr)$/i.test(mult) && inContext)) continue;
     }
@@ -170,6 +218,40 @@ export function findMoney(text: string): Quantity[] {
       text: text.slice(start, end),
       span,
     });
+  }
+  for (const q of [...wordMoney(text), ...plainMoney(text)]) if (!out.some((o) => o.span.start < q.span.end && q.span.start < o.span.end)) out.push(q);
+  return out.sort((a, b) => a.span.start - b.span.start);
+}
+
+/**
+ * Budget mentions: findMoney, with the two ends of a range joined ("20k to 30k", "1-1.5 lakh"), and
+ * amounts with no money word near them marked `bare` ("15k." on its own line).
+ */
+export function findBudgets(text: string): (Quantity & { bare?: boolean })[] {
+  const out: (Quantity & { bare?: boolean })[] = [];
+  for (const q of findMoney(text)) {
+    const prev = out.at(-1);
+    if (prev && prev.max === undefined && q.value > prev.value && /^\s*(?:-|–|to|se)\s*$/i.test(text.slice(prev.span.end, q.span.start))) {
+      out[out.length - 1] = { ...prev, max: q.value, text: text.slice(prev.span.start, q.span.end), span: { start: prev.span.start, end: q.span.end } };
+      continue;
+    }
+    // "1-1.5 lakh": the first number takes the second one's unit.
+    const low = text.slice(Math.max(0, q.span.start - 14), q.span.start).match(new RegExp(String.raw`(?<![\d.,])(${NUM})\s*(?:-|–|to|se)\s*$`, 'i'));
+    const unit = q.text.match(new RegExp(String.raw`(${MULT_RE})\b`, 'i'));
+    if (low && unit) {
+      const lo = toNumber(low[1]) * (MULT[unit[1].toLowerCase()] ?? 1);
+      if (lo < q.value) {
+        const start = q.span.start - low[0].length;
+        out.push({ ...q, value: lo, max: q.value, text: text.slice(start, q.span.end), span: { start, end: q.span.end } });
+        continue;
+      }
+    }
+    out.push(q);
+  }
+  for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.,])(${NUM})\s*(k|thousand|hazaar|hazar|lakhs?|lacs?)\b`, 'gi'))) {
+    const span = { start: m.index!, end: m.index! + m[0].length };
+    if (out.some((o) => o.span.start < span.end && span.start < o.span.end) || NOT_MONEY_AFTER.test(text.slice(span.end, span.end + 20))) continue;
+    out.push({ kind: 'money', value: toNumber(m[1]) * (MULT[m[2].toLowerCase()] ?? 1), unit: 'INR', approx: approxAround(text, span), text: m[0], span, bare: true });
   }
   return out;
 }
@@ -249,6 +331,7 @@ function numericValues(text: string): { value: number; approx: Approx }[] {
   for (const q of [...findMoney(text), ...findDurations(text), ...findCounts(text)]) {
     for (const v of values(q)) out.push({ value: v, approx: q.approx });
   }
+  for (const q of wordMoney(text, true)) out.push({ value: q.value, approx: q.approx });
   for (const q of findBareNumbers(text)) out.push({ value: q.value, approx: approxAround(text, q.span) });
   // Durations also count in their own unit ("2 weeks" backs "2").
   for (const m of text.matchAll(DURATION_RE)) {

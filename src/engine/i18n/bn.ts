@@ -147,6 +147,7 @@ export const BN: Catalog = {
     'doc.clientAnswerQ': '(আপনার উত্তর, রাউন্ড {n} ({q}))',
     'doc.clientSaid': '(আপনার উত্তর: {quote})',
     'doc.addedByYou': '(আমি যোগ করেছি)',
+    'doc.leftOut': '(আপনার কথামতো বাদ রাখা হয়েছে: {quote})',
     'doc.assumption': '(অনুমান — আপনার কাছে নিশ্চিত করা বাকি)',
     'doc.days': '{n} কর্মদিবস',
     'doc.day': '1 কর্মদিবস',

@@ -72,7 +72,7 @@ export const acceptance = (noun: string, options: string[]): SlotTemplate => ({
   impacts: ['scope', 'legal'],
   kind: 'term',
   extractor: 'cues',
-  cues: /\bdone when\b|complete when|final approval|sign[- ]off|accept(?:ance)?|go[- ]live|considered (?:done|complete|finished)/i,
+  cues: /\bdone when\b|complete when|final approval|sign[- ]off|\bacceptance\b|\baccept(?:ed)? (?:when|after|once|the (?:work|design|site|app|final))|go[- ]live|considered (?:done|complete|finished)/i,
   why: 'A clear finish line prevents endless "almost done"; testing is the step most hurt by unclear requests.',
   question: {
     missing: `When will you consider the ${noun} finished?`,

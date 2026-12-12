@@ -86,6 +86,7 @@ export function analyze(input: AnalyzeInput, now = new Date()): Brief {
     questions: [],
     deliverables: [],
     scopeFence: [],
+    ...(ex.notWanted.length ? { notWanted: ex.notWanted } : {}),
     decisions: [],
     trace: [],
     agent: {
@@ -125,6 +126,7 @@ export function analyze(input: AnalyzeInput, now = new Date()): Brief {
   const confirmed = ex.items.filter((i) => i.status === 'confirmed').length;
   const unclear = ex.items.filter((i) => i.status === 'unclear').length;
   trace(brief, 'extract', `Rules found ${confirmed} confirmed item(s) and ${unclear} unclear phrase(s), each tied to the client's words.`, 'info', now);
+  if (ex.notWanted.length) trace(brief, 'extract', `The client ruled out: ${ex.notWanted.map((n) => n.label).join(', ')}. Not added to the work; listed as not included.`, 'info', now);
   if (risks.length) trace(brief, 'guard', `Risk Radar: ${risks.length} risky phrase(s) such as "${risks[0].term}".`, 'warn', now);
 
   const out = recompute(brief, now);

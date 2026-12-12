@@ -1,0 +1,65 @@
+// Reading real-life wording: features the client rules out, amounts without a currency sign, ranges,
+// Hinglish purposes and deadlines. Each case was a misread found on 12 Dec 2026.
+import { describe, expect, it } from 'vitest';
+import { analyze, checkChange, createSignoff } from '../src/engine';
+import { isNegated } from '../src/engine/negation';
+import { loadCatalog } from '../src/engine/i18n';
+import { findBudgets } from '../src/engine/numbers';
+
+const labels = (t: string, status = 'confirmed') => analyze({ text: t }).items.filter((i) => i.status === status).map((i) => i.label);
+const neg = (t: string, w: string) => isNegated(t, { start: t.indexOf(w), end: t.indexOf(w) + w.length });
+
+describe('what the client rules out is never confirmed', () => {
+  it.each([
+    ['No blog please', 'blog'], ['not online ordering', 'ordering'], ["we don't need an app", 'app'], ['We dont want any blog or login', 'login'],
+    ['without any student login', 'login'], ['iPhone nahi chahiye', 'iPhone'], ['COD is not needed', 'COD'], ['login ki zaroorat nahi', 'login'], ['please remove the blog', 'blog'],
+  ])('%s', (t, w) => expect(neg(t, w)).toBe(true));
+  it.each([
+    ['not only a blog', 'blog'], ['No problem, add a blog', 'blog'], ['I have no website. Need a blog', 'blog'], ['a blog and no login', 'blog'], ['no delay, website chahiye', 'website'],
+  ])('but %s still asks for it', (t, w) => expect(neg(t, w)).toBe(false));
+
+  it('lists it as not included, with their words, in the brief and the agreement', async () => {
+    const b = analyze({ text: 'I need a website for my bakery with online ordering. No blog please. Budget 18k.' });
+    expect(b.items.some((i) => i.key === 'blog')).toBe(false);
+    expect(b.notWanted).toMatchObject([{ key: 'blog', quote: { text: 'No blog please' } }]);
+    const { span, text } = b.notWanted![0].quote;
+    expect(b.original.slice(span.start, span.end)).toBe(text);
+    expect(b.scopeFence[0]).toBe('Blog / articles (left out, as you asked: “No blog please”)');
+    const hi = createSignoff(b, { price: 18000, catalog: await loadCatalog('hi') }).request.d;
+    expect(hi).toContain('आपके कहने पर शामिल नहीं: “No blog please”');
+  });
+  it('asking for it later is new work', () => {
+    const b = checkChange(analyze({ text: 'Website for my bakery, no blog please' }), 'Can you also add a blog?');
+    expect(b.changeChecks.at(-1)!.outOfScope.map((o) => o.key)).toContain('blog');
+  });
+  it('the project type ignores what they do not need', () => expect(analyze({ text: 'We dont need an app, only a website with a contact form' }).projectType).toBe('website'));
+});
+
+describe('budgets as people write them', () => {
+  it.each([
+    ['budget 5000', 'Budget: 5000'], ['Budget is 25000 fixed', 'Budget: 25000'], ['3500 budget', 'Budget: 3500'], ['30k ka budget hai', 'Budget: 30k'],
+    ['budget pachas hazaar', 'Budget: pachas hazaar'], ['I have one lakh rupees max', 'Budget: up to one lakh rupees'],
+  ])('%s', (t, l) => expect(labels(t)).toContain(l));
+  it('a range is one open budget', () => {
+    expect(labels('Budget 20k to 30k', 'unclear')).toContain('Budget: 20k to 30k');
+    expect(findBudgets('1-1.5 lakh budget')[0]).toMatchObject({ value: 100000, max: 150000 });
+  });
+  it('a lone amount is asked about, not assumed', () => expect(labels('Need a website. 15k', 'unclear')).toContain('Budget? "15k"'));
+  it.each(['budget for 5000 customers', 'pay in 2 parts', 'pay 50% now', 'customers 25k followers', 'price list for 600 products'])('%s is not a budget', (t) => expect(findBudgets(t).filter((q) => !q.bare)).toEqual([]));
+});
+
+describe('deadlines, purpose and cues', () => {
+  it.each([['website by March end', 'Deadline: by March end'], ['June end', 'Deadline: June end'], ['website March tak chahiye', 'Deadline: March tak'], ['Do hafte mein chahiye', 'Deadline: Do hafte']])('%s', (t, l) => expect(labels(t)).toContain(l));
+  it('"2 months" alone is asked about', () => expect(labels('Need an app. 2 months.', 'unclear')).toContain('Deadline? "2 months"'));
+  it.each([['website chahiye restaurant ke liye', 'For: restaurant'], ['I am a photographer. Need a site', 'For: photographer']])('%s', (t, l) => expect(labels(t)).toContain(l));
+  it('donations are not acceptance terms; paying after launch is not support', () => {
+    const done = (t: string, s: string) => analyze({ text: t, projectType: 'website' }).items.some((i) => i.slot === s && i.status === 'confirmed');
+    expect(done('We need a website to accept donations', 'acceptance')).toBe(false);
+    expect(done('I will pay the balance after launch', 'maintenance')).toBe(false);
+    expect(done('Support after launch for 6 months', 'maintenance')).toBe(true);
+  });
+  it('"Blinkit-like" is vague; a logo they already have is not work to do', () => {
+    expect(analyze({ text: 'Want a Blinkit-like app' }).vague.map((v) => v.term)).toContain('Blinkit-like');
+    expect(analyze({ text: 'Visiting cards for my firm. Logo we have.', projectType: 'design' }).items.some((i) => i.key === 'd-logo')).toBe(false);
+  });
+});

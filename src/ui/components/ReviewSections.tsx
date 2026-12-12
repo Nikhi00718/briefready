@@ -143,8 +143,26 @@ export function ReviewSections({ brief, update, focus, onFocus }: { brief: Brief
     setAnswering(null);
   }
 
+  const ruledOut = brief.notWanted ?? [];
+
   return (
     <>
+      {ruledOut.length > 0 && (
+        <div className="notice info ruled-out">
+          <strong>The client does not want:</strong>
+          <ul>
+            {ruledOut.map((n) => (
+              <li key={n.key}>
+                {n.label}{' '}
+                <span className="receipt-note">
+                  <q>{n.quote.text}</q> <MediaReceipt brief={brief} span={n.quote.span} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <span className="small muted">Kept out of the work and listed as not included. Add it yourself if that is wrong.</span>
+        </div>
+      )}
       <nav className="jump" aria-label="Jump to">
         <button className="chip" onClick={() => jump('unclear')}>
           Unclear <span className="count">{openUnclear.length}</span>

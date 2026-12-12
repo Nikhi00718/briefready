@@ -221,6 +221,12 @@ export interface SentEmail {
   via?: 'gmail' | 'mail-app';
 }
 
+export interface NotWanted {
+  label: string;
+  key: string;
+  quote: { text: string; span: Span };
+}
+
 export interface Brief {
   /** Schema version of the stored object. */
   schema: 1;
@@ -251,6 +257,8 @@ export interface Brief {
   questions: Question[];
   deliverables: Deliverable[];
   scopeFence: string[];
+  /** Things the client named only to rule them out ("no blog please"), with their words. */
+  notWanted?: NotWanted[];
   decisions: DecisionEntry[];
   trace: TraceStep[];
   agent: AgentStatus;

@@ -151,6 +151,7 @@ export const EN = {
   'doc.clientAnswerQ': "(client's answer, round {n} ({q}))",
   'doc.clientSaid': "(client's answer: {quote})",
   'doc.addedByYou': '(added by you)',
+  'doc.leftOut': '(left out, as you asked: {quote})',
   'doc.assumption': '(assumption — confirm with client)',
   'doc.days': '{n} working days',
   'doc.day': '1 working day',
