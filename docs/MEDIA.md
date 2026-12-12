@@ -23,7 +23,7 @@ the recording** or **the place on the image**.
 
 | What | Where it goes | Kept |
 | --- | --- | --- |
-| Voice note audio | To the speech provider set on the server (OpenAI by default, or Groq), only when you add it | In this browser (IndexedDB) for playback; not on our server |
+| Voice note audio | To the speech provider set on the server (Groq or OpenAI, chosen by the key), only when you add it | In this browser (IndexedDB) for playback; not on our server |
 | Screenshot | Nowhere: OCR runs in the browser with files served by this site (`/ocr/`), no CDN | In this browser, **after** phone numbers, emails, UPI IDs, links and ID numbers found in its text are blacked out, and faces where the browser can detect them (Chrome's FaceDetector) |
 | Words from either | Into the brief, like typed text; Privacy Shield masks personal details in exports and before AI | With the brief |
 
@@ -36,9 +36,9 @@ Set these in the hosting environment (never in the code):
 
 | Variable | Value |
 | --- | --- |
-| `BRIEFREADY_STT_KEY` | the provider's API key (required; without it the button says voice notes are off) |
-| `BRIEFREADY_STT_BASE_URL` | optional; default `https://api.openai.com/v1`, or `https://api.groq.com/openai/v1` |
-| `BRIEFREADY_STT_MODEL` | optional; default `whisper-1` (OpenAI), `whisper-large-v3-turbo` for Groq. Word timings need a Whisper model; `gpt-4o-transcribe` does not return them |
+| `BRIEFREADY_STT_KEY` | the provider's API key (required; without it the button says voice notes are off). A Groq key (`gsk_…`, free tier, no card) goes to Groq; any other key to OpenAI |
+| `BRIEFREADY_STT_BASE_URL` | optional; default from the key: `https://api.groq.com/openai/v1` or `https://api.openai.com/v1` |
+| `BRIEFREADY_STT_MODEL` | optional; default from the key: `whisper-large-v3-turbo` (Groq) or `whisper-1` (OpenAI). Word timings need a Whisper model; `gpt-4o-transcribe` does not return them |
 
 The endpoint (`/api/transcribe`) takes audio only, up to 4 MB (a few minutes of WhatsApp audio), six
 requests a minute per address, and asks for Hinglish in Latin letters so receipts match chat spelling.

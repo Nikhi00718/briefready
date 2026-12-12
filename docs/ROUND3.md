@@ -56,7 +56,7 @@ Google OAuth client. Answer rate and time to answers are not measured yet.
 ## 3. Voice notes and chat screenshots as input, with timestamped receipts
 
 **Status (9 Dec, Round 3):** built on branch `round3/voice-screens`. Two changes from the plan below: voice notes go to an
-OpenAI-compatible speech API (OpenAI Whisper by default) instead of a self-hosted faster-whisper server, and screenshots are
+OpenAI-compatible speech API (Groq or OpenAI Whisper) instead of a self-hosted faster-whisper server, and screenshots are
 read in the browser instead of on a server, so they never leave the device ([MEDIA.md](MEDIA.md),
 [ADR-0014](adr/0014-voice-notes-and-screenshots.md)). MediaBench has 12 synthetic cases; word error rate still needs real
 consented recordings. Voice notes stay off until a speech key is set on the hosting.

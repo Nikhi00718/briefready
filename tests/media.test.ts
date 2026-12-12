@@ -120,6 +120,20 @@ describe('transcription endpoint', () => {
     expect(names).toEqual(['voice-note.ogg', 'voice-note.ogg', 'voice-note.mp3', 'voice-note.m4a', 'voice-note.webm']);
   });
 
+  it('picks the provider from the key, unless the settings say otherwise', async () => {
+    const { sttProvider } = await import('../server/transcribe');
+    expect(sttProvider({ BRIEFREADY_STT_KEY: 'gsk_test' })).toEqual({ base: 'https://api.groq.com/openai/v1', model: 'whisper-large-v3-turbo' });
+    expect(sttProvider({ BRIEFREADY_STT_KEY: 'sk-test' })).toEqual({ base: 'https://api.openai.com/v1', model: 'whisper-1' });
+    expect(sttProvider({ BRIEFREADY_STT_KEY: 'gsk_test', BRIEFREADY_STT_BASE_URL: 'https://stt.example/v1/', BRIEFREADY_STT_MODEL: 'm' })).toEqual({ base: 'https://stt.example/v1', model: 'm' });
+    let url = '';
+    const spy = (async (u: string) => {
+      url = u;
+      return ok();
+    }) as unknown as typeof fetch;
+    await handleTranscribe(audio(100, 'audio/ogg'), { BRIEFREADY_STT_KEY: 'gsk_test' }, 'groq-ip', spy);
+    expect(url).toBe('https://api.groq.com/openai/v1/audio/transcriptions');
+  });
+
   it('rate-limits per address and hides provider errors', async () => {
     for (let i = 0; i < 6; i++) await handleTranscribe(audio(), env, '9', ok);
     expect((await handleTranscribe(audio(), env, '9', ok)).status).toBe(429);

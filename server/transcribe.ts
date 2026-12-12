@@ -4,10 +4,10 @@
 //
 // Enabled only when BRIEFREADY_STT_KEY is set. Configuration (server env only):
 //   BRIEFREADY_STT_KEY       provider key — never sent to the browser, never logged
-//   BRIEFREADY_STT_BASE_URL  OpenAI-compatible API (default OpenAI: https://api.openai.com/v1;
-//                            Groq: https://api.groq.com/openai/v1)
-//   BRIEFREADY_STT_MODEL     default whisper-1 (OpenAI; word timings need a Whisper model);
-//                            whisper-large-v3-turbo for Groq
+//   BRIEFREADY_STT_BASE_URL  OpenAI-compatible API. Default from the key: a Groq key (gsk_…) uses
+//                            https://api.groq.com/openai/v1, any other key https://api.openai.com/v1
+//   BRIEFREADY_STT_MODEL     default from the key: whisper-large-v3-turbo (Groq) or whisper-1 (OpenAI);
+//                            word timings need a Whisper model
 //
 // Security (SECURITY.md T22): POST only, audio content types only, 4 MB cap (Vercel's request limit is
 // 4.5 MB), per-IP rate limit, 60 s timeout, generic errors, the provider's answer is validated and capped.
@@ -33,6 +33,15 @@ const AUDIO_TYPES = /^audio\/(?:ogg|opus|mpeg|mp3|mp4|m4a|x-m4a|aac|wav|x-wav|we
 /** Ask for Hinglish in Latin letters, the way it is typed in chats, so receipts match the written brief. */
 const PROMPT = 'Hinglish client voice note about a website, app or design job. Write Hindi words in Latin letters, as typed in WhatsApp.';
 const hits = new Map<string, number[]>();
+
+/** Provider from the settings; without them, from the key (Groq keys start with gsk_, and Groq has a free tier). */
+export function sttProvider(env: SttEnv): { base: string; model: string } {
+  const groq = (env.BRIEFREADY_STT_KEY ?? '').startsWith('gsk_');
+  return {
+    base: (env.BRIEFREADY_STT_BASE_URL || (groq ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1')).replace(/\/+$/, ''),
+    model: env.BRIEFREADY_STT_MODEL || (groq ? 'whisper-large-v3-turbo' : 'whisper-1'),
+  };
+}
 
 export function sttRateLimited(ip: string, now = Date.now()): boolean {
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW);
@@ -91,8 +100,7 @@ export async function handleTranscribe(request: Request, env: SttEnv, ip: string
   if (audio.byteLength === 0) return json({ error: 'The file is empty.' }, 400);
   if (audio.byteLength > MAX_AUDIO_BYTES) return json({ error: 'That voice note is too large (4 MB at most).' }, 413);
 
-  const base = (env.BRIEFREADY_STT_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
-  const model = env.BRIEFREADY_STT_MODEL || 'whisper-1';
+  const { base, model } = sttProvider(env);
   // Providers check the file name's extension: WhatsApp's .opus is Ogg, and audio/mpeg is .mp3.
   const sub = (type.match(/^audio\/(?:x-)?([a-z0-9]+)/i)?.[1] ?? 'ogg').toLowerCase();
   const ext = ({ opus: 'ogg', mpeg: 'mp3' } as Record<string, string>)[sub] ?? sub;
