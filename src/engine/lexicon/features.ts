@@ -27,7 +27,7 @@ export const FEATURES: FeatureEntry[] = [
   { key: 'whatsapp', label: 'WhatsApp / chat button', pattern: String.raw`whatsapp (?:button|chat|link|integration|icon|ordering)|chat (?:button|widget|support)|live chat|chat ?bot` },
   { key: 'login', label: 'User accounts and login', pattern: String.raw`log ?in|लॉगिन|லாகின்|లాగిన్|ಲಾಗಿನ್|লগইন|sign ?up|sign ?in|user accounts?|customer accounts?|registration|register(?: page)?|user profiles?|otp login`, impliesAdmin: true },
   { key: 'admin', label: 'Admin panel to manage content', pattern: String.raw`admin (?:panel|dashboard|page|side|login)|back ?office|\bcms\b|update (?:the )?(?:menu|prices|content|products|photos) (?:myself|ourselves|by myself)|manage (?:orders|products|bookings|content|inventory|stock) (?:myself|ourselves)?|dashboard`, slot: 'features' },
-  { key: 'blog', label: 'Blog / articles', pattern: String.raw`\bblogs?\b|ब्लॉग|ப்ளாக்|బ్లాగ్|ಬ್ಲಾಗ್|ব্লগ|articles section|news section|news page` },
+  { key: 'blog', label: 'Blog / articles', pattern: String.raw`\bblogs?\b|ब्लॉग|ப்ளாக்|வலைப்பதிவு|బ్లాగ్|ಬ್ಲಾಗ್|ব্লগ|articles section|news section|news page` },
   { key: 'map', label: 'Map and directions', pattern: String.raw`google maps?|\bmaps?\b|directions|store locator|location page` },
   { key: 'reviews', label: 'Reviews / testimonials', pattern: String.raw`reviews?|testimonials?|ratings?|customer feedback` },
   { key: 'seo', label: 'Search engine basics (SEO)', pattern: String.raw`\bseo\b|google ranking|rank on google|show up on google|search engine` },

@@ -100,6 +100,13 @@ describe('the AI second read', () => {
 });
 
 describe('mixed Indian languages', () => {
+  it('an AI line that only names the project adds nothing; one that says for whom is kept', () => {
+    const b = analyze({ text: 'எங்கள் பள்ளிக்கு ஒரு இணையதளம் வேண்டும். வலைப்பதிவு வேண்டாம். Website beku.' });
+    expect(b.projectType).toBe('website');
+    expect(b.notWanted?.map((n) => n.key)).toEqual(['blog']);
+    const r = mergeAiProposals(b, [{ label: 'Website needed', slot: 'goal', status: 'confirmed', quote: 'Website beku' }, { label: 'Website for school', slot: 'goal', status: 'confirmed', quote: 'எங்கள் பள்ளிக்கு ஒரு இணையதளம் வேண்டும்' }]);
+    expect(r.items.filter((i) => i.source === 'ai').map((i) => i.label)).toEqual(['Website for school']);
+  });
   it('"venam" is no in Tamil and yes in Malayalam', () => {
     const ta = analyze({ text: 'Engaloda boutique ku website venum, UPI mattum podhum. COD venam.' });
     expect(ta.items.some((i) => i.key === 'pay-cod')).toBe(false);

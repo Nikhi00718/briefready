@@ -88,6 +88,12 @@ export function lockProposals(original: string, tpl: ProjectTemplate, proposals:
       reject('Quote Lock: the quote is from instruction-like text, not a request');
       continue;
     }
+    // "Website needed" from "website beku": a label that only names the project adds nothing, unless it says for whom.
+    const bare = /^(?:(?:need|needs|wants?|build|create|make|new)\s+)?(?:an?\s+)?(?:website|site|app|application|logo)(?:\s+(?:is\s+)?(?:needed|required|wanted|creation|development))?$/i.test(label);
+    if (bare) {
+      duplicates++;
+      continue;
+    }
     // "Need website" says nothing the project type does not already say.
     if (/^(?:hi|hello|sir|please|i|we|\s)*(?:need|want|chahiye)?\s*(?:a|an|ek)?\s*(?:website|web ?site|site|app|application|logo|design)\s*(?:chahiye)?$/i.test(exact.trim())) {
       duplicates++;
