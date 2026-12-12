@@ -712,4 +712,5 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .tour ol { margin: 0.75rem 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
 .tour em { font-style: normal; font-weight: 600; }
 .tour-reopen { margin: 0 0 0.5rem; }
-
+.tour-demo { margin: 0.75rem 0 0; }
+.tour-demo .btn { margin-left: 0.25rem; }

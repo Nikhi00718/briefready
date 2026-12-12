@@ -83,6 +83,16 @@ export function Home() {
 
   const input = chat.isExport ? joinMessages(chat, keep) : text;
 
+  // The demo workspace: sample briefs at different stages, instead of a demo login (there are no accounts).
+  async function openDemo() {
+    const { buildDemo } = await import('../demo');
+    for (const b of buildDemo(localStorage.getItem('briefready.name') || 'Demo Freelancer').reverse()) store.save(b);
+    setBriefs(store.list());
+    toast('Demo workspace ready: three sample briefs at different stages.');
+    setTimeout(() => document.querySelector('.wait-list, #briefs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+  const demoCount = briefs.filter((b) => b.id.startsWith('demo_')).length;
+
   async function review(e?: React.FormEvent) {
     e?.preventDefault();
     if (!input.trim() && !media.length) {
@@ -163,7 +173,7 @@ export function Home() {
           </div>
         </div>
         <Suspense fallback={null}>
-          <Tour />
+          <Tour onDemo={openDemo} />
         </Suspense>
         <form className="card composer" onSubmit={review}>
           <label htmlFor="msg" className="composer-head">
@@ -307,6 +317,22 @@ export function Home() {
           </h2>
           <span className="hint">Saved only in this browser.</span>
           <span className="grow" />
+          {demoCount === 0 ? (
+            <button className="btn sm" onClick={openDemo}>
+              Open the demo workspace
+            </button>
+          ) : (
+            <button
+              className="btn ghost sm"
+              onClick={() => {
+                for (const b of briefs) if (b.id.startsWith('demo_')) store.remove(b.id);
+                setBriefs(store.list());
+                toast('Demo briefs removed.');
+              }}
+            >
+              Remove demo briefs
+            </button>
+          )}
           {briefs.length > 0 && (
             <button
               className="btn ghost danger sm"
@@ -323,7 +349,7 @@ export function Home() {
           )}
         </div>
         {briefs.length === 0 ? (
-          <p className="empty">No briefs yet. Paste a message above or try an example.</p>
+          <p className="empty">No briefs yet. Paste a message above, try an example, or open the demo workspace to see briefs at every stage.</p>
         ) : (
           <>
             <div className="library-tools">

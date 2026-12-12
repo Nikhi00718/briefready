@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 const KEY = 'briefready.v1.tourHidden';
 
-export function Tour() {
+export function Tour({ onDemo }: { onDemo: () => void }) {
   const [hidden, setHidden] = useState(() => {
     try {
       return localStorage.getItem(KEY) === '1';
@@ -24,6 +24,13 @@ export function Tour() {
       <summary>
         <strong>No sign-in needed.</strong> Try everything in about 3 minutes
       </summary>
+      <p className="small tour-demo">
+        There is no account and nothing to log in to. To start with a filled-in workspace, open the demo: three sample briefs, one waiting for the
+        client’s answers in Hindi, one waiting for a signature, one with a late invoice.{' '}
+        <button type="button" className="btn sm primary" onClick={onDemo}>
+          Open the demo workspace
+        </button>
+      </p>
       <ol className="small">
         <li>
           <strong>The brief.</strong> Tap <em>Bakery website</em> below, then <em>Review message</em>. Every requirement shows the client’s own words;
