@@ -48,7 +48,7 @@ interface (sync adapter). New: OAuth (Gmail send scope only), WebAuthn, a small 
 
 **Status (9 Dec):** (c) gentle follow-ups and the local part of (d), a waiting-on board across briefs,
 are built ([FOLLOWUPS.md](FOLLOWUPS.md), [ADR-0011](adr/0011-waiting-board-and-followups.md)).
-**Round 3, on branch `round3/sending`:** (b) the sealed answer relay and (d) sync across devices are built
+**Round 3, live since 12 Dec:** (b) the sealed answer relay and (d) sync across devices are built
 ([SENDING.md](SENDING.md), [ADR-0015](adr/0015-relay-sync-and-gmail.md)); they need an Upstash store.
 **Changed from the plan:** for (a), the passkey approves each exact email, which then opens in the
 freelancer's own mail app. Direct Gmail sending is written but not switched on, and not tried against
@@ -56,11 +56,11 @@ Google. Answer rate and time to answers are not measured yet.
 
 ## 3. Voice notes and chat screenshots as input, with timestamped receipts
 
-**Status (9 Dec, Round 3):** built on branch `round3/voice-screens`. Two changes from the plan below: voice notes go to an
+**Status (9 Dec, Round 3):** live since 12 Dec. Two changes from the plan below: voice notes go to an
 OpenAI-compatible speech API (Groq or OpenAI Whisper) instead of a self-hosted faster-whisper server, and screenshots are
 read in the browser instead of on a server, so they never leave the device ([MEDIA.md](MEDIA.md),
 [ADR-0014](adr/0014-voice-notes-and-screenshots.md)). MediaBench has 12 synthetic cases; word error rate still needs real
-consented recordings. Voice notes stay off until a speech key is set on the hosting.
+consented recordings. Voice notes run on Groq's free tier.
 
 **What it adds.** Freelancers in India often get requirements as WhatsApp voice notes and
 screenshots. Voice notes are transcribed (faster-whisper, Hindi/Hinglish/English) with word
@@ -77,7 +77,7 @@ set; BriefBench extended with 10 voice and 10 screenshot cases.
 
 ## 4. Client pages in Indian languages
 
-**Status (9 Dec, Round 3):** built on branch `round3/languages`: six languages, draft translations
+**Status (9 Dec, Round 3):** live since 12 Dec: six languages, draft translations
 pending native review ([LANGUAGES.md](LANGUAGES.md), [ADR-0013](adr/0013-client-pages-in-indian-languages.md)).
 
 **What it adds.** The client answers questions, signs, approves change orders and pays in Hindi, Tamil,
