@@ -1,6 +1,6 @@
 # ADR-0015: Sealed answer relay and device sync; Gmail send with passkey approval and no stored tokens
 
-- Status: accepted (2026-12-09)
+- Status: accepted (2026-12-09); amended 2026-12-12 (Gmail not switched on, mail app added)
 
 ## Context
 
@@ -36,6 +36,14 @@ the browser (ADR-0001, ADR-0003). These parts need a server, and the decision is
 | Server-side passkey enforcement | Needs an account to bind the passkey to; without one it adds no protection over the in-browser check |
 | Vercel Blob for storage | No compare-and-set or list append; Redis gives both with expiry |
 | Auto-apply relayed answers | "People decide": the freelancer reviews every reply, as with links |
+
+## Amendment (2026-12-12): mail app instead of Gmail for Round 3
+
+The Google client is not set up for the Round 3 release, so Gmail sending stays off. `gmail.send` would show
+every user an "unverified app" warning until Google verifies it. The passkey approval does not depend on
+Gmail, so it stays: an approved email opens as a draft in the freelancer's mail app. `draftApproved` applies
+the same check as `sendApproved`. What is lost: the last press of Send happens outside the app, which
+cannot confirm it. The Gmail code stays behind its setting.
 
 ## Consequences
 

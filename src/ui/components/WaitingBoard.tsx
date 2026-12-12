@@ -113,8 +113,10 @@ function WaitRow({ brief, item, onUpdate, showTitle }: { brief: Brief; item: Wai
               brief={brief}
               subject={`Reminder: ${brief.title || 'our project'}`}
               body={draft}
-              kind={`reminder ${item.key}`}
+              kind={`reminder: ${item.label}`}
               onSent={(b) => {
+                // Opened in the mail app: not known to be sent, so "I sent it" stays for the freelancer.
+                if (b.emails?.at(-1)?.via === 'mail-app') return onUpdate(b);
                 onUpdate(recordNudge(b, item));
                 setDraft(null);
               }}

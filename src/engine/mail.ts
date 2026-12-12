@@ -138,12 +138,37 @@ export async function sendApproved(e: Email, a: Approval, key: PasskeyRecord, or
   return { fingerprint: check.fingerprint, ...(typeof body.id === 'string' ? { id: body.id } : {}) };
 }
 
-/** Record a sent email on the brief (and remember the client's address). */
+/** Many mail apps cut a draft link beyond about 2,000 characters, which would break a long client link. */
+export const MAX_MAILTO = 1900;
+
+export interface MailDraft {
+  fingerprint: string;
+  href: string;
+  /** The message is too long for a draft link: the caller copies it and the draft asks to paste it. */
+  paste: boolean;
+}
+
+/** The approved email as a draft for the freelancer's own mail app; refused unless the approval verifies. */
+export async function draftApproved(e: Email, a: Approval, key: PasskeyRecord, origin: string): Promise<MailDraft> {
+  const to = e.to.trim();
+  if (!isEmail(to)) throw new Error('Enter one valid email address.');
+  const check = await verifyApproval(e, a, key, origin);
+  if (!check.ok) throw new Error(check.reason);
+  const base = `mailto:${encodeURIComponent(to).replace('%40', '@')}?subject=${encodeURIComponent(e.subject.replace(/[\r\n]+/g, ' ').trim())}`;
+  const full = `${base}&body=${encodeURIComponent(e.body.replace(/\r?\n/g, '\r\n'))}`;
+  return full.length <= MAX_MAILTO ? { fingerprint: check.fingerprint, href: full, paste: false } : { fingerprint: check.fingerprint, href: base, paste: true };
+}
+
+/** Record an approved email on the brief (and remember the client's address). */
 export function recordEmail(input: Brief, sent: SentEmail): Brief {
   const brief = clone(input);
   brief.clientEmail = sent.to;
   brief.emails = [...(brief.emails ?? []), sent].slice(-50);
-  trace(brief, 'send', `Emailed ${sent.to} from your Gmail (${sent.kind}), approved with your passkey · ${sent.fingerprint.slice(0, 12)}.`, 'info', new Date(sent.at));
+  const what =
+    sent.via === 'mail-app'
+      ? `Email to ${sent.to} (${sent.kind}) approved with your passkey and opened in your mail app; you press Send there`
+      : `Emailed ${sent.to} from your Gmail (${sent.kind}), approved with your passkey`;
+  trace(brief, 'send', `${what} · ${sent.fingerprint.slice(0, 12)}.`, 'info', new Date(sent.at));
   brief.updatedAt = sent.at;
   return brief;
 }

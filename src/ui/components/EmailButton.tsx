@@ -1,19 +1,18 @@
-// The "Send by email" button (docs/SENDING.md). Shown only when Gmail sending is switched on for this site
-// and the browser has passkeys; the dialog loads when opened.
+// The "Send by email" button (docs/SENDING.md). Shown when the browser has passkeys. The approved email goes
+// out through Gmail if the site has it switched on, else it opens in the freelancer's own mail app.
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { gmailConfig, passkeysSupported } from '../gmailConfig';
 import type { Props } from './SendEmail';
 
 const SendEmail = lazy(() => import('./SendEmail').then((m) => ({ default: m.SendEmail })));
 
-/** A button that opens the dialog; hidden unless Gmail sending is switched on for this site. */
 export function EmailButton(p: Props) {
-  const [enabled, setEnabled] = useState(false);
+  const [gmail, setGmail] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    gmailConfig().then((c) => setEnabled(Boolean(c.enabled) && passkeysSupported()));
+    gmailConfig().then((c) => setGmail(Boolean(c.enabled)));
   }, []);
-  if (!enabled) return null;
+  if (!passkeysSupported()) return null;
   return (
     <>
       <button type="button" className={p.className ?? 'btn sm'} onClick={() => setOpen(true)}>
@@ -21,7 +20,7 @@ export function EmailButton(p: Props) {
       </button>
       {open && (
         <Suspense fallback={null}>
-          <SendEmail {...p} onClose={() => setOpen(false)} />
+          <SendEmail {...p} gmail={gmail} onClose={() => setOpen(false)} />
         </Suspense>
       )}
     </>

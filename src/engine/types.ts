@@ -208,7 +208,7 @@ export interface ChangeCheck {
   reply: string;
 }
 
-/** One email sent from the freelancer's Gmail: what, to whom, and the fingerprint the passkey signed. */
+/** One email approved with a passkey and sent from the freelancer's Gmail or opened in their mail app: what, to whom, and the fingerprint the passkey signed. */
 export interface SentEmail {
   at: string;
   to: string;
@@ -217,6 +217,8 @@ export interface SentEmail {
   fingerprint: string;
   /** What it was for (questions round, agreement, reminder…). */
   kind: string;
+  /** 'mail-app': approved and opened in the freelancer's mail app; whether it was sent is not known. */
+  via?: 'gmail' | 'mail-app';
 }
 
 export interface Brief {
@@ -261,7 +263,7 @@ export interface Brief {
   clientLang?: Lang;
   /** The client's email address, once the freelancer has emailed them (docs/SENDING.md). */
   clientEmail?: string;
-  /** Emails sent from the freelancer's Gmail, each approved with a passkey over its exact text. */
+  /** Emails sent from Gmail or opened in the mail app, each approved with a passkey over its exact text. */
   emails?: SentEmail[];
   notes: string;
   /** Free-text document the freelancer edited by hand (null = generated). */

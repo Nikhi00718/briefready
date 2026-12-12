@@ -1,4 +1,4 @@
-# Hands-free sending: answer relay, sync and Gmail
+# Hands-free sending: answer relay, sync and email
 
 Round 3 improvement 1. Until now the freelancer sent every link by hand and the client had to send a
 reply link back. Three optional parts remove those steps without giving up the rules BriefReady is built
@@ -39,7 +39,20 @@ can collect replies. If the relay is off, links work exactly as before.
 
 Anyone with the sync link can read the briefs. The app says so where the link is shown.
 
-## 3. Send from your Gmail, approved with a passkey
+## 3. Send by email, approved with a passkey
+
+**What is live (12 Dec):** the passkey approval, with the approved email opening as a draft in your own mail
+app, where you press Send. Sending straight from Gmail is built and covered by tests with a stand-in for
+Google, but it is **not switched on** and has not been tried against Google: it needs a Google Cloud app, and
+public use needs Google's verification. This is a change from the Round 2 plan.
+
+- **Mail app.** After approval, *Open in your mail app* opens the exact text that was approved. Long client
+  links do not fit in a draft link, so past 1,900 characters the message is copied and you paste it. The
+  app cannot see whether you pressed Send, so the record says *approved and opened*, and a reminder is marked
+  sent only when you press *I sent it*.
+
+With Gmail switched on:
+
 
 - **Send by email** appears next to WhatsApp when sending questions, agreements, change orders, delivery
   notes and reminders.
@@ -52,7 +65,7 @@ Anyone with the sync link can read the briefs. The app says so where the link is
   signature against the passkey's public key, this site, and that you were verified, and only then sends.
   Change a word and it asks again. The brief keeps a record of each email: when, to whom, the subject, what
   it was for, and the fingerprint that was signed.
-- The email goes from the browser straight to Gmail's API (the only outside address the site may call).
+- With Gmail, the email goes from the browser straight to Gmail's API (the only outside address the site may call).
 
 ## Switching it on (site owner)
 
@@ -61,7 +74,8 @@ Anyone with the sync link can read the briefs. The app says so where the link is
 | Relay and sync | A Redis store from the Vercel Marketplace (Upstash for Redis), connected to the project | `KV_REST_API_URL`, `KV_REST_API_TOKEN` (set by the integration; `UPSTASH_REDIS_REST_URL` / `_TOKEN` also work) |
 | Gmail | Google Cloud project → enable the Gmail API → OAuth consent screen (scope `gmail.send`; add test users while in testing) → OAuth client of type *Web application* with redirect URI `https://<your site>/` (and `http://localhost:5173/` for development) | `BRIEFREADY_GOOGLE_CLIENT_ID`, `BRIEFREADY_GOOGLE_CLIENT_SECRET` |
 
-Without these, the parts stay hidden and the site works as before. In development the relay and sync use
+Without the store, the relay and sync stay hidden and links work as before. Without the Google client,
+emails open in the mail app. In development the relay and sync use
 memory storage automatically.
 
 `gmail.send` is a sensitive scope: while the Google app is in testing, only the listed test users can

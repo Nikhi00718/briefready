@@ -1,10 +1,11 @@
-// "Send by email" from the freelancer's Gmail (docs/SENDING.md). Every send is approved with this
-// device's passkey over the exact recipient, subject and text; an edit after approval needs a new one.
+// "Send by email" (docs/SENDING.md). Every email is approved with this device's passkey over the exact
+// recipient, subject and text; an edit after approval needs a new one. With Gmail switched on for the site
+// it is sent from the freelancer's Gmail; otherwise it opens as a draft in their own mail app.
 import { useState } from 'react';
 import type { Brief } from '../../engine';
-import { isEmail, recordEmail, sendApproved, type Email } from '../../engine/mail';
+import { draftApproved, isEmail, recordEmail, sendApproved, type Email, type MailDraft } from '../../engine/mail';
 import { approveEmail, connectGmail, createPasskey, gmailToken, loadPasskey } from '../gmail';
-import { Modal, useToast } from '../util';
+import { copyText, Modal, useToast } from '../util';
 
 export interface Props {
   brief: Brief;
@@ -17,7 +18,7 @@ export interface Props {
   className?: string;
 }
 
-export function SendEmail({ brief, subject: s0, body: b0, kind, onSent, onClose }: Props & { onClose: () => void }) {
+export function SendEmail({ brief, subject: s0, body: b0, kind, onSent, gmail, onClose }: Props & { gmail: boolean; onClose: () => void }) {
   const toast = useToast();
   const [to, setTo] = useState(brief.clientEmail ?? '');
   const [subject, setSubject] = useState(s0);
@@ -25,6 +26,12 @@ export function SendEmail({ brief, subject: s0, body: b0, kind, onSent, onClose 
   const [token, setToken] = useState(gmailToken());
   const [key, setKey] = useState(loadPasskey());
   const [busy, setBusy] = useState<string | null>(null);
+  // Mail app: the approved draft. Any edit clears it, so only the approved text can be opened.
+  const [draft, setDraft] = useState<(MailDraft & { email: Email }) | null>(null);
+  const edit = (set: (v: string) => void) => (v: string) => {
+    setDraft(null);
+    set(v);
+  };
   const sentBefore = (brief.emails ?? []).filter((e) => e.kind === kind).length;
 
   async function send() {
@@ -34,16 +41,20 @@ export function SendEmail({ brief, subject: s0, body: b0, kind, onSent, onClose 
       return;
     }
     const t = gmailToken();
-    if (!t || !key) {
+    if (!key || (gmail && !t)) {
       setToken(t);
       return;
     }
     try {
       setBusy('Approve with your passkey…');
       const approval = await approveEmail(email, key);
+      if (!gmail) {
+        setDraft({ ...(await draftApproved(email, approval, key, location.origin)), email });
+        return;
+      }
       setBusy('Sending…');
-      const { fingerprint } = await sendApproved(email, approval, key, location.origin, t);
-      onSent(recordEmail(brief, { at: new Date().toISOString(), to: email.to, subject: email.subject, fingerprint, kind }));
+      const { fingerprint } = await sendApproved(email, approval, key, location.origin, t!);
+      onSent(recordEmail(brief, { at: new Date().toISOString(), to: email.to, subject: email.subject, fingerprint, kind, via: 'gmail' }));
       toast(`Sent to ${email.to} from your Gmail.`);
       onClose();
     } catch (e) {
@@ -58,6 +69,7 @@ export function SendEmail({ brief, subject: s0, body: b0, kind, onSent, onClose 
   return (
     <Modal title="Send by email" onClose={onClose}>
       <ol className="send-steps small">
+        {gmail && (
         <li className={token ? 'done' : ''}>
           {token ? (
             'Gmail is connected (send only, for this hour).'
@@ -71,6 +83,7 @@ export function SendEmail({ brief, subject: s0, body: b0, kind, onSent, onClose 
             </>
           )}
         </li>
+        )}
         <li className={key ? 'done' : ''}>
           {key ? (
             'Your passkey on this device approves each email.'
@@ -96,22 +109,42 @@ export function SendEmail({ brief, subject: s0, body: b0, kind, onSent, onClose 
       </ol>
       <label className="field">
         To
-        <input className="input" type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="client@example.com" maxLength={254} autoFocus />
+        <input className="input" type="email" value={to} onChange={(e) => edit(setTo)(e.target.value)} placeholder="client@example.com" maxLength={254} autoFocus />
       </label>
       <label className="field">
         Subject
-        <input className="input" value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} />
+        <input className="input" value={subject} onChange={(e) => edit(setSubject)(e.target.value)} maxLength={200} />
       </label>
       <label className="field">
         Message
-        <textarea className="textarea" rows={8} value={body} onChange={(e) => setBody(e.target.value)} maxLength={20000} />
+        <textarea className="textarea" rows={8} value={body} onChange={(e) => edit(setBody)(e.target.value)} maxLength={20000} />
       </label>
-      {sentBefore > 0 && <p className="tiny muted">Already emailed {sentBefore} time{sentBefore === 1 ? '' : 's'} for this.</p>}
+      {sentBefore > 0 && <p className="tiny muted">Already {gmail ? 'emailed' : 'approved for email'} {sentBefore} time{sentBefore === 1 ? '' : 's'} for this.</p>}
       <div className="row mt" style={{ gap: '0.5rem', alignItems: 'center' }}>
-        <button className="btn primary" disabled={!token || !key || Boolean(busy)} onClick={send}>
-          {busy ?? 'Approve with passkey and send'}
-        </button>
-        <span className="tiny muted">Your passkey signs this exact email. If you change a word, it asks again.</span>
+        {draft ? (
+          <a
+            className="btn primary"
+            href={draft.href}
+            onClick={() => {
+              if (draft.paste) void copyText(draft.email.body).then((ok) => toast(ok ? 'Message copied. Paste it into the email, then press Send there.' : 'Copy the message from here into the email.'));
+              else toast('Opened in your mail app. Press Send there.');
+              onSent(recordEmail(brief, { at: new Date().toISOString(), to: draft.email.to, subject: draft.email.subject, fingerprint: draft.fingerprint, kind, via: 'mail-app' }));
+            }}
+          >
+            {draft.paste ? 'Copy message and open mail app' : 'Open in your mail app'}
+          </a>
+        ) : (
+          <button className="btn primary" disabled={(gmail && !token) || !key || Boolean(busy)} onClick={send}>
+            {busy ?? (gmail ? 'Approve with passkey and send' : 'Approve with passkey')}
+          </button>
+        )}
+        <span className="tiny muted">
+          {draft
+            ? draft.paste
+              ? 'Approved. The link is too long for some mail apps, so the message is copied for you to paste.'
+              : 'Approved. It opens ready to send; you press Send there.'
+            : 'Your passkey signs this exact email. If you change a word, it asks again.'}
+        </span>
       </div>
     </Modal>
   );

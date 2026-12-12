@@ -48,10 +48,11 @@ interface (sync adapter). New: OAuth (Gmail send scope only), WebAuthn, a small 
 
 **Status (9 Dec):** (c) gentle follow-ups and the local part of (d), a waiting-on board across briefs,
 are built ([FOLLOWUPS.md](FOLLOWUPS.md), [ADR-0011](adr/0011-waiting-board-and-followups.md)).
-**Round 3, on branch `round3/sending`:** (a) Gmail sending with passkey approval, (b) the sealed answer
-relay and (d) sync across devices are built ([SENDING.md](SENDING.md),
-[ADR-0015](adr/0015-relay-sync-and-gmail.md)). They switch on when the site has an Upstash store and a
-Google OAuth client. Answer rate and time to answers are not measured yet.
+**Round 3, on branch `round3/sending`:** (b) the sealed answer relay and (d) sync across devices are built
+([SENDING.md](SENDING.md), [ADR-0015](adr/0015-relay-sync-and-gmail.md)); they need an Upstash store.
+**Changed from the plan:** for (a), the passkey approves each exact email, which then opens in the
+freelancer's own mail app. Direct Gmail sending is written but not switched on, and not tried against
+Google. Answer rate and time to answers are not measured yet.
 
 ## 3. Voice notes and chat screenshots as input, with timestamped receipts
 

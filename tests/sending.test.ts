@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { analyze, encodePayload, shareRound, signReply, validateQuestionPayload, validateSignRequest, fromB64url, toB64url } from '../src/engine';
 import { createSignoff } from '../src/engine/signoff';
-import { buildMime, emailChallenge, recordEmail, sendApproved, verifyApproval, type Approval, type Email, type PasskeyRecord } from '../src/engine/mail';
+import { buildMime, draftApproved, emailChallenge, MAX_MAILTO, recordEmail, sendApproved, verifyApproval, type Approval, type Email, type PasskeyRecord } from '../src/engine/mail';
 import { openMessage, randomSecret, relayFor, sealMessage } from '../src/engine/relay';
 import { mergeSnapshots, openSnapshot, sealSnapshot, vaultFor, type Snapshot } from '../src/engine/sync';
 import { handleGmail, resetGmailLimits } from '../server/gmail';
@@ -266,6 +266,35 @@ describe('passkey approval', () => {
     const mime = new TextDecoder().decode(fromB64url(JSON.parse(String(sent[0].body)).raw));
     expect(mime).toContain('To: asha@example.com');
     expect(atob(mime.split('\r\n\r\n')[1].replace(/\r\n/g, ''))).toBe(email.body);
+  });
+
+  it('opens a mail-app draft only for the exact approved text', async () => {
+    const { key, approve } = await authenticator();
+    const good = await approve(email);
+    await expect(draftApproved({ ...email, body: 'Different text' }, good, key, ORIGIN)).rejects.toThrow(/different email/);
+    await expect(draftApproved(email, await approve(email, { flags: 0x01 }), key, ORIGIN)).rejects.toThrow();
+    const d = await draftApproved(email, good, key, ORIGIN);
+    expect(d.paste).toBe(false);
+    const u = new URL(d.href);
+    expect(u.pathname).toBe('asha@example.com');
+    expect(u.searchParams.get('subject')).toBe(email.subject);
+    expect(u.searchParams.get('body')).toBe(email.body); // the link keeps its "#" part
+    expect(u.hash).toBe('');
+  });
+
+  it('never cuts a long client link: the draft has no body and asks to paste', async () => {
+    const { key, approve } = await authenticator();
+    const long = { ...email, body: `Please sign: https://briefready.test/#/s/z.${'A'.repeat(4000)}` };
+    const d = await draftApproved(long, await approve(long), key, ORIGIN);
+    expect(d.paste).toBe(true);
+    expect(d.href.length).toBeLessThanOrEqual(MAX_MAILTO);
+    expect(new URL(d.href).searchParams.has('body')).toBe(false);
+  });
+
+  it('an email opened in the mail app is not recorded as sent', () => {
+    const b = recordEmail(bakery(), { at: '2026-12-12T10:00:00.000Z', to: 'asha@example.com', subject: 's', fingerprint: 'f'.repeat(64), kind: 'reminder', via: 'mail-app' });
+    expect(b.trace.at(-1)!.text).toMatch(/opened in your mail app; you press Send there/);
+    expect(b.trace.at(-1)!.text).not.toMatch(/Emailed/);
   });
 
   it('builds a safe message: UTF-8 subject, no header injection', () => {

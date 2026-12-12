@@ -50,9 +50,8 @@ export function Tour({ onDemo }: { onDemo: () => void }) {
           same way: its receipts say <em>▶ 0:07 in voice note 1</em> and play that moment.
         </li>
         <li>
-          <strong>Sign-off and email.</strong> In <em>Brief</em>, send the agreement for sign-off. <em>Send by email</em> sends it from your own Gmail
-          once your fingerprint, face or PIN approves that exact text. Google shows an “unverified app” notice for this project: choose{' '}
-          <em>Advanced</em>, then continue.
+          <strong>Sign-off and email.</strong> In <em>Brief</em>, send the agreement for sign-off. With <em>Send by email</em>, your fingerprint, face or PIN
+          approves that exact text, then it opens in your own mail app to send. Change a word and it asks again.
         </li>
         <li>
           <strong>Phone and laptop.</strong> At the bottom, <em>Your other devices → Turn on sync</em>, then scan the code with your phone.
