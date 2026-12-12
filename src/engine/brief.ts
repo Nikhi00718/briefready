@@ -12,7 +12,7 @@ import { draftQuestionV2, MAX_ASKS_PER_DECISION, MIN_VALUE } from './agentV2';
 import { formatMoney } from './numbers';
 import { buildQuote, fmtRange, rupeeValues } from './pricing/quote';
 import { composeMessage, type InputSource } from './sources';
-import { cleanInput, sentences, uid } from './text';
+import { capitalise, cleanInput, sentences, uid } from './text';
 import type { Brief, ProjectType, Question, TraceStep } from './types';
 import { scanRisks, scanVagueness } from './vagueness';
 
@@ -44,6 +44,12 @@ export function trace(brief: Brief, step: TraceStep['step'], text: string, level
 
 export function clone(brief: Brief): Brief {
   return structuredClone(brief);
+}
+
+/** "For: juice shop" → "Juice shop website"; other purpose labels already read as a title. */
+function titleOf(label: string, noun: string): string {
+  const who = label.match(/^For: (.+)$/)?.[1];
+  return who ? `${capitalise(who)}${noun === 'project' ? ' project' : ` ${noun}`}` : label;
 }
 
 export function analyze(input: AnalyzeInput, now = new Date()): Brief {
@@ -111,7 +117,7 @@ export function analyze(input: AnalyzeInput, now = new Date()): Brief {
   };
 
   const goal = ex.items.find((i) => i.slot === 'goal' && i.status === 'confirmed');
-  if (!brief.title) brief.title = goal ? goal.label.replace(/^For: /, '') : `${tpl.label} brief`;
+  if (!brief.title) brief.title = goal ? titleOf(goal.label, tpl.noun) : `${tpl.label} brief`;
 
   trace(brief, 'read', `Read the message: ${words} words, ${sentences(original).length} sentences.`, 'info', now);
   trace(
