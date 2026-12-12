@@ -10,6 +10,7 @@ import { saveMedia } from '../../storage/media';
 import { timeAgo, useToast } from '../util';
 
 const ArrivedReplies = lazy(() => import('../components/Arrived').then((m) => ({ default: m.ArrivedReplies })));
+const Tour = lazy(() => import('../components/Tour').then((m) => ({ default: m.Tour })));
 const SyncCard = lazy(() => import('../components/SyncCard').then((m) => ({ default: m.SyncCard })));
 // Voice notes and screenshots load on demand (the OCR engine is fetched only when a screenshot is added).
 const MediaInputs = lazy(() => import('../components/MediaInputs').then((m) => ({ default: m.MediaInputs })));
@@ -161,6 +162,9 @@ export function Home() {
             </ul>
           </div>
         </div>
+        <Suspense fallback={null}>
+          <Tour />
+        </Suspense>
         <form className="card composer" onSubmit={review}>
           <label htmlFor="msg" className="composer-head">
             <strong>Client message</strong> <span className="muted small">WhatsApp, email, a DM, or a pasted chat export</span>

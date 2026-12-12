@@ -34,7 +34,11 @@ export function MediaReceipt({ brief, span }: { brief: Brief; span: Span }) {
       }, 100);
     } else {
       const img = new Image();
-      img.onload = () => setShot({ url, scale: img.naturalWidth / (r.source.width ?? img.naturalWidth) });
+      img.onload = () => {
+        setShot({ url, scale: img.naturalWidth / (r.source.width ?? img.naturalWidth) });
+        // Tall screenshots scroll: bring the outlined words into view.
+        setTimeout(() => document.querySelector('.shot-box')?.scrollIntoView({ block: 'center' }), 60);
+      };
       img.src = url;
     }
   }
@@ -53,14 +57,17 @@ export function MediaReceipt({ brief, span }: { brief: Brief; span: Span }) {
           }}
         >
           <div className="shot-receipt">
-            <img src={shot.url} alt={`${r.source.name}, personal details covered`} />
-            {r.boxes.map((b, i) => (
-              <span
-                key={i}
-                className="shot-box"
-                style={{ left: `${(b.x / (r.source.width ?? 1)) * 100}%`, top: `${(b.y / (r.source.height ?? 1)) * 100}%`, width: `${(b.w / (r.source.width ?? 1)) * 100}%`, height: `${(b.h / (r.source.height ?? 1)) * 100}%` }}
-              />
-            ))}
+            {/* Boxes are placed relative to the whole image, not the scrolling frame. */}
+            <div className="shot-inner">
+              <img src={shot.url} alt={`${r.source.name}, personal details covered`} />
+              {r.boxes.map((b, i) => (
+                <span
+                  key={i}
+                  className="shot-box"
+                  style={{ left: `${(b.x / (r.source.width ?? 1)) * 100}%`, top: `${(b.y / (r.source.height ?? 1)) * 100}%`, width: `${(b.w / (r.source.width ?? 1)) * 100}%`, height: `${(b.h / (r.source.height ?? 1)) * 100}%` }}
+                />
+              ))}
+            </div>
           </div>
           <p className="tiny muted mt">The words behind this requirement are outlined. Personal details were covered before the image was kept.</p>
         </Modal>

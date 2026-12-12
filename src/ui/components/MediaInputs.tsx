@@ -54,6 +54,18 @@ export function MediaInputs({ items, onChange, onBusy }: { items: MediaItem[]; o
         <button type="button" className="btn sm" disabled={Boolean(working)} onClick={() => imageRef.current?.click()}>
           Add a screenshot
         </button>
+        <button
+          type="button"
+          className="btn sm ghost"
+          disabled={Boolean(working)}
+          title="A made-up client chat, to see screenshot reading without your own file"
+          onClick={async () => {
+            const blob = await fetch('/samples/chat-screenshot.png').then((r) => r.blob());
+            await add('image', new File([blob], 'sample-chat.png', { type: 'image/png' }));
+          }}
+        >
+          Try a sample screenshot
+        </button>
         {working && <span className="small muted" role="status">{working}</span>}
         <input ref={voiceRef} type="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav" hidden onChange={(e) => e.target.files?.[0] && add('audio', e.target.files[0]).then(() => (e.target.value = ''))} />
         <input ref={imageRef} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && add('image', e.target.files[0]).then(() => (e.target.value = ''))} />

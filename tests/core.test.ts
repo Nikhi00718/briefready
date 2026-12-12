@@ -54,6 +54,9 @@ describe('numbers and Number Guard (FR-7)', () => {
     expect(v('budget is 25 hazaar')).toEqual([25000]);
     expect(v('INR 40,000 fixed')).toEqual([40000]);
     expect(v('we have 25k followers')).toEqual([]);
+    // A new line is a new message: the word after the break does not describe the amount.
+    expect(v('Budget around 30k\nCustomers should pay by UPI')).toEqual([30000]);
+    expect(v('budget 30k for 500 customers')).toEqual([30000]);
   });
   it('marks approximators', () => {
     expect(findMoney('around ₹25k')[0].approx).toBe('around');
