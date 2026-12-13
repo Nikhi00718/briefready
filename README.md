@@ -158,7 +158,7 @@ src/storage/  BriefStore interface + localStorage adapter
 src/ai/       client for the optional AI second read
 server/       handlers for the AI read, speech, the sealed relay and sync (Web Request → Response)
 api/          Vercel function wrappers
-tests/        439 tests, including the four benchmarks (Vitest)
+tests/        443 tests, including the four benchmarks (Vitest)
 bench/        BriefBench, LangBench, MediaBench and AgentBench cases and the latest results
 docs/         spec, architecture, ADRs, security, research notes, submission answers
 ```

@@ -26,7 +26,7 @@ The Round 2 version is kept under the tag `round2-submission`.
 
 **Reading the client**
 1. Paste a message or a WhatsApp chat export.
-2. Add a voice note. Every word keeps its time. (Round 3)
+2. Add a voice note, or record one in the browser. Every word keeps its time. Files can be dropped or pasted. (Round 3)
 3. Add a screenshot. It is read on the device, in English and nine Indian languages. (Round 3)
 4. Understand clients who mix English with Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati or Punjabi. (Round 3)
 5. Detect the kind of project: website, app, design or custom.
@@ -47,7 +47,7 @@ The Round 2 version is kept under the tag `round2-submission`.
 14. One tap answer page with no login.
 15. Understands "not sure", vague answers and answers that contradict the message.
 16. Client pages in Hindi, Tamil, Kannada, Telugu, Marathi and Bengali. (Round 3)
-17. Answers, signatures and approvals come back by themselves, encrypted. (Round 3)
+17. Answers, signatures, approvals and "I've paid" notes come back by themselves, encrypted. (Round 3)
 
 **Price, agreement and payment**
 
@@ -55,7 +55,7 @@ The Round 2 version is kept under the tag `round2-submission`.
 19. Client signature on one exact text, identified by its fingerprint.
 20. Change orders with price and extra working days for "small changes".
 21. Version history, compared with the signed text.
-22. Delivery acceptance, invoice, UPI pay link and QR code.
+22. Delivery acceptance, invoice, UPI pay link and QR code. The client can tap "I've paid" with the UPI reference; the freelancer marks it paid after checking. (I've paid: Round 3)
 23. MSMED Act terms, interest estimate and an evidence pack.
 24. Waiting board with one polite reminder for each item.
 25. Client memory, with "Same as last time?" questions.
@@ -67,7 +67,7 @@ The Round 2 version is kept under the tag `round2-submission`.
 28. Phone numbers, emails, UPI IDs and ID numbers are masked. A cover tool hides faces and names in screenshots. (Cover tool: Round 3)
 29. A passkey (fingerprint, face or PIN) approves the exact text of every email. (Round 3)
 30. The same briefs on phone and laptop, encrypted before upload. (Round 3)
-31. Opens and reviews text offline after the first visit. Can be installed as an app.
+31. Opens and reviews text offline after the first visit. If a page breaks, it shows a calm message and the briefs stay safe. (Round 3)
 32. Demo workspace, sample screenshot and a guided tour. (Round 3)
 
 ## 5. Technical architecture and implementation summary
@@ -128,12 +128,15 @@ These were built after the Round 2 submission, between 9 and 13 December.
 * Agreements read better, and risky wording is never shown as agreed.
 * After signing, the agreed price replaces the estimate.
 * Demo workspace, sample screenshot, guided tour and a cleaner phone layout.
+* Record a voice note in the browser, or drop and paste a voice note or screenshot.
+* The client can say "I've paid" from the invoice page.
+* A calmer start page: options folded away and a shorter tour.
 
 Every change from the original plan, with the reason, is in [CHANGES.md](CHANGES.md).
 
 ## 7. Testing details
 
-**Automated:** 439 tests, all passing. They cover the engine, the agent, links, security, languages, the encrypted
+**Automated:** 443 tests, all passing. They cover the engine, the agent, links, security, languages, the encrypted
 relay, sync, passkeys, voice notes, screenshots and the demo.
 
 **Benchmarks**
@@ -146,8 +149,9 @@ relay, sync, passkeys, voice notes, screenshots and the demo.
 | AgentBench | 17 simulated clients | 0 wrong decisions. 95.2% correct. 82.4% ready to quote |
 
 **By hand on the live site:** questions, reply, review and apply; sync to a cleared browser; a voice note; a
-screenshot; passkey approval in Microsoft Edge with a virtual security device; and opening the app with the network off.
-Signature, change order and delivery acceptance through the relay were checked on a local copy.
+screenshot; recording with the Record button (a test microphone playing a computer voice); passkey approval in Microsoft Edge
+with a virtual security device; and opening the app with the network off.
+Signature, change order, delivery acceptance and "I've paid" through the relay were checked on a local copy.
 
 **What is not tested yet**
 

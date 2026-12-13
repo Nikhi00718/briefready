@@ -146,6 +146,9 @@
     <tr><td>The estimate still showed after the client signed a price</td><td>A signed brief shows the agreed price, with approved change orders added</td></tr>
     <tr><td>Faces in screenshots were not covered in most browsers</td><td>A cover tool that blacks out the stored image for good</td></tr>
     <tr><td>First time visitors saw an empty app</td><td>A demo workspace, sample messages, a sample screenshot and a 3 minute tour</td></tr>
+    <tr><td>Trying a voice note needed an audio file</td><td>Record in the browser, or drop or paste a voice note or screenshot on the message box</td></tr>
+    <tr><td>The client had no way to say they had paid</td><td>"I've paid", with the UPI reference, arrives sealed. The freelancer marks it paid only after checking their account</td></tr>
+    <tr><td>The start page was crowded</td><td>Options folded away, one row for voice and screenshots, a shorter tour</td></tr>
   </table>
   <img class="shot mt4" src="../screens/r3/07-waiting.jpg" alt="Demo workspace waiting board" />
   <div class="cap">The demo workspace: three jobs built with the app's real steps. One waits for answers, one for a signature, one has a late invoice.</div>
@@ -189,19 +192,19 @@
   <p class="sub">Features marked <span class="new" style="margin:0">R3</span> were added or finished after Round 2.</p>
   <div class="feat card">
     <h3>Reading the client</h3>
-    <ul><li>Paste text or a WhatsApp chat export</li><li>Voice notes with a time for every word <span class="new">R3</span></li><li>Screenshots read on the device, in English and nine Indian languages <span class="new">R3</span></li><li>Nine Indian languages mixed with English <span class="new">R3</span></li><li>Project type detection: website, app, design, custom</li><li>Plain and spoken amounts, ranges and deadlines <span class="new">R3</span></li></ul>
+    <ul><li>Paste text or a WhatsApp chat export</li><li>Voice notes with a time for every word <span class="new">R3</span></li><li>Record in the browser, or drop and paste files <span class="new">R3</span></li><li>Screenshots read on the device, in English and nine Indian languages <span class="new">R3</span></li><li>Nine Indian languages mixed with English <span class="new">R3</span></li><li>Project type detection: website, app, design, custom</li><li>Plain and spoken amounts, ranges and deadlines <span class="new">R3</span></li></ul>
     <h3>The brief</h3>
     <ul><li>Confirmed requirements, each with its receipt (Quote Lock)</li><li>Unclear wording with possible meanings (Vagueness Lens)</li><li>Missing decisions, 12 to 15 per project type (Gap Map)</li><li>What the client does not want <span class="new">R3</span></li><li>Risky phrases such as "unlimited revisions" (Risk Radar)</li><li>Deliverables checklist, and what is not included</li><li>Edit anything, readiness score, how it was worked out</li><li>Copy as Markdown, text or WhatsApp, download, print</li><li>Build Handoff and "What I understood" message</li></ul>
     <h3>Clarify Agent</h3>
     <ul><li>At most 5 questions a round and 3 rounds</li><li>Ranked by information gain and rupees settled</li><li>Understands "not sure", vague and contradicting answers</li><li>Question Critic checks the wording</li><li>Never repeats a question's wording</li><li>Follow up questions added or dropped by each answer</li><li>Stops when the brief is ready to quote</li></ul>
     <h3>Working with the client</h3>
-    <ul><li>One tap answer page, no login</li><li>Client pages in six Indian languages <span class="new">R3</span></li><li>Replies arrive by themselves, sealed <span class="new">R3</span></li><li>Email approved with a passkey <span class="new">R3</span></li><li>Waiting board and one gentle reminder per item</li><li>Client memory: "Same as last time?"</li></ul>
+    <ul><li>One tap answer page, no login</li><li>Client pages in six Indian languages <span class="new">R3</span></li><li>Replies arrive by themselves, sealed <span class="new">R3</span></li><li>The client can tap "I've paid" <span class="new">R3</span></li><li>Email approved with a passkey <span class="new">R3</span></li><li>Waiting board and one gentle reminder per item</li><li>Client memory: "Same as last time?"</li></ul>
     <h3>Price, agreement and payment</h3>
     <ul><li>Live Rupee Quote from your own rates</li><li>Budget check: fits, may exceed, over</li><li>Signature on one exact text, with a fingerprint</li><li>Scope Guard and change orders with price and days</li><li>Version history, compared with the signed text</li><li>Delivery acceptance, invoice, GST, advance</li><li>UPI pay link and QR code</li><li>MSMED Act terms and interest estimate</li><li>Evidence pack for disputes</li></ul>
     <h3>Trust and privacy</h3>
     <ul><li>AI second read, every suggestion checked <span class="new">R3</span></li><li>Number Guard: numbers must match the quote</li><li>Trick instructions treated as text, never obeyed</li><li>Phone, email, UPI and ID numbers masked</li><li>Cover tool for faces and names <span class="new">R3</span></li><li>Replies and synced briefs stored sealed <span class="new">R3</span></li></ul>
     <h3>Everyday use</h3>
-    <ul><li>Same briefs on phone and laptop <span class="new">R3</span></li><li>Opens and reviews text offline after the first visit</li><li>Installable as an app</li><li>Demo workspace, sample screenshot and tour <span class="new">R3</span></li></ul>
+    <ul><li>Same briefs on phone and laptop <span class="new">R3</span></li><li>Opens and reviews text offline after the first visit</li><li>A broken page shows a calm message, briefs stay safe <span class="new">R3</span></li><li>Demo workspace, sample screenshot and tour <span class="new">R3</span></li></ul>
   </div>
   <div class="foot"><span>BriefReady · Team Picka · Round 3 final</span><span></span></div>
 </section>
@@ -242,10 +245,10 @@
 <!-- 10 TESTING -->
 <section class="page">
   <div class="sh"><span class="sno">09</span><h4 style="margin:0">Testing</h4></div>
-  <h2>439 automated tests, four benchmarks, and a run on the live site.</h2>
+  <h2>443 automated tests, four benchmarks, and a run on the live site.</h2>
   <p class="sub">The benchmarks run with the tests and write their results into the repository.</p>
   <div class="grid g4 kpi">
-    <div class="card"><div class="big">439</div><div class="xs">automated tests, all passing</div></div>
+    <div class="card"><div class="big">443</div><div class="xs">automated tests, all passing</div></div>
     <div class="card"><div class="big">100%</div><div class="xs">of quotes exact, on all three reading benchmarks</div></div>
     <div class="card"><div class="big">0 of 33</div><div class="xs">ruled out features wrongly confirmed, after fixes</div></div>
     <div class="card"><div class="big">38</div><div class="xs">screens checked at phone and tablet width</div></div>
@@ -260,9 +263,9 @@
   <div class="grid g2 mt4 small">
     <div class="card"><h3>Checked by hand, 12 and 13 December</h3>
       <p><b>On the live site</b></p>
-      <ul class="l"><li>Questions sent, answered as the client, reply arrived sealed, applied</li><li>Sync brought every brief back to a cleared browser</li><li>Voice note transcribed in about 3 seconds, every word right, receipts at the right second</li><li>Sample screenshot read, covered and outlined</li><li>Passkey approval in Microsoft Edge with a virtual security device, dropped after one edit</li><li>Opened and reviewed a message with the network off</li></ul>
+      <ul class="l"><li>Questions sent, answered as the client, reply arrived sealed, applied</li><li>Sync brought every brief back to a cleared browser</li><li>Voice note transcribed in about 3 seconds, every word right, receipts at the right second</li><li>Sample screenshot read, covered and outlined</li><li>Passkey approval in Microsoft Edge with a virtual security device, dropped after one edit</li><li>Opened and reviewed a message with the network off</li><li>Record button with a test microphone playing the computer voice: transcribed, receipts play</li></ul>
       <p class="mt2"><b>On a local copy</b></p>
-      <ul class="l"><li>Signature, change order and delivery acceptance through the relay</li><li>Screenshots in Tamil and Kannada script</li></ul>
+      <ul class="l"><li>Signature, change order and delivery acceptance through the relay</li><li>Screenshots in Tamil and Kannada script</li><li>"I've paid" from the invoice page to marked paid; paste and drop of a screenshot</li></ul>
     </div>
     <div class="card warn"><h3>What we have not tested, said plainly</h3>
       <ul class="l"><li>We wrote all the benchmark messages. They are not from real clients, and one person labelled them.</li><li>Voice was tested with a computer generated English voice. Accuracy on real Hinglish or Tanglish speech is not measured.</li><li>Translations and word lists have not been checked by native speakers.</li><li>User tests with freelancers have not been done yet.</li><li>The passkey has not been tried with a real fingerprint reader.</li><li>Sending straight from Gmail is switched off and untested.</li></ul>
