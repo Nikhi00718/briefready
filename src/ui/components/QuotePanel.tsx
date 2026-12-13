@@ -137,7 +137,7 @@ export function QuotePanel({ brief, update, onAsk }: { brief: Brief; update: (b:
           <h2>How the price is built</h2>
           <span className="hint">Every settled line shows the client's words or answer.</span>
         </div>
-        <table className="quote-lines">
+        <table className="quote-lines price-built">
           <tbody>
             {book.base.map((b) => {
               const r = rates.get(b.rate)!;

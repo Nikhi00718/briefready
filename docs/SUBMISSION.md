@@ -151,7 +151,8 @@ relay, sync, passkeys, voice notes, screenshots and the demo.
 
 **By hand on the live site:** questions, reply, review and apply; sync to a cleared browser; a voice note; a
 screenshot; recording with the Record button (a test microphone playing a computer voice); passkey approval in Microsoft Edge
-with a virtual security device; and opening the app with the network off.
+with a virtual security device; opening the app with the network off; and an accessibility check (axe, WCAG 2 AA) of
+26 screens at laptop and phone width, with no issues left (`scripts/audit.py`).
 Signature, change order, delivery acceptance and "I've paid" through the relay were checked on a local copy.
 
 **What is not tested yet**
