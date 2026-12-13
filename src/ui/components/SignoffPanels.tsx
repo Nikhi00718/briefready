@@ -152,7 +152,7 @@ export function SignoffPanel({ brief, update }: { brief: Brief; update: Update }
           </button>
           <details className="mt">
             <summary className="small">The exact text the client will sign</summary>
-            <pre className="agreement">{pending.text}</pre>
+            <pre className="agreement" tabIndex={0}>{pending.text}</pre>
           </details>
         </div>
       ) : (

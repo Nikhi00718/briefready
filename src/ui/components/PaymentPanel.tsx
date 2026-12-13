@@ -145,7 +145,7 @@ function InvoiceRow({ brief, inv, update }: { brief: Brief; inv: Invoice; update
       {inv.status !== 'paid' && inv.msme && !inv.payee.bankRate && s.daysLate > 0 && <p className="small muted">Add the RBI Bank Rate in your details to estimate the interest owed.</p>}
       <details>
         <summary className="small">Invoice text</summary>
-        <pre className="agreement">{inv.text}</pre>
+        <pre className="agreement" tabIndex={0}>{inv.text}</pre>
       </details>
       {inv.status !== 'paid' && link && (
         <div className="row mt" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>

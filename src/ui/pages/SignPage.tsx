@@ -111,11 +111,11 @@ export function SignPage({ payload }: { payload: string }) {
         </p>
       )}
       {errorText && <div className="notice bad">{errorText}</div>}
-      <pre className="agreement">{primary}</pre>
+      <pre className="agreement" tabIndex={0}>{primary}</pre>
       {secondary && (
         <details className="mt">
           <summary className="small">{lang.english ? lang.toggleLabel : 'English'}</summary>
-          <pre className="agreement">{secondary}</pre>
+          <pre className="agreement" tabIndex={0}>{secondary}</pre>
         </details>
       )}
       <p className="tiny muted">{t('sign.fingerprint', { fp: fp(req.h) })}</p>

@@ -43,7 +43,7 @@ export function App() {
       {!clientView && <Boot />}
       <div className={clientView ? 'shell' : 'shell has-tabbar'}>
         <header className="topbar no-print">
-          <a className="brand" href={clientView ? undefined : '#/'} aria-label="BriefReady">
+          <a className="brand" href={clientView ? undefined : '#/'} role={clientView ? 'img' : undefined} aria-label="BriefReady">
             <Logo />
             <span aria-hidden="true">
               brief<b>ready</b>

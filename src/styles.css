@@ -177,8 +177,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 1.75rem var(--gutter) 4rem; }
 .btn.danger { color: var(--clay); }
 .btn.danger:hover { background: var(--clay-s); }
 .btn.sm { padding: 0.28rem 0.7rem; font-size: 0.8rem; min-height: 32px; }
-.btn.wa { background: #25a061; border-color: #25a061; color: #fff; }
-.btn.wa:hover { background: #1e8a53; }
+.btn.wa { background: #1b7a48; border-color: #1b7a48; color: #fff; }
+.btn.wa:hover { background: #166a3e; }
 .btn .caret { font-size: 0.7em; opacity: 0.7; }
 
 .input, .textarea, .select {
@@ -384,7 +384,8 @@ label.field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8
 /* questions */
 .q { border: 1px solid var(--line); border-radius: 16px; padding: 0.9rem 1rem; margin-bottom: 0.6rem; background: rgba(0, 0, 0, 0.5); }
 .q.selected { border-color: var(--accent-m); background: linear-gradient(var(--bg), var(--bg)) padding-box, var(--grad-soft) border-box; }
-.q.off { opacity: 0.6; }
+.q.off { opacity: 0.82; }
+.q.off .qtext { color: var(--text); }
 .q .qhead { display: flex; gap: 0.6rem; align-items: flex-start; }
 .q .qhead input[type='checkbox'] { margin-top: 0.2rem; flex: none; }
 .q .qtext { font-weight: 550; color: var(--ink); flex: 1; }
@@ -754,4 +755,34 @@ pre.diff .skip { display: block; color: var(--paper-muted); font-style: italic; 
 .paid-note { display: flex; flex-direction: column; align-items: stretch; max-width: 360px; margin-left: auto; margin-right: auto; text-align: left; }
 @media (max-width: 640px) {
   .options { grid-template-columns: 1fr; }
+}
+
+/* Polish: a tick box stays next to its words; price lines give the label the room. */
+label.row:has(> input[type='checkbox']) { flex-wrap: nowrap; }
+label.row > input[type='checkbox'] { flex: none; margin-top: 0.15rem; }
+label.row > input[type='checkbox'] + span { flex: 1; min-width: 0; }
+.quote-lines td:nth-child(2) { width: 1%; white-space: nowrap; }
+pre.agreement:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  /* Question cards: the question gets the full width, its tags go underneath. */
+  .q .qhead { flex-wrap: wrap; }
+  .q .qtext { flex: 1 1 calc(100% - 44px); }
+  .q .qhead .tag { margin-left: 33px; }
+  .q .qhead .tag + .tag { margin-left: 0; }
+  .q .row.mt.small > .why { flex: 1 1 100%; }
+  /* Brief header: main action, then Export and More side by side, then the price. */
+  .toolbar-row > .menu { order: 2; }
+  .toolbar-row > .quote-strip { order: 3; flex: 1 1 100%; }
+  /* Price lines: the label on its own line, then the state and the amount. */
+  .quote-lines tr { display: grid; grid-template-columns: auto 1fr; align-items: center; border-top: 1px solid var(--line); padding: 0.55rem 0; }
+  .quote-lines tr.total { border-top: 2px solid var(--line); }
+  .quote-lines td { border-top: none; padding: 0.15rem 0.2rem; }
+  .quote-lines tr.total td { border-top: none; }
+  .quote-lines td:first-child { grid-column: 1 / -1; }
+  .quote-lines td:nth-child(2) { width: auto; }
+  .quote-lines td.amt { justify-self: end; }
+  /* The agent's state: the label and button on one line, the explanation under them. */
+  .agent-state .grow { order: 3; flex: 1 1 100%; }
+  .agent-state strong { flex: 1; }
 }

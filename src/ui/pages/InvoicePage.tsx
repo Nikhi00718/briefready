@@ -70,11 +70,11 @@ export function InvoicePage({ payload }: { payload: string }) {
         </p>
         {inv.x && inv.b && <PaidNote inv={inv} t={t} />}
       </div>
-      <pre className="agreement">{primary}</pre>
+      <pre className="agreement" tabIndex={0}>{primary}</pre>
       {secondary && (
         <details className="mt">
           <summary className="small">{lang.english ? lang.toggleLabel : 'English'}</summary>
-          <pre className="agreement">{secondary}</pre>
+          <pre className="agreement" tabIndex={0}>{secondary}</pre>
         </details>
       )}
       <p className="tiny muted">{t('inv.fingerprint', { fp: inv.h.slice(0, 12) })}</p>
