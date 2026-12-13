@@ -38,7 +38,7 @@ async function linkForItem(brief: Brief, item: WaitItem): Promise<string | null>
   }
   if (item.kind === 'payment') {
     const inv = brief.invoices?.find((i) => i.id === item.ref.invoice);
-    return inv ? linkFor('i', await encodePayload(invoiceRequest(brief, inv)), baseUrl()) : null;
+    return inv ? linkFor('i', await encodePayload(await withRelay(invoiceRequest(brief, inv), brief.id)), baseUrl()) : null;
   }
   const req = item.ref.agreement !== undefined ? requestFor(brief, item.ref.agreement) : undefined;
   return req ? linkFor('s', await encodePayload(await withRelay(req, brief.id)), baseUrl()) : null;

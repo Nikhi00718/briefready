@@ -38,6 +38,12 @@ which opens the client's UPI app with the amount filled in; the QR code holds th
 directly from the client's UPI app to the freelancer; BriefReady never handles money. The page tells
 the client to check that their UPI app shows the payee's name before paying.
 
+**"I've paid".** When the answer relay is on, the invoice page also has **I've paid**. The client may add
+the UPI reference number; the note is sealed and sent like an answer, and appears under **Replies
+arrived**. It names the invoice by number and fingerprint. It is the client's word, not proof: nothing
+changes until the freelancer checks their bank or UPI app and presses **It's in my account: mark paid**.
+A note for another brief, an older version of the invoice or an invoice already paid is not shown.
+
 ## 3. Limits
 
 - Anyone can craft a payment link with their own UPI ID, as with any UPI request; the fingerprint only

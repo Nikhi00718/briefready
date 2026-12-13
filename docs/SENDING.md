@@ -9,7 +9,7 @@ cannot read the work.
 
 - Each question link and sign-off link also carries a private **mailbox id and key** for that brief, after
   the `#` (browsers never send that part to a server).
-- When the client presses **Send my answers** (or signs), their page seals the reply with that key
+- When the client presses **Send my answers** (or signs, or taps **I've paid** on an invoice), their page seals the reply with that key
   (AES-256-GCM) and posts it to `/api/relay`. They see "Sent to {name}"; the WhatsApp message is still
   offered, but no longer needed.
 - The freelancer's app checks the mailboxes of briefs that are waiting on the client, every minute while

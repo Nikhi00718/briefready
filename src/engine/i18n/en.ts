@@ -92,6 +92,12 @@ export const EN = {
   'inv.fingerprint': 'Fingerprint {fp} — checked: this is exactly the invoice that was sent, with the same amount and UPI ID.',
   'inv.note': 'BriefReady · no account, no tracking. Payment goes directly from your UPI app to {name}; BriefReady never handles money.',
   'inv.cantOpen': "This invoice can't be opened",
+  'inv.paidQ': 'Already paid?',
+  'inv.paidBtn': "I've paid",
+  'inv.ref': 'UPI reference number (optional)',
+  'inv.tell': 'Tell {name}',
+  'inv.told': 'Thank you. {name} has been told and will confirm once the money shows in their account.',
+  'inv.tellFailed': 'This could not be sent. Please tell {name} on WhatsApp instead.',
 
   // ── messages the freelancer sends (WhatsApp or copy) ───────────────────
   'msg.tap': 'Tap to answer: {link}',

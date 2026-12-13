@@ -1,7 +1,7 @@
 // Replies that arrived through the answer relay (docs/SENDING.md). Each opens the same review page as a
 // reply link, where the freelancer applies or records it. Replies already applied are not shown.
 import { useEffect, useState } from 'react';
-import { checkReply, checkSignReply, decodePayload, validateReplyPayload, validateSignReply, type Brief } from '../../engine';
+import { checkPaidReport, checkReply, checkSignReply, decodePayload, rupees, validatePaidReport, validateReplyPayload, validateSignReply, type Brief } from '../../engine';
 import { collect, type Arrived as Item } from '../relay';
 import { go } from '../router';
 
@@ -16,6 +16,12 @@ async function describe(item: Item, brief: Brief): Promise<Row | null> {
     const r = validateReplyPayload(raw);
     if (!checkReply(brief, r).ok) return null;
     return { ...item, title: brief.title, what: `Answers to round ${r.r} (${r.a.length})` };
+  }
+  if (item.kind === 'p') {
+    const p = validatePaidReport(raw);
+    const c = checkPaidReport(brief, p);
+    if (!c.ok) return null;
+    return { ...item, title: brief.title, what: `The client says they paid invoice ${p.no} (${rupees(c.invoice.due)})${p.ref ? `, UPI ref ${p.ref}` : ''}` };
   }
   const r = validateSignReply(raw);
   if (!checkSignReply(brief, r).ok) return null;

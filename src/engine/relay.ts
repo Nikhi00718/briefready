@@ -63,8 +63,8 @@ export async function relayFor(secret: string, briefId: string): Promise<RelayRe
 
 /** What travels through the relay: the client's reply, encoded exactly as in a reply link. */
 export interface RelayMessage {
-  /** 'r' answers to questions, 'k' a sign-off decision. */
-  kind: 'r' | 'k';
+  /** 'r' answers to questions, 'k' a sign-off decision, 'p' the client saying they paid. */
+  kind: 'r' | 'k' | 'p';
   payload: string;
 }
 
@@ -77,7 +77,7 @@ export async function sealMessage(ref: RelayRef, msg: RelayMessage): Promise<str
 export async function openMessage(ref: RelayRef, sealed: string): Promise<RelayMessage> {
   if (sealed.length > MAX_SEALED_MESSAGE) throw new LinkError('Message too large.');
   const o = JSON.parse(dec.decode(await openBytes(fromB64url(ref.k), `briefready-relay:${ref.m}`, sealed)));
-  if (!o || (o.k !== 'r' && o.k !== 'k') || typeof o.p !== 'string' || !/^[zj]\.[A-Za-z0-9_-]{1,16384}$/.test(o.p)) throw new LinkError('Invalid relay message.');
+  if (!o || (o.k !== 'r' && o.k !== 'k' && o.k !== 'p') || typeof o.p !== 'string' || !/^[zj]\.[A-Za-z0-9_-]{1,16384}$/.test(o.p)) throw new LinkError('Invalid relay message.');
   return { kind: o.k, payload: o.p };
 }
 

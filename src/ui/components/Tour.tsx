@@ -20,42 +20,31 @@ export function Tour({ onDemo }: { onDemo: () => void }) {
     );
   }
   return (
-    <details className="card tour" open>
+    <details className="card tour">
       <summary>
-        <strong>No sign-in needed.</strong> Try everything in about 3 minutes
+        <strong>No sign-in needed.</strong> See everything in about 3 minutes
       </summary>
       <p className="small tour-demo">
-        There is no account and nothing to log in to. To start with a filled-in workspace, open the demo: three sample briefs, one waiting for the
-        client’s answers in Hindi, one waiting for a signature, one with a late invoice.{' '}
+        There is no account. For a filled-in start, open the demo: three sample jobs at different stages.{' '}
         <button type="button" className="btn sm primary" onClick={onDemo}>
           Open the demo workspace
         </button>
       </p>
       <ol className="small">
         <li>
-          <strong>The brief.</strong> Tap <em>Bakery website</em> above, then <em>Review message</em>. Every requirement shows the client’s own words;
-          unclear and missing decisions are listed with what each one does to the price. Press <em>Run the AI second read</em>: anything the AI says
-          without the client’s exact words is blocked.
+          <strong>The brief.</strong> Tap <em>Bakery website</em>, then <em>Review message</em>. Every requirement shows the client’s own words.
         </li>
         <li>
-          <strong>Client pages in Indian languages.</strong> Open <em>Questions</em>, set the client’s language (for example हिन्दी), press <em>Share</em>, then{' '}
-          <em>Preview client page</em>. Answer as the client and press <em>Send my answers</em>.
+          <strong>The client’s language.</strong> In <em>Questions</em>, pick हिन्दी, press <em>Share</em> and <em>Preview client page</em>, then answer as the client.
         </li>
         <li>
-          <strong>Answers come back by themselves.</strong> Back on the brief, <em>Replies arrived</em> shows those answers, sealed so only you can read
-          them. Press <em>Review</em>, then <em>Apply</em>, and watch the brief fill in.
+          <strong>Answers come back.</strong> On the brief, <em>Replies arrived</em> → <em>Review</em> → <em>Apply</em>.
         </li>
         <li>
-          <strong>Screenshots and voice notes.</strong> Start a new brief with <em>Try a sample screenshot</em>, then <em>Review message</em>. Each
-          requirement has <em>See it on screenshot 1</em>, and the phone number and email in the image are covered. Use <em>Cover a face or name</em> for the rest. A WhatsApp voice note works the
-          same way: its receipts say <em>▶ 0:07 in voice note 1</em> and play that moment.
+          <strong>Voice and screenshots.</strong> On a new brief press <em>Record</em>, or <em>Try a sample screenshot</em>. Each receipt plays the moment or shows the place.
         </li>
         <li>
-          <strong>Sign-off and email.</strong> In <em>Brief</em>, send the agreement for sign-off. With <em>Send by email</em>, your fingerprint, face or PIN
-          approves that exact text, then it opens in your own mail app to send. Change a word and it asks again.
-        </li>
-        <li>
-          <strong>Phone and laptop.</strong> At the bottom, <em>Your other devices → Turn on sync</em>, then scan the code with your phone.
+          <strong>Sign, deliver, get paid.</strong> In <em>Brief</em> send the agreement; in <em>Payment</em> make the invoice. The client can tap <em>I’ve paid</em>.
         </li>
       </ol>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>

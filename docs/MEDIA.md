@@ -7,8 +7,10 @@ the recording** or **the place on the image**.
 
 ## How it works
 
-1. On the start page, press **Add a voice note** or **Add a screenshot** (one or more of each, with or
-   without typed text).
+1. On the start page, press **Record** to record a voice note in the browser (up to 3 minutes; the
+   browser asks for the microphone first), press **Add voice note or screenshot**, or drop or paste the
+   files on the message box. One or more of each, with or without typed text. The screenshot language is
+   under **Options**.
 2. A voice note is sent to the speech service once, when you add it, and comes back as words with
    start and end times. A screenshot is read **in your browser** (OCR, English and Hindi); nothing
    about it leaves the device.
@@ -47,7 +49,7 @@ requests a minute per address, and asks for Hinglish in Latin letters so receipt
 
 MediaBench ([bench/MEDIA_RESULTS.md](../bench/MEDIA_RESULTS.md)): 12 **synthetic** cases (6 voice-note
 transcripts, 6 chat screenshots). Quote precision, number fidelity and receipt trace are 100%; gap recall
-95.9%; false flags 7.1%. The misses are listed per case; for example a spoken "Budget is 25000 fixed" is
+95.9%; false flags 3.7%. The misses are listed per case; for example a spoken "Budget is 25000 fixed" is
 still treated as open. Synthetic means the text was written to look like Whisper and OCR output, so this
 checks the receipt pipeline and the rules on spoken wording, not speech or OCR accuracy.
 

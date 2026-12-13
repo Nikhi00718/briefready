@@ -29,6 +29,7 @@ import {
 } from '../../engine';
 import { loadPayee, nextInvoiceNumber, savePayee } from '../../storage/store';
 import { catalogFor, LanguagePicker, useCatalog } from '../lang';
+import { withRelay } from '../relay';
 import { baseUrl } from '../router';
 import { copyText, download, slugify, useToast, whatsappUrl } from '../util';
 import { ShareLink } from './SignoffPanels';
@@ -92,7 +93,9 @@ function useInvoiceLink(brief: Brief, inv: Invoice): string | null {
   const [link, setLink] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    encodePayload(invoiceRequest(brief, inv)).then((p) => live && setLink(linkFor('i', p, baseUrl())));
+    withRelay(invoiceRequest(brief, inv), brief.id)
+      .then(encodePayload)
+      .then((p) => live && setLink(linkFor('i', p, baseUrl())));
     return () => {
       live = false;
     };

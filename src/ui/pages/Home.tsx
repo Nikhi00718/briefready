@@ -7,6 +7,7 @@ import { Aurora } from '../components/Aurora';
 import { WaitingBoard } from '../components/WaitingBoard';
 import type { MediaItem } from '../components/MediaInputs';
 import { saveMedia } from '../../storage/media';
+import { OCR_LANGS } from '../../ocrLangs';
 import { timeAgo, useToast } from '../util';
 
 const ArrivedReplies = lazy(() => import('../components/Arrived').then((m) => ({ default: m.ArrivedReplies })));
@@ -48,6 +49,7 @@ export function Home() {
   const [clientName, setClientName] = useState('');
   const [freelancerName, setFreelancerName] = useState(() => localStorage.getItem('briefready.name') ?? '');
   const [showMore, setShowMore] = useState(false);
+  const [ocrLang, setOcrLang] = useState(() => localStorage.getItem('briefready.v1.ocrLang') ?? 'hin');
   const [moreExamples, setMoreExamples] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
@@ -128,7 +130,7 @@ export function Home() {
   ];
   const q = query.trim().toLowerCase();
   const shown = briefs.filter((b) => (filter === 'all' || bucket(b) === filter) && (!q || b.title.toLowerCase().includes(q)));
-  const examples = moreExamples ? SAMPLES : SAMPLES.slice(0, 4);
+  const examples = moreExamples ? SAMPLES : SAMPLES.slice(0, 3);
 
   return (
     <>
@@ -177,21 +179,21 @@ export function Home() {
         </div>
         <form className="card composer" onSubmit={review}>
           <label htmlFor="msg" className="composer-head">
-            <strong>Client message</strong> <span className="muted small">WhatsApp, email, a DM, or a pasted chat export</span>
+            <strong>Client message</strong> <span className="muted small">WhatsApp, email, a DM or a chat export</span>
           </label>
           <textarea
             id="msg"
             className="textarea mt"
             value={text}
             maxLength={MAX_INPUT_CHARS * 2}
-            placeholder="e.g. Hi! I need a website for my bakery, quickly please. It should have online ordering…"
+            placeholder="Paste the client's message here, or drop a screenshot or voice note."
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) review();
             }}
           />
           <div className="examples">
-            <span className="small muted">Try an example:</span>
+            <span className="small muted">Try:</span>
             {examples.map((s) => (
               <button type="button" key={s.id} className="chip" onClick={() => tryExample(s.id)}>
                 {s.label}
@@ -225,40 +227,58 @@ export function Home() {
               ))}
             </div>
           )}
+          <Suspense fallback={null}>
+            <MediaInputs items={media} onChange={setMedia} onBusy={setMediaBusy} />
+          </Suspense>
           {showMore && (
-            <div className="row mt">
-              <label className="field grow">
-                Client name (optional)
-                <input className="input" value={clientName} onChange={(e) => setClientName(e.target.value)} maxLength={80} />
+            <div className="options mt">
+              <label className="field">
+                Project type
+                <select className="select" value={type} onChange={(e) => setType(e.target.value as ProjectType | 'auto')}>
+                  <option value="auto">Detect automatically</option>
+                  {PROJECT_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {template(t).label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field" title="The script in the screenshot. Chats typed in English letters work with any choice.">
+                Screenshot language
+                <select
+                  className="select"
+                  value={ocrLang}
+                  onChange={(e) => {
+                    setOcrLang(e.target.value);
+                    localStorage.setItem('briefready.v1.ocrLang', e.target.value);
+                  }}
+                >
+                  {OCR_LANGS.map(([code, label]) => (
+                    <option key={code} value={code}>
+                      English + {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                Client name
+                <input className="input" value={clientName} onChange={(e) => setClientName(e.target.value)} maxLength={80} placeholder="Optional" />
                 {returning > 0 && (
                   <span className="hint" role="status">
-                    Returning client: {returning} earlier brief{returning === 1 ? '' : 's'}. What you agreed before will be offered on the brief.
+                    Returning client: {returning} earlier brief{returning === 1 ? '' : 's'}. What you agreed before will be offered.
                   </span>
                 )}
               </label>
-              <label className="field grow">
+              <label className="field">
                 Your name (shown to the client)
                 <input className="input" value={freelancerName} onChange={(e) => setFreelancerName(e.target.value)} maxLength={80} />
               </label>
             </div>
           )}
-          <Suspense fallback={null}>
-            <MediaInputs items={media} onChange={setMedia} onBusy={setMediaBusy} />
-          </Suspense>
           <div className="toolbar">
-            <label className="small muted" htmlFor="ptype">
-              Project type
-            </label>
-            <select id="ptype" className="select" value={type} onChange={(e) => setType(e.target.value as ProjectType | 'auto')}>
-              <option value="auto">Detect automatically</option>
-              {PROJECT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {template(t).label}
-                </option>
-              ))}
-            </select>
-            <button type="button" className="btn ghost sm" onClick={() => setShowMore(!showMore)}>
-              {showMore ? 'Hide names' : 'Add names'}
+            <button type="button" className="btn ghost sm" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
+              {showMore ? 'Fewer options' : 'Options'}
+              {!showMore && type !== 'auto' ? ` · ${template(type).label}` : ''}
             </button>
             <span className="grow" />
             <button type="submit" className="btn primary big" disabled={(!input.trim() && !media.length) || mediaBusy}>
@@ -266,7 +286,7 @@ export function Home() {
             </button>
           </div>
           <div className="assure">
-            <span className="grow">Read in your browser. The text is sent out only if you run the AI second read, and a voice note only when you add it.</span>
+            <span className="grow">Read in your browser. Text leaves it only for the AI second read; a voice note only when you add it.</span>
             <span className="tiny">
               {input.length.toLocaleString()} / {MAX_INPUT_CHARS.toLocaleString()}
             </span>
@@ -277,29 +297,6 @@ export function Home() {
       <Suspense fallback={null}>
         <Tour onDemo={openDemo} />
       </Suspense>
-
-      <section className="steps" aria-label="How it works">
-        <div className="step">
-          <div className="num">01 · READ</div>
-          <h3>Paste once</h3>
-          <p>Rules read the message on your device and mask personal details.</p>
-        </div>
-        <div className="step">
-          <div className="num">02 · VERIFY</div>
-          <h3>Every fact has a receipt</h3>
-          <p>Only items backed by the client's exact words are confirmed.</p>
-        </div>
-        <div className="step">
-          <div className="num">03 · ASK</div>
-          <h3>Five questions at most</h3>
-          <p>Ranked by what moves the price and timeline. You approve first.</p>
-        </div>
-        <div className="step">
-          <div className="num">04 · UPDATE</div>
-          <h3>Client taps, brief fills in</h3>
-          <p>A one-tap answer link, no login. Answers become confirmed items.</p>
-        </div>
-      </section>
 
       <Suspense fallback={null}>
         <ArrivedReplies briefs={[...new Set(waiting.map((w) => w.briefId))].map((id) => full.get(id)!).filter(Boolean)} />

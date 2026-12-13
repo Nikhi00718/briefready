@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type MouseEvent } from 'react';
 import { BriefPage } from './pages/BriefPage';
 import { Home } from './pages/Home';
+import { CrashGuard } from './components/Crash';
 import { useRoute } from './router';
 import { Icon, Logo, ToastProvider, useToast } from './util';
 
@@ -12,6 +13,7 @@ const SignPage = lazy(() => import('./pages/SignPage').then((m) => ({ default: m
 const SignReplyPage = lazy(() => import('./pages/SignReplyPage').then((m) => ({ default: m.SignReplyPage })));
 const ReplyPage = lazy(() => import('./pages/ReplyPage').then((m) => ({ default: m.ReplyPage })));
 const SyncJoin = lazy(() => import('./components/SyncCard').then((m) => ({ default: m.SyncJoin })));
+const PaidPage = lazy(() => import('./pages/PaidPage').then((m) => ({ default: m.PaidPage })));
 const HowPage = lazy(() => import('./pages/HowPage').then((m) => ({ default: m.HowPage })));
 
 /** Freelancer-side start-up: finish a Gmail sign-in that just came back, and keep devices in sync. */
@@ -27,7 +29,7 @@ function Boot() {
 export function App() {
   const route = useRoute();
   const clientView = route.name === 'answer' || route.name === 'sign' || route.name === 'invoice';
-  const inBriefs = route.name === 'brief' || route.name === 'reply' || route.name === 'signed';
+  const inBriefs = route.name === 'brief' || route.name === 'reply' || route.name === 'signed' || route.name === 'paid';
 
   // Already on the start page: scroll to the list instead of jumping to the top.
   function toBriefs(e: MouseEvent) {
@@ -73,6 +75,7 @@ export function App() {
           </span>
         </header>
         <main>
+          <CrashGuard key={window.location.hash} client={clientView}>
           <Suspense fallback={<div className={clientView ? 'client muted' : 'muted'}>Opening…</div>}>
             {route.name === 'home' && <Home />}
             {route.name === 'brief' && <BriefPage key={route.id} id={route.id} />}
@@ -81,6 +84,7 @@ export function App() {
             {route.name === 'sign' && <SignPage key={route.payload} payload={route.payload} />}
             {route.name === 'signed' && <SignReplyPage key={route.payload} payload={route.payload} />}
             {route.name === 'invoice' && <InvoicePage key={route.payload} payload={route.payload} />}
+            {route.name === 'paid' && <PaidPage key={route.payload} payload={route.payload} />}
             {route.name === 'how' && <HowPage />}
             {route.name === 'sync' && <SyncJoin secret={route.secret} />}
             {route.name === 'notfound' && (
@@ -90,6 +94,7 @@ export function App() {
               </div>
             )}
           </Suspense>
+          </CrashGuard>
         </main>
         <footer className="footer no-print">
           BriefReady · Team Picka · CodeAstra India 2026 · AI reads, code verifies, people decide.

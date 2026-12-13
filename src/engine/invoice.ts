@@ -8,7 +8,7 @@
 // monthly rests at three times the bank rate notified by the RBI. This is an estimate, not legal advice.
 import { clone, trace } from './brief';
 import { composeBilingual, tr, translateDoc, type Catalog, type Lang } from './i18n';
-import { id, int, lang, LinkError, obj, str } from './links';
+import { id, int, lang, LinkError, obj, relayRef, str, type RelayRef } from './links';
 import { maskText } from './privacy';
 import { buildQuote } from './pricing/quote';
 import { sha256Hex } from './sha256';
@@ -283,12 +283,16 @@ export interface InvoiceRequest {
   m?: 1;
   /** The client's language when the text carries a translation. */
   l?: Lang;
+  /** The brief, so the client's "I've paid" can be matched to it. */
+  b?: string;
+  /** Answer relay: where the client's "I've paid" is sealed and sent (docs/SENDING.md). */
+  x?: RelayRef;
 }
 
 export function invoiceRequest(brief: Brief, inv: Invoice): InvoiceRequest {
   // The project as printed on the invoice ("For: …"), so the page heading matches the text after a rename.
   const printed = /^For: (.+)$/m.exec(inv.text)?.[1];
-  return { v: 1, no: inv.number, t: (printed ?? brief.title).slice(0, 140) || 'Invoice', d: composeBilingual(inv.text, inv.translated), h: inv.hash, pa: inv.payee.upi, pn: inv.payee.name, am: inv.due, due: Date.parse(inv.dueAt), ...(inv.msme ? { m: 1 as const } : {}), ...(inv.translated ? { l: inv.translated.lang } : {}) };
+  return { v: 1, no: inv.number, t: (printed ?? brief.title).slice(0, 140) || 'Invoice', d: composeBilingual(inv.text, inv.translated), h: inv.hash, pa: inv.payee.upi, pn: inv.payee.name, am: inv.due, due: Date.parse(inv.dueAt), ...(inv.msme ? { m: 1 as const } : {}), ...(inv.translated ? { l: inv.translated.lang } : {}), b: brief.id };
 }
 
 export function validateInvoiceRequest(raw: unknown): InvoiceRequest {
@@ -306,6 +310,8 @@ export function validateInvoiceRequest(raw: unknown): InvoiceRequest {
     due: int(o.due, 0, 8.64e15, 'due date'),
     ...(o.m === 1 ? { m: 1 as const } : {}),
     ...(o.l !== undefined ? { l: lang(o.l) } : {}),
+    ...(o.b !== undefined ? { b: id(o.b, 'brief') } : {}),
+    ...(o.x !== undefined ? { x: relayRef(o.x) } : {}),
   };
   if (!UPI_RE.test(r.pa)) throw new LinkError('Invalid link (UPI ID).');
   if (sha256Hex(r.d) !== r.h) throw new LinkError('This invoice link was changed after it was sent. Ask for a new one.');
@@ -318,4 +324,48 @@ export function validateInvoiceRequest(raw: unknown): InvoiceRequest {
 export function upiLinkFor(r: InvoiceRequest): string {
   const p = new URLSearchParams({ pa: r.pa, pn: r.pn, am: r.am.toFixed(2), cu: 'INR', tn: r.no.slice(0, 50) });
   return `upi://pay?${p.toString().replace(/\+/g, '%20')}`;
+}
+
+// ── "I've paid" from the client (docs/INVOICE.md) ─────────────────────────────
+// The client says they paid and may give the UPI reference. It is a claim, not proof: the freelancer checks
+// their bank or UPI app and only then marks the invoice paid. Nothing is changed when it arrives.
+
+export interface PaidReport {
+  v: 1;
+  /** Brief id. */
+  b: string;
+  /** Invoice number and fingerprint, so the report names exactly the invoice the client saw. */
+  no: string;
+  h: string;
+  /** UPI transaction reference (UTR), when the client gives one. */
+  ref?: string;
+  at: number;
+}
+
+const UTR = /^[A-Za-z0-9-]{4,40}$/;
+
+export function paidReport(req: InvoiceRequest, ref: string, now = Date.now()): PaidReport {
+  if (!req.b) throw new LinkError('This invoice link cannot send a payment note.');
+  const r = ref.replace(/\s+/g, '').slice(0, 40);
+  if (r && !UTR.test(r)) throw new LinkError('The UPI reference has only letters and numbers.');
+  return { v: 1, b: req.b, no: req.no, h: req.h, ...(r ? { ref: r } : {}), at: now };
+}
+
+export function validatePaidReport(raw: unknown): PaidReport {
+  const o = obj(raw);
+  if (o.v !== 1) throw new LinkError('This note was made by a newer version of BriefReady.');
+  const ref = o.ref === undefined ? undefined : str(o.ref, 40, 'reference');
+  if (ref !== undefined && !UTR.test(ref)) throw new LinkError('Invalid note (reference).');
+  return { v: 1, b: id(o.b, 'brief'), no: str(o.no, 40, 'number'), h: id(o.h, 'fingerprint', /^[0-9a-f]{64}$/), ...(ref ? { ref } : {}), at: int(o.at, 0, 8.64e15, 'time') };
+}
+
+export type PaidCheck = { ok: true; invoice: Invoice } | { ok: false; reason: string };
+
+export function checkPaidReport(brief: Brief, r: PaidReport): PaidCheck {
+  if (r.b !== brief.id) return { ok: false, reason: 'This note is for another brief.' };
+  const invoice = brief.invoices?.find((i) => i.number === r.no);
+  if (!invoice) return { ok: false, reason: `Invoice ${r.no} is not in this brief.` };
+  if (invoice.hash !== r.h) return { ok: false, reason: 'This note is for an older version of the invoice.' };
+  if (invoice.status === 'paid') return { ok: false, reason: `Invoice ${r.no} is already marked paid.` };
+  return { ok: true, invoice };
 }

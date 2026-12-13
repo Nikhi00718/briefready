@@ -1,7 +1,7 @@
 // Answer relay in the browser (docs/SENDING.md). The freelancer's links carry a mailbox and key for the
 // brief; the client's page seals its reply and posts it; the freelancer's app collects and opens them.
 // A collected reply is the same payload as a reply link and goes through the same review page.
-import { decodePayload, validateReplyPayload, validateSignReply, type RelayRef } from '../engine';
+import { decodePayload, validatePaidReport, validateReplyPayload, validateSignReply, type RelayRef } from '../engine';
 import { openMessage, randomSecret, relayFor, sealMessage } from '../engine/relay';
 
 const SECRET_KEY = 'briefready.v1.relay';
@@ -46,7 +46,7 @@ export async function withRelay<T extends object>(payload: T, briefId: string): 
 }
 
 /** Client side: send the reply to the freelancer through the relay. Returns false if it could not. */
-export async function postReply(ref: RelayRef, kind: 'r' | 'k', payload: string): Promise<boolean> {
+export async function postReply(ref: RelayRef, kind: 'r' | 'k' | 'p', payload: string): Promise<boolean> {
   try {
     const sealed = await sealMessage(ref, { kind, payload });
     const r = await fetch(`/api/relay?box=${ref.m}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: sealed });
@@ -58,7 +58,7 @@ export async function postReply(ref: RelayRef, kind: 'r' | 'k', payload: string)
 
 export interface Arrived {
   briefId: string;
-  kind: 'r' | 'k';
+  kind: 'r' | 'k' | 'p';
   payload: string;
   at: number;
 }
@@ -82,7 +82,7 @@ export async function collect(briefIds: string[]): Promise<Arrived[]> {
           if (seen.has(msg.payload)) continue;
           // Validate exactly as the reply pages do; anything that does not belong to this brief is dropped.
           const raw = await decodePayload(msg.payload);
-          const reply = msg.kind === 'r' ? validateReplyPayload(raw) : validateSignReply(raw);
+          const reply = msg.kind === 'r' ? validateReplyPayload(raw) : msg.kind === 'p' ? validatePaidReport(raw) : validateSignReply(raw);
           if (reply.b !== briefId) continue;
           seen.add(msg.payload);
           out.push({ briefId, kind: msg.kind, payload: msg.payload, at: reply.at });

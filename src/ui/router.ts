@@ -10,6 +10,7 @@ export type Route =
   | { name: 'sign'; payload: string }
   | { name: 'signed'; payload: string }
   | { name: 'invoice'; payload: string }
+  | { name: 'paid'; payload: string }
   | { name: 'how' }
   | { name: 'sync'; secret: string }
   | { name: 'notfound' };
@@ -24,6 +25,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 's' && parts[1]) return { name: 'sign', payload: parts.slice(1).join('/') };
   if (parts[0] === 'k' && parts[1]) return { name: 'signed', payload: parts.slice(1).join('/') };
   if (parts[0] === 'i' && parts[1]) return { name: 'invoice', payload: parts.slice(1).join('/') };
+  if (parts[0] === 'p' && parts[1]) return { name: 'paid', payload: parts.slice(1).join('/') };
   if (parts[0] === 'how') return { name: 'how' };
   if (parts[0] === 'sync' && parts[1]) return { name: 'sync', secret: parts[1] };
   return { name: 'notfound' };

@@ -25,10 +25,14 @@ import {
   upiLinkFor,
   validateInvoiceRequest,
   validateSignRequest,
+  paidReport,
+  validatePaidReport,
+  checkPaidReport,
   type Brief,
   type PayeeProfile,
 } from '../src/engine';
 import { BAKERY, CLEAR_WEBSITE } from './fixtures';
+import { openMessage, randomSecret, relayFor, sealMessage } from '../src/engine/relay';
 
 const PAYEE: PayeeProfile = { name: 'Nikhil Studio', upi: 'nikhil@okaxis', udyam: 'UDYAM-KR-03-0012345', bankRate: 5.5 };
 const D = (s: string) => new Date(s);
@@ -124,6 +128,43 @@ describe('client invoice link', () => {
     expect(() => validateInvoiceRequest({ ...req, pa: 'thief@okbank' })).toThrow(/does not match/);
     expect(() => validateInvoiceRequest({ ...req, am: 1 })).toThrow(/does not match/);
     expect(() => validateInvoiceRequest({ ...req, d: req.d.replace('25,500', '2,550') })).toThrow(/changed after it was sent/);
+  });
+});
+
+describe("client says I've paid", () => {
+  async function linked() {
+    const b = createInvoice(signedBrief(), PAYEE, { number: 'INV-7' });
+    const ref = await relayFor(randomSecret(), b.id);
+    const req = validateInvoiceRequest(await decodePayload(await encodePayload({ ...invoiceRequest(b, b.invoices![0]), x: ref })));
+    return { b, req, ref };
+  }
+
+  it('travels sealed through the relay and names the exact invoice; nothing changes until the freelancer marks it', async () => {
+    const { b, req, ref } = await linked();
+    expect(req.b).toBe(b.id);
+    expect(req.x).toEqual(ref);
+    const sealed = await sealMessage(ref, { kind: 'p', payload: await encodePayload(paidReport(req, ' 4123 5678 9012 ', 1000)) });
+    const msg = await openMessage(ref, sealed);
+    expect(msg.kind).toBe('p');
+    const note = validatePaidReport(await decodePayload(msg.payload));
+    expect(note).toMatchObject({ b: b.id, no: 'INV-7', ref: '412356789012' });
+    const c = checkPaidReport(b, note);
+    expect(c.ok).toBe(true);
+    expect(b.invoices![0].status).toBe('issued');
+    const paid = markPaid(b, b.invoices![0].id, { amount: b.invoices![0].due, ref: note.ref });
+    expect(checkPaidReport(paid, note)).toEqual({ ok: false, reason: 'Invoice INV-7 is already marked paid.' });
+  });
+
+  it('rejects notes for another brief, an older invoice or with a strange reference', async () => {
+    const { b, req } = await linked();
+    const note = paidReport(req, '');
+    expect(note.ref).toBeUndefined();
+    expect(checkPaidReport({ ...b, id: 'b_other' }, note).ok).toBe(false);
+    expect(checkPaidReport(b, { ...note, h: '0'.repeat(64) }).ok).toBe(false);
+    expect(checkPaidReport(b, { ...note, no: 'INV-9' }).ok).toBe(false);
+    expect(() => paidReport(req, '<script>')).toThrow();
+    expect(() => validatePaidReport({ ...note, ref: 'a b' })).toThrow();
+    expect(() => paidReport({ ...req, b: undefined }, '')).toThrow();
   });
 });
 

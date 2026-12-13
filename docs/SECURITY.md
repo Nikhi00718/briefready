@@ -57,7 +57,8 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
-Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
+(the microphone only on this site's own pages, for recording a voice note; the browser asks first)
 Cross-Origin-Opener-Policy: same-origin
 Strict-Transport-Security: max-age=63072000; includeSubDomains
 ```

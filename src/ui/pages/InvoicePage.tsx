@@ -2,9 +2,10 @@
 // checked against its fingerprint; the UPI amount and ID must be the ones printed in that text.
 // In the client's language when the link carries one (docs/LANGUAGES.md).
 import { useEffect, useState } from 'react';
-import { decodePayload, LinkError, rupees, splitBilingual, upiLinkFor, validateInvoiceRequest, type InvoiceRequest } from '../../engine';
+import { decodePayload, encodePayload, LinkError, paidReport, rupees, splitBilingual, upiLinkFor, validateInvoiceRequest, type InvoiceRequest } from '../../engine';
 import { Qr } from '../components/Qr';
 import { useClientLang } from '../lang';
+import { postReply } from '../relay';
 import { copyText, useToast } from '../util';
 
 export function InvoicePage({ payload }: { payload: string }) {
@@ -67,6 +68,7 @@ export function InvoicePage({ payload }: { payload: string }) {
         <p className="small mt" style={{ color: 'var(--ochre)' }}>
           {t('inv.check', { name: inv.pn })}
         </p>
+        {inv.x && inv.b && <PaidNote inv={inv} t={t} />}
       </div>
       <pre className="agreement">{primary}</pre>
       {secondary && (
@@ -78,5 +80,61 @@ export function InvoicePage({ payload }: { payload: string }) {
       <p className="tiny muted">{t('inv.fingerprint', { fp: inv.h.slice(0, 12) })}</p>
       <p className="client-note">{t('inv.note', { name: inv.pn })}</p>
     </div>
+  );
+}
+
+/** "I've paid": the client tells the freelancer, sealed through the relay. A note, not proof of payment. */
+function PaidNote({ inv, t }: { inv: InvoiceRequest; t: ReturnType<typeof useClientLang>['t'] }) {
+  const [open, setOpen] = useState(false);
+  const [ref, setRef] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const key = `briefready.v1.paid.${inv.no}.${inv.h.slice(0, 12)}`;
+  const already = (() => {
+    try {
+      return localStorage.getItem(key) === '1';
+    } catch {
+      return false;
+    }
+  })();
+  if (state === 'sent' || already) return <p className="notice ok mt small">{t('inv.told', { name: inv.pn })}</p>;
+  if (!open) {
+    return (
+      <p className="small mt">
+        {t('inv.paidQ')}{' '}
+        <button className="btn sm" onClick={() => setOpen(true)}>
+          {t('inv.paidBtn')}
+        </button>
+      </p>
+    );
+  }
+  return (
+    <form
+      className="paid-note mt"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setState('sending');
+        try {
+          const ok = await postReply(inv.x!, 'p', await encodePayload(paidReport(inv, ref)));
+          if (!ok) throw new Error('relay');
+          try {
+            localStorage.setItem(key, '1');
+          } catch {
+            /* ignore */
+          }
+          setState('sent');
+        } catch {
+          setState('failed');
+        }
+      }}
+    >
+      <label className="field">
+        {t('inv.ref')}
+        <input className="input" value={ref} inputMode="numeric" maxLength={40} onChange={(e) => setRef(e.target.value)} />
+      </label>
+      <button className="btn primary mt" disabled={state === 'sending'}>
+        {t('inv.tell', { name: inv.pn })}
+      </button>
+      {state === 'failed' && <p className="notice bad small mt">{t('inv.tellFailed', { name: inv.pn })}</p>}
+    </form>
   );
 }

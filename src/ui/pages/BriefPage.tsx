@@ -328,10 +328,7 @@ export function BriefPage({ id }: { id: string }) {
                     <strong>
                       Reads as {mix.mix} <span className="muted">({mix.name} + English)</span>
                     </strong>
-                    <p className="small muted">
-                      {mix.name} words like “want”, “don’t want”, amounts and weeks are understood.
-                      {ai?.enabled && !brief.aiUsed ? ' For longer sentences, run the AI second read as well.' : ''}
-                    </p>
+                    <p className="small muted">“Want”, “don’t want”, amounts and weeks in {mix.name} are understood.</p>
                     {offerLang && (
                       <button className="btn sm" onClick={() => { update(setClientLang(brief, offerLang)); toast(`Questions, agreement and invoice will go out in ${mix.name}, with English alongside.`); }}>
                         Send client pages in {langName(offerLang)}
@@ -342,9 +339,8 @@ export function BriefPage({ id }: { id: string }) {
                 {ai?.enabled && !brief.aiUsed && (
                   <div className="card ai-card">
                     <strong>AI second read</strong>
-                    <p className="small muted">
-                      The rules have read this message. An AI can look for anything they missed. Phone numbers and emails are masked first, the text goes to{' '}
-                      {ai.provider === 'groq' ? 'Groq' : 'the AI service'} only when you press this, and anything without the client’s exact words is blocked.
+                    <p className="small muted" title={`Phone numbers and emails are masked first. The text goes to ${ai.provider === 'groq' ? 'Groq' : 'the AI service'} only when you press this.`}>
+                      Looks for anything the rules missed. Nothing without the client’s exact words gets in.
                     </p>
                     <button className="btn sm" disabled={aiBusy} onClick={runAi}>
                       {aiBusy ? 'AI reading…' : 'Run the AI second read'}

@@ -52,7 +52,7 @@ with sync_playwright() as p:
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
 
     page.goto(BASE + "/")
-    page.wait_for_selector(".ocr-lang")
+    page.wait_for_selector(".media-row")
     shot(page, "01-home")
 
     start(page, sample="Tanglish website")
@@ -70,7 +70,7 @@ with sync_playwright() as p:
 
     # Screenshot input: the cover tool, then a receipt on the image.
     page.goto(BASE + "/#/")
-    page.wait_for_selector(".ocr-lang")
+    page.wait_for_selector(".media-row")
     page.get_by_role("button", name="Try a sample screenshot").click()
     page.wait_for_selector(".media-list li", timeout=90000)
     page.get_by_role("button", name="Cover a face or name").click()
@@ -92,9 +92,9 @@ with sync_playwright() as p:
 
     if VOICE:
         page.goto(BASE + "/#/")
-        page.wait_for_selector(".ocr-lang")
-        page.wait_for_function("[...document.querySelectorAll('button')].some(b => b.textContent.includes('Add a voice note') && !b.disabled)")
-        page.locator("input[type=file][accept^='audio']").set_input_files(VOICE)
+        page.wait_for_selector(".media-row")
+        page.wait_for_function("[...document.querySelectorAll('button')].some(b => b.textContent.trim().endsWith('Record') && !b.disabled)")
+        page.locator(".media-row input[type=file]").set_input_files(VOICE)
         page.wait_for_selector(".media-list li", timeout=60000)
         page.get_by_role("button", name=re.compile("^Review message")).click()
         page.wait_for_selector(".media-receipt")
