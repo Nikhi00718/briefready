@@ -63,7 +63,7 @@ test and a WhatsApp chat export.
 | WhatsApp chat import | Paste an exported chat; timestamps removed, keep only the client's lines |
 | Agent Trace | Every step in plain words |
 | Optional AI second read | Gemini / Anthropic / OpenAI-compatible behind one env var; proposals pass Quote Lock |
-| Works offline, installable | Engine runs in the browser; service worker caches the app |
+| Works offline | Engine runs in the browser; after the first visit the site opens and reviews text without a network |
 
 ## Live Rupee Quote
 
@@ -158,7 +158,7 @@ src/storage/  BriefStore interface + localStorage adapter
 src/ai/       client for the optional AI second read
 server/       handlers for the AI read, speech, the sealed relay and sync (Web Request → Response)
 api/          Vercel function wrappers
-tests/        443 tests, including the four benchmarks (Vitest)
+tests/        450 tests, including the four benchmarks (Vitest)
 bench/        BriefBench, LangBench, MediaBench and AgentBench cases and the latest results
 docs/         spec, architecture, ADRs, security, research notes, submission answers
 ```

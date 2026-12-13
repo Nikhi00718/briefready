@@ -27,7 +27,7 @@ The Round 2 version is kept under the tag `round2-submission`.
 **Reading the client**
 1. Paste a message or a WhatsApp chat export.
 2. Add a voice note, or record one in the browser. Every word keeps its time. Files can be dropped or pasted. (Round 3)
-3. Add a screenshot. It is read on the device, in English and nine Indian languages. (Round 3)
+3. Add a screenshot, or drop or paste one. It is read on the device, in English and nine Indian languages. (Round 3)
 4. Understand clients who mix English with Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati or Punjabi. (Round 3)
 5. Detect the kind of project: website, app, design or custom.
 
@@ -137,7 +137,7 @@ Every change from the original plan, with the reason, is in [CHANGES.md](CHANGES
 
 ## 7. Testing details
 
-**Automated:** 443 tests, all passing. They cover the engine, the agent, links, security, languages, the encrypted
+**Automated:** 450 tests, all passing. They cover the engine, the agent, links, security, languages, the encrypted
 relay, sync, passkeys, voice notes, screenshots and the demo.
 
 **Benchmarks**
