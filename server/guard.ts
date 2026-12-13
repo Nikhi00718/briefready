@@ -97,18 +97,21 @@ export async function firstOver(limits: Limit[], ip: string, env?: GuardEnv, fet
 export const HOUR = 3600;
 export const DAY = 86400;
 
-/** Per-endpoint limits. Generous for a person, low for a script. */
+/**
+ * Per-endpoint limits. A whole office or college Wi-Fi can share one address, so the per-visitor numbers
+ * are generous; the per-site daily caps are what protect the free speech and AI quotas.
+ */
 export const LIMITS = {
   transcribe: [
-    { bucket: 'stt:{v}:h', max: 40, windowSec: HOUR },
+    { bucket: 'stt:{v}:h', max: 120, windowSec: HOUR },
     { bucket: 'stt:site:d', max: 500, windowSec: DAY },
   ],
   extract: [
-    { bucket: 'ai:{v}:h', max: 30, windowSec: HOUR },
+    { bucket: 'ai:{v}:h', max: 100, windowSec: HOUR },
     { bucket: 'ai:site:d', max: 800, windowSec: DAY },
   ],
   // Writes only: reading a mailbox or vault is cheap and polled every minute, so it keeps the per-copy limit.
-  relayPost: [{ bucket: 'relay-post:{v}:h', max: 120, windowSec: HOUR }],
+  relayPost: [{ bucket: 'relay-post:{v}:h', max: 300, windowSec: HOUR }],
   syncPut: [{ bucket: 'sync-put:{v}:h', max: 400, windowSec: HOUR }],
 } satisfies Record<string, Limit[]>;
 
