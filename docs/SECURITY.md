@@ -45,21 +45,26 @@
 | T23 | A screenshot leaks personal details, or OCR weakens the page's script policy | screenshots | Read in the browser from files served by this site (no CDN, no upload); phone numbers, emails, UPI IDs, links and ID numbers in the read text, are covered before the image is stored; faces and names are covered by the freelancer with the cover tool, which also removes the words underneath; stored only in this browser and deleted with the brief; `'wasm-unsafe-eval'` is allowed only for `/ocr/` files, the app pages keep `script-src 'self'`. Residual: covering misses details OCR cannot read | `tests/security.test.ts`, `tests/media.test.ts` |
 | T24 | The relay leaks or forges client replies, or is abused for storage | answer relay | Messages sealed in the browser (AES-256-GCM, mailbox id as associated data); key only in the link fragment and the freelancer's devices; server checks id format and sealed format, 48 KB per message, 50 per mailbox, 14-day expiry, per-IP limits; opened replies pass the same checks as reply links and are applied only by the freelancer. Residual: anyone holding a question link can post to its mailbox (as they could make a reply link); the server sees ids, sizes, times and IPs | `tests/sending.test.ts` |
 | T25 | Sync exposes briefs, or two devices overwrite each other | device sync | Snapshot sealed in the browser with a key derived from the sync secret; server stores ciphertext only (900 KB cap, 90-day expiry); compare-and-set versions, merge and retry; deletions kept as dated records; the secret is removed from the address bar on arrival and the UI warns that the link gives access. Residual: anyone with the sync link can read the briefs | `tests/sending.test.ts` |
-| T26 | An email is sent without the freelancer, to the wrong person, or the Gmail permission is misused | Gmail send | Scope `gmail.send` only; code flow with PKCE and `state`; redirect URI must be this site's root; client secret only on the server; only a one-hour access token returned (no refresh token), kept in the tab; every send requires a passkey assertion (user verified) over the SHA-256 of recipient, subject and body, checked before the only send function calls Gmail; one recipient, no header injection; CSP allows only `gmail.googleapis.com` beyond this site; each send recorded with its fingerprint. Residual: the check runs in the freelancer's browser | `tests/sending.test.ts`, `tests/security.test.ts` |
+| T26 | An email is sent without the freelancer, to the wrong person, or the Gmail permission is misused | Gmail send | Scope `gmail.send` only; code flow with PKCE and `state`; redirect URI must be this site's root; client secret only on the server; only a one-hour access token returned (no refresh token), kept in the tab; every send requires a passkey assertion (user verified) over the SHA-256 of recipient, subject and body, checked before the only send function calls Gmail; one recipient, no header injection; CSP allows `gmail.googleapis.com` only once Gmail is switched on (it is off, so the live CSP allows no other site); each send recorded with its fingerprint. Residual: the check runs in the freelancer's browser | `tests/sending.test.ts`, `tests/security.test.ts` |
+| T27 | Another website uses a visitor's browser to post to our API (spend the speech or AI quota, fill a mailbox) | all API writes | `Sec-Fetch-Site` must be same-origin and `Origin`, when sent, must be this host; otherwise 403. Cross-site reads are already blocked by the browser (no CORS headers) and `Cross-Origin-Resource-Policy: same-origin`. Residual: tools that send no browser headers are not refused here; T28 limits them | `tests/guard.test.ts` |
+| T28 | A script uses up the free speech and AI quota, or floods the relay and sync, across many server copies | voice notes, AI read, relay, sync | Limits counted in Redis, shared by every server copy: per visitor per hour (voice 40, AI 30, relay posts 120, sync writes 400) and for the whole site per day (voice 500, AI 800). The visitor is a one-way hash of the address, so no address is stored. If Redis fails, each copy counts in memory. The old per-copy minute limits stay in front. Residual: someone with many addresses can still use up the daily budget; then voice and AI pause for everyone until the next day, and the rest of the app keeps working | `tests/guard.test.ts` |
 | T12 | Freelancer sends something they did not approve | agent | Nothing is sent by the app; every share is a user action (copy, open WhatsApp, open link) | e2e |
 
 ## Headers (vercel.json)
 
 ```
-Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;
-  connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';
-  frame-ancestors 'none'
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:;
+  media-src 'self' blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self';
+  object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
 (the microphone only on this site's own pages, for recording a voice note; the browser asks first)
 Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+X-Permitted-Cross-Domain-Policies: none
+Origin-Agent-Cluster: ?1
 Strict-Transport-Security: max-age=63072000; includeSubDomains
 ```
 
@@ -67,6 +72,9 @@ Strict-Transport-Security: max-age=63072000; includeSubDomains
 
 - Anyone holding a question link can read those questions until it expires; do not put secrets in questions.
 - Briefs in `localStorage` are readable by anyone with access to that browser profile.
-- The per-IP rate limit is in memory per function instance; it slows abuse, it does not stop a
-  distributed attack. Round 3 moves it to a shared store.
+- Limits are shared through Redis (T28), but someone with many addresses can still use up the day's
+  voice and AI budget. Then those two pause until the next day; nothing else is affected.
+- There is no bot check (such as a CAPTCHA); the limits are the defence.
+
+Security problems can be reported privately on GitHub; the contact is also in `/.well-known/security.txt`.
 - A client sign-off in BriefReady is a record, not a contract.

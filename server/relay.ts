@@ -12,6 +12,7 @@
 // limits, mailbox length cap, expiry (relay 14 days, sync 90 days after the last write), compare-and-set
 // versions for sync, generic errors, no logging of bodies.
 
+import { crossSite, CROSS_SITE_ERROR, firstOver, LIMITS, resetGuard } from './guard.js';
 export interface KvEnv {
   KV_REST_API_URL?: string;
   KV_REST_API_TOKEN?: string;
@@ -132,6 +133,7 @@ export function limited(bucket: string, max: number, now = Date.now()): boolean 
 }
 export function resetRelayLimits() {
   hits.clear();
+  resetGuard();
 }
 
 function json(body: unknown, status = 200): Response {
@@ -166,7 +168,8 @@ export async function handleRelay(request: Request, kv: Kv | null, ip: string): 
       return json({ messages: await kv.list(key) });
     }
     if (request.method === 'POST') {
-      if (limited(`relay-post:${ip}`, 20)) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
+      if (crossSite(request)) return json({ error: CROSS_SITE_ERROR }, 403);
+      if (limited(`relay-post:${ip}`, 20) || (await firstOver(LIMITS.relayPost, ip))) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
       const body = await readBody(request, MAX_MESSAGE);
       if (body === null) return json({ error: 'Too large.' }, 413);
       if (!SEALED.test(body)) return json({ error: 'Send a sealed message.' }, 400);
@@ -200,7 +203,8 @@ export async function handleSync(request: Request, kv: Kv | null, ip: string): P
       return json({ version, data: value });
     }
     if (request.method === 'PUT') {
-      if (limited(`sync-put:${ip}`, 30)) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
+      if (crossSite(request)) return json({ error: CROSS_SITE_ERROR }, 403);
+      if (limited(`sync-put:${ip}`, 30) || (await firstOver(LIMITS.syncPut, ip))) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
       const expect = Number(params.get('version'));
       if (!Number.isInteger(expect) || expect < 0) return json({ error: 'Missing version.' }, 400);
       const body = await readBody(request, MAX_SNAPSHOT);

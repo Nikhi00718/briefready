@@ -1,0 +1,6 @@
+# Found a security problem in BriefReady? Please report it privately on GitHub.
+Contact: https://github.com/Nikhi00718/briefready/security/advisories/new
+Policy: https://github.com/Nikhi00718/briefready/blob/main/docs/SECURITY.md
+Preferred-Languages: en
+Canonical: https://briefready-bice.vercel.app/.well-known/security.txt
+Expires: 2027-12-13T00:00:00.000Z

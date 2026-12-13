@@ -95,7 +95,8 @@ or 90 days (sync).
 turbo for speech, gpt oss 120b for the optional AI read) and Tesseract.js in the browser. GitHub Actions runs type
 checks, tests, the build and a dependency audit.
 
-**Security.** 26 threats are written down with their controls. Strict content security policy, size and rate limits,
+**Security.** 28 threats are written down with their controls. Requests from other websites are refused, and usage limits
+are shared across all server copies, with a daily cap so nobody can use up the speech and AI quota. Strict content security policy, size limits,
 one time codes, expiry on links, and keys kept on the server.
 
 More detail: [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md) and 15 decision records in [adr](adr).

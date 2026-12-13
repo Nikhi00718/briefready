@@ -12,7 +12,8 @@
 // limit, 20 s timeout, the message is wrapped as data, output is parsed as JSON and
 // size-capped; the browser then runs every proposal through Quote Lock.
 
-export interface Env {
+import { crossSite, CROSS_SITE_ERROR, firstOver, LIMITS, type GuardEnv } from './guard.js';
+export interface Env extends GuardEnv {
   BRIEFREADY_AI_PROVIDER?: string;
   BRIEFREADY_AI_KEY?: string;
   BRIEFREADY_AI_MODEL?: string;
@@ -179,7 +180,8 @@ export async function handleExtract(req: Request, rawEnv: Env, ip: string, call:
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!enabled) return json({ error: 'ai_disabled' }, 503);
   if (!(req.headers.get('content-type') ?? '').includes('application/json')) return json({ error: 'bad_content_type' }, 415);
-  if (rateLimited(ip)) return json({ error: 'rate_limited' }, 429);
+  if (crossSite(req)) return json({ error: 'cross_site', message: CROSS_SITE_ERROR }, 403);
+  if (rateLimited(ip) || (await firstOver(LIMITS.extract, ip, rawEnv))) return json({ error: 'rate_limited' }, 429);
   const length = Number(req.headers.get('content-length') ?? 0);
   if (length > 32_000) return json({ error: 'too_large' }, 413);
   let body: { text?: unknown; projectType?: unknown; slots?: unknown };

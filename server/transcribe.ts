@@ -12,7 +12,8 @@
 // Security (SECURITY.md T22): POST only, audio content types only, 4 MB cap (Vercel's request limit is
 // 4.5 MB), per-IP rate limit, 60 s timeout, generic errors, the provider's answer is validated and capped.
 
-export interface SttEnv {
+import { crossSite, CROSS_SITE_ERROR, firstOver, LIMITS, type GuardEnv } from './guard.js';
+export interface SttEnv extends GuardEnv {
   BRIEFREADY_STT_KEY?: string;
   BRIEFREADY_STT_BASE_URL?: string;
   BRIEFREADY_STT_MODEL?: string;
@@ -97,7 +98,9 @@ export async function handleTranscribe(request: Request, env: SttEnv, ip: string
   if (!AUDIO_TYPES.test(type)) return json({ error: 'Send an audio file (ogg/opus, m4a, mp3, wav or webm).' }, 415);
   const declared = Number(request.headers.get('content-length') ?? '0');
   if (declared > MAX_AUDIO_BYTES) return json({ error: 'That voice note is too large (4 MB at most).' }, 413);
+  if (crossSite(request)) return json({ error: CROSS_SITE_ERROR }, 403);
   if (sttRateLimited(ip)) return json({ error: 'Too many voice notes at once. Try again in a minute.' }, 429);
+  if (await firstOver(LIMITS.transcribe, ip, env)) return json({ error: 'Voice notes are busy right now. Try again later, or type the message.' }, 429);
 
   const audio = await request.arrayBuffer();
   if (audio.byteLength === 0) return json({ error: 'The file is empty.' }, 400);
