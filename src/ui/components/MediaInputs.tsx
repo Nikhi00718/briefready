@@ -137,6 +137,13 @@ export function MediaInputs({ items, onChange, onBusy, sample, children }: { ite
 
   /** Record a voice note here, for a client sitting with you or a call on speaker. */
   async function record() {
+    // Ask again here: the first check may have run before the connection was up.
+    const on = voiceOn || (await voiceEnabled());
+    setVoiceOn(on);
+    if (!on) {
+      toast('Voice notes are not switched on here: the server has no speech key. You can paste the text or add a screenshot.');
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       toast('This browser cannot record. Add the voice note as a file instead.');
       return;
@@ -179,7 +186,7 @@ export function MediaInputs({ items, onChange, onBusy, sample, children }: { ite
             <span className="rec-dot" aria-hidden="true" /> Stop recording · {clock(recording.seconds)}
           </button>
         ) : (
-          <button type="button" className="btn ghost sm" disabled={voiceOn === false || Boolean(working)} onClick={record} title={voiceOn === false ? 'Voice notes are not switched on for this site yet.' : 'Record the client, or a call on speaker'}>
+          <button type="button" className="btn ghost sm" disabled={Boolean(working)} onClick={record} title={voiceOn === false ? 'Voice notes are not switched on here' : 'Record the client, or a call on speaker'}>
             <span className="rec-dot" aria-hidden="true" /> Record
           </button>
         )}
