@@ -15,7 +15,9 @@ https://github.com/Nikhi00718/briefready
 
 ## Google Drive link to your final product PDF
 
-Upload `BriefReady_TeamPicka_Round3.pdf` to Google Drive, choose Share, set General access to "Anyone with the link" and the role to Viewer, copy the link and paste it here. Then open that link in a private window to make sure it opens.
+https://drive.google.com/file/d/1Hh_mlbHEPBLLq-ACwi2wWRdTU5rrVsRA/view?usp=sharing
+
+(Uploaded and shared as "Anyone with the link", Viewer, on 14 December. Checked: it opens without signing in.)
 
 ---
 
@@ -141,7 +143,7 @@ Tick a box only after you have done it yourself:
 
 1. Open the project link, the repository link and the Drive PDF link in a private window, and check that all three open.
 2. The repository is public and everything is pushed (checked: the final version is on GitHub and tagged `round3-submission`).
-3. The Drive PDF is shared as "Anyone with the link", Viewer.
+3. The Drive PDF is shared as "Anyone with the link", Viewer (done and checked).
 4. Every feature listed works on the live site (checked on 14 December).
 5. The three improvement answers match the product, including what changed.
 6. Only you, as team leader, submit the form, once.
