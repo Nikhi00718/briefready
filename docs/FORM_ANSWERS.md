@@ -18,7 +18,7 @@ https://github.com/Nikhi00718/briefready/blob/main/docs/BriefReady_TeamPicka_Rou
 
 ## Demo login or test account
 
-There is no login and no account. Open the link and press Open the demo workspace to see three sample jobs at different stages, or follow the 3 minute tour on the start page.
+There is no login and no account. Open the link and press Open the demo workspace to see three sample jobs at different stages, or press Start brief and follow the 3 minute tour there.
 
 ## Short description (one or two lines)
 
@@ -36,7 +36,7 @@ Full version: section 4 of SUBMISSION.md (32 features), or page 8 of the PDF.
 
 Short version:
 
-BriefReady is a pure TypeScript engine that runs in the browser and in our tests, with a React 19 interface built with Vite and hosted on Vercel. Rules read the message and every requirement is created from an exact piece of the client's words, so nothing can be invented. A checklist for each kind of project finds what is missing, and the question agent ranks questions by how much each answer is worth. Voice notes are transcribed by Whisper through Groq with a time for every word, and screenshots are read on the device with Tesseract. The optional AI read uses gpt oss 120b through Groq and can only suggest; code checks every suggestion. Replies and synced briefs are encrypted in the browser with AES 256 GCM before they reach Upstash Redis, so the server stores only data it cannot read. Security covers 28 written threats, strict browser headers, refusal of requests from other websites, shared usage limits with daily caps, and 450 automated tests in GitHub Actions.
+BriefReady is a pure TypeScript engine that runs in the browser and in our tests, with a React 19 interface built with Vite and hosted on Vercel. Rules read the message and every requirement is created from an exact piece of the client's words, so nothing can be invented. A checklist for each kind of project finds what is missing, and the question agent ranks questions by how much each answer is worth. Voice notes are transcribed by Whisper through Groq with a time for every word, and screenshots are read on the device with Tesseract. The optional AI read uses gpt oss 120b through Groq and can only suggest; code checks every suggestion. Replies and synced briefs are encrypted in the browser with AES 256 GCM before they reach Upstash Redis, so the server stores only data it cannot read. Security covers 28 written threats, strict browser headers, refusal of requests from other websites, shared usage limits with daily caps, and 461 automated tests in GitHub Actions.
 
 ## Improvements completed after Round 2
 
@@ -48,7 +48,7 @@ We built all three improvements we promised. First, hands free sending: answers,
 
 Short version:
 
-450 automated tests pass on every change in GitHub Actions. Four benchmarks run with them. BriefBench, 30 messages: quotes exact 100 percent, open decisions found 95.1 percent, false flags 1.6 percent. LangBench, 39 messages in nine language mixes: 87.3 percent understood on new messages at the first try, 99.3 percent after fixes. MediaBench, 12 voice and screenshot cases: every quote leads back to its time or place. AgentBench, 17 simulated clients: no wrong decisions. By hand on the live site we checked questions and replies arriving, sync, voice recording, screenshots, passkey approval, offline use, requests from other websites being refused, and an accessibility check of 26 screens on laptop and phone with no issues. Not yet tested: real client messages, real Hinglish or Tanglish voices, native speaker review of translations, and user tests with freelancers.
+461 automated tests pass on every change in GitHub Actions. Four benchmarks run with them. BriefBench, 30 messages: quotes exact 100 percent, open decisions found 95.1 percent, false flags 1.6 percent. LangBench, 39 messages in nine language mixes: 87.3 percent understood on new messages at the first try, 99.3 percent after fixes. MediaBench, 12 voice and screenshot cases: every quote leads back to its time or place. AgentBench, 17 simulated clients: no wrong decisions. By hand on the live site we checked questions and replies arriving, sync, voice recording, screenshots, passkey approval, offline use, requests from other websites being refused, and an accessibility check of 26 screens on laptop and phone with no issues. Not yet tested: real client messages, real Hinglish or Tanglish voices, native speaker review of translations, and user tests with freelancers.
 
 ## Product roadmap and future development plan
 

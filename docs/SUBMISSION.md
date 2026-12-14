@@ -9,8 +9,8 @@ This page has one section for each item on the Round 3 list. The Round 2 version
 
 https://briefready-bice.vercel.app
 
-No account and no sign in. Press **Open the demo workspace** to start with three sample jobs, or follow the
-3 minute tour on the start page. Samples are included for text, a Tanglish message and a screenshot.
+No account and no sign in. Press **Open the demo workspace** to start with three sample jobs, or press
+**Start brief** and follow the 3 minute tour there. Samples are included for text, a Tanglish message and a screenshot.
 
 ## 2. Final source code repository
 
@@ -137,7 +137,7 @@ Every change from the original plan, with the reason, is in [CHANGES.md](CHANGES
 
 ## 7. Testing details
 
-**Automated:** 450 tests, all passing. They cover the engine, the agent, links, security, languages, the encrypted
+**Automated:** 461 tests, all passing. They cover the engine, the agent, links, security, languages, the encrypted
 relay, sync, passkeys, voice notes, screenshots and the demo.
 
 **Benchmarks**
