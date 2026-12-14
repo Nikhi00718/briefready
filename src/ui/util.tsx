@@ -3,6 +3,24 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import type { Status } from '../engine';
 
 export const Icon = {
+  arrow: () => (
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11.5 4.5L17 10l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  ),
+  chat: () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-8l-4.5 3.5V17H5a2 2 0 01-2-2V7a2 2 0 012-2z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+  ),
+  home: () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+  ),
+  plus: () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+  ),
+  grid: () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+  ),
+  steps: () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="6" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="5.5" cy="12" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="5.5" cy="18" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.5 6H20M10.5 12H20M10.5 18H20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+  ),
   check: () => (
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
   ),
@@ -26,11 +44,11 @@ export const Icon = {
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="4" y="3" width="20" height="26" rx="3" fill="#3f5d78" />
+      <rect x="4" y="3" width="20" height="26" rx="3" fill="#55735f" />
       <rect x="8" y="9" width="12" height="2" rx="1" fill="#fff" />
-      <rect x="8" y="14" width="9" height="2" rx="1" fill="#e5eee6" />
-      <rect x="8" y="19" width="7" height="2" rx="1" fill="#f4ecdc" />
-      <circle cx="24" cy="23" r="6" fill="#557a5e" stroke="#fbfaf7" strokeWidth="2" />
+      <rect x="8" y="14" width="9" height="2" rx="1" fill="#d9e1d9" />
+      <rect x="8" y="19" width="7" height="2" rx="1" fill="#e8dccb" />
+      <circle cx="24" cy="23" r="6" fill="#40594a" stroke="#f8f4ee" strokeWidth="2" />
       <path d="M21.4 23.2l1.8 1.8 3.4-3.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -89,6 +107,11 @@ export function download(filename: string, text: string, type = 'text/markdown')
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export function scrollToId(id: string) {
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 }
 
 export function slugify(s: string): string {

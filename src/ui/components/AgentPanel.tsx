@@ -107,7 +107,7 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
             </button>
           </>
         )}
-        {q.status === 'sent' && <span className="tag blue">Sent · round {q.round}</span>}
+        {q.status === 'sent' && <span className="tag info">Sent · round {q.round}</span>}
       </div>
       {editable && issues.length > 0 && <div className="critic">Question Critic: {issues.map((i) => i.message).join(' ')}</div>}
     </div>

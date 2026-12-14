@@ -1,8 +1,8 @@
 // How it works: features, the research behind them, privacy and limits.
 export function HowPage() {
   return (
-    <div style={{ maxWidth: 860 }}>
-      <h1>How BriefReady works</h1>
+    <div style={{ maxWidth: 860, margin: '0 auto' }}>
+      <h1>BriefReady in detail</h1>
       <p className="lede">
         BriefReady doesn't guess what the client wants. It shows what the client actually said, what is unclear, and what was never said — and asks only the
         questions that matter.
@@ -57,14 +57,14 @@ export function HowPage() {
       <div className="card">
         <h2>Privacy and limits</h2>
         <ul className="small">
-          <li>Briefs are saved only in this browser. "Wipe all" on the start page deletes them.</li>
+          <li>Briefs are saved only in this browser. "Wipe all" under My briefs deletes them.</li>
           <li>Answer links carry the questions after the "#", which browsers never send to servers. Anyone with a link can read its questions until it expires (14 days).</li>
           <li>BriefReady can't read the client's mind; it shows what wasn't said. Scope Guard flags, it doesn't judge. A brief marked "agreed" is a record, not a contract.</li>
         </ul>
       </div>
       <p className="mt">
-        <a className="btn primary" href="#/">
-          Try it with a message →
+        <a className="btn primary" href="#/new">
+          Start brief
         </a>
       </p>
     </div>

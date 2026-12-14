@@ -139,7 +139,7 @@ export function DecisionLog({ brief }: { brief: Brief }) {
       <ul className="items">
         {brief.decisions.map((d) => (
           <li className="item" key={d.id} style={{ gridTemplateColumns: 'auto 1fr' }}>
-            <span className="tag blue">Round {d.round}</span>
+            <span className="tag info">Round {d.round}</span>
             <div>
               <div className="label">
                 {tpl.slots.find((s) => s.id === d.slot)?.label ?? d.slot}: {d.answer}
@@ -317,12 +317,14 @@ export function DocumentModal({ brief, update, onClose }: { brief: Brief; update
   return (
     <Modal title="Brief document" onClose={onClose} wide>
       <div className="row">
-        <button className={`chip ${mode === 'preview' ? 'on' : ''}`} onClick={() => setMode('preview')}>
-          Preview
-        </button>
-        <button className={`chip ${mode === 'edit' ? 'on' : ''}`} onClick={() => setMode('edit')}>
-          Edit text
-        </button>
+        <div className="segmented">
+          <button aria-pressed={mode === 'preview'} onClick={() => setMode('preview')}>
+            Preview
+          </button>
+          <button aria-pressed={mode === 'edit'} onClick={() => setMode('edit')}>
+            Edit text
+          </button>
+        </div>
         <span className="grow" />
         {brief.documentOverride !== null && <span className="tag assumption">Hand-edited</span>}
       </div>

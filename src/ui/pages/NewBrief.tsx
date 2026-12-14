@@ -3,7 +3,7 @@ import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES,
 import { store, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
-import { timeAgo, useToast } from '../util';
+import { Icon, scrollToId, timeAgo, useToast } from '../util';
 
 const STATE_LABEL: Record<BriefSummary['state'], string> = {
   'awaiting-approval': 'Needs your OK',
@@ -13,7 +13,7 @@ const STATE_LABEL: Record<BriefSummary['state'], string> = {
   stopped: 'Stopped',
 };
 
-export function Home() {
+export function NewBrief({ section }: { section?: 'briefs' }) {
   const toast = useToast();
   const [text, setText] = useState('');
   const [type, setType] = useState<ProjectType | 'auto'>('auto');
@@ -29,8 +29,8 @@ export function Home() {
   }, [chat.isExport, chat.senders.map((s) => s.name).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (window.location.hash.includes('briefs')) document.getElementById('briefs')?.scrollIntoView();
-  }, []);
+    if (section) scrollToId(section);
+  }, [section]);
 
   const input = chat.isExport ? joinMessages(chat, keep) : text;
 
@@ -62,19 +62,12 @@ export function Home() {
     <>
       <section className="hero">
         <div>
-          <p className="slogan">
-            <b>AI reads</b> · <b>code verifies</b> · <b>people decide</b>
-          </p>
-          <h1>Turn a vague client message into a brief you can trust.</h1>
-          <p className="lede">
-            Paste the client's message. BriefReady shows what is <strong>confirmed</strong> (with the client's exact words),
-            what is <strong>unclear</strong>, which decisions are <strong>missing</strong>, a deliverables checklist, and the
-            few questions worth asking — then updates the brief from the answers.
-          </p>
+          <h1>New brief</h1>
+          <p className="lede">Paste the client's message and review it. You can edit everything afterwards.</p>
         </div>
         <form className="card composer" onSubmit={review}>
-          <label htmlFor="msg" className="h3">
-            <strong>Client message</strong> <span className="muted small">— from WhatsApp, email, a DM, or a pasted chat export</span>
+          <label htmlFor="msg">
+            <strong>Client message</strong> <span className="muted small">from WhatsApp, email, a DM, or a pasted chat export</span>
           </label>
           <textarea
             id="msg"
@@ -147,33 +140,10 @@ export function Home() {
             <span className="grow" />
             <span className="tiny muted">{input.length.toLocaleString()} / {MAX_INPUT_CHARS.toLocaleString()}</span>
             <button type="submit" className="btn primary big" disabled={!input.trim()}>
-              Review message →
+              Review message <Icon.arrow />
             </button>
           </div>
         </form>
-      </section>
-
-      <section className="steps" aria-label="How it works">
-        <div className="step">
-          <div className="num">01 · READ</div>
-          <h3>Paste once</h3>
-          <p>Rules read the message in your browser and mask phone numbers and emails.</p>
-        </div>
-        <div className="step">
-          <div className="num">02 · VERIFY</div>
-          <h3>Every fact has a receipt</h3>
-          <p>Quote Lock keeps only items backed by the client's exact words; Number Guard checks every number.</p>
-        </div>
-        <div className="step">
-          <div className="num">03 · ASK</div>
-          <h3>The 5 questions that matter</h3>
-          <p>Ranked by how much they move the price and timeline. You approve before anything is shared.</p>
-        </div>
-        <div className="step">
-          <div className="num">04 · UPDATE</div>
-          <h3>Client taps, brief fills in</h3>
-          <p>A one-tap answer link, no login. Answers become confirmed items. Copy or export the brief.</p>
-        </div>
       </section>
 
       <section id="briefs" className="section">

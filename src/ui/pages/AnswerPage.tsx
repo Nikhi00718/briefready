@@ -99,8 +99,8 @@ export function AnswerPage({ payload }: { payload: string }) {
         {answeredCount} of {data.q.length} answered · skip any you're unsure about
       </p>
       {data.q.map((q, n) => (
-        <fieldset className="q" key={q.i} style={{ border: '1px solid var(--line)' }}>
-          <legend className="qtext" style={{ padding: '0 0.3rem' }}>
+        <fieldset className="q" key={q.i}>
+          <legend className="qtext">
             {n + 1}. {q.t}
           </legend>
           {q.m && <div className="tiny muted">Pick all that apply.</div>}

@@ -51,7 +51,7 @@ export function BriefPage({ id }: { id: string }) {
       <div className="card">
         <h2>Brief not found in this browser</h2>
         <p>Briefs are saved only in the browser that created them. It may have been deleted, or created on another device.</p>
-        <a className="btn primary" href="#/">
+        <a className="btn primary" href="#/new">
           Start a new brief
         </a>
       </div>
@@ -87,7 +87,7 @@ export function BriefPage({ id }: { id: string }) {
   return (
     <>
       <div className="brief-head no-print">
-        <a href="#/" className="btn ghost sm">
+        <a href="#/briefs" className="btn ghost sm">
           ← All briefs
         </a>
         <input className="title-input" value={brief.title} aria-label="Brief title" onChange={(e) => update(setMeta(brief, { title: e.target.value }))} maxLength={120} />
@@ -152,7 +152,7 @@ export function BriefPage({ id }: { id: string }) {
           WhatsApp
         </a>
         <label className="row small muted" title="Mask phone numbers, emails and IDs in copies and exports">
-          <input type="checkbox" checked={mask} onChange={(e) => setMask(e.target.checked)} /> Mask personal details
+          <input type="checkbox" className="switch" checked={mask} onChange={(e) => setMask(e.target.checked)} /> Mask personal details
         </label>
         <span className="grow" />
         <button
@@ -184,7 +184,7 @@ export function BriefPage({ id }: { id: string }) {
           onClick={() => {
             if (window.confirm('Delete this brief from this browser?')) {
               store.remove(brief.id);
-              go('/');
+              go('/briefs');
             }
           }}
         >

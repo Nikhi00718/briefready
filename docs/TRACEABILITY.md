@@ -2,7 +2,7 @@
 
 | ID | Requirement (short) | Code | Tests |
 | --- | --- | --- | --- |
-| FR-1 | Paste and review | `ui/pages/Home.tsx`, `engine/brief.ts#analyze` | `brief.test.ts` › review |
+| FR-1 | Paste and review | `ui/pages/NewBrief.tsx`, `engine/brief.ts#analyze` | `brief.test.ts` › review |
 | FR-2 | Detect / change project type | `engine/detect.ts`, `brief.ts#changeProjectType` | `core.test.ts` › detection; `brief.test.ts` › changing the project type |
 | FR-3 | Samples | `ui/samples.ts` | manual (browser run) |
 | FR-4 | Quote Lock on rule items | `engine/extract.ts` (spans), `text.ts#findQuote` | `brief.test.ts` › Quote Lock invariant; BriefBench quote precision |

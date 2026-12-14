@@ -33,7 +33,7 @@ export function ReplyPage({ payload }: { payload: string }) {
       <div className="card">
         <h2>Can't apply this reply</h2>
         <p>{error}</p>
-        <a className="btn" href="#/">
+        <a className="btn" href="#/briefs">
           Go to your briefs
         </a>
       </div>

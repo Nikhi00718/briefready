@@ -27,10 +27,13 @@ with sync_playwright() as p:
 
     page.goto(BASE + "/")
     page.wait_for_selector("text=Turn a vague client message")
+    page.wait_for_timeout(1500)
     shot(page, "01-home")
 
+    page.get_by_role("link", name="Start brief").first.click()
+
     page.get_by_role("button", name="Bakery website").click()
-    page.get_by_role("button", name="Review message →").click()
+    page.get_by_role("button", name="Review message").click()
     page.wait_for_selector("text=Confirmed requirements")
     page.wait_for_timeout(400)
     shot(page, "02-review")
@@ -91,9 +94,9 @@ with sync_playwright() as p:
     shot(page, "12-document")
     page.get_by_role("button", name="Close").click()
 
-    page.goto(BASE + "/")
+    page.goto(BASE + "/#/new")
     page.get_by_role("button", name="Prompt-injection test").click()
-    page.get_by_role("button", name="Review message →").click()
+    page.get_by_role("button", name="Review message").click()
     page.wait_for_selector("text=Instruction-like text found")
     page.wait_for_timeout(300)
     shot(page, "13-injection")
