@@ -69,6 +69,7 @@ The Round 2 version is kept under the tag `round2-submission`.
 30. The same briefs on phone and laptop, encrypted before upload. (Round 3)
 31. Opens and reviews text offline after the first visit. If a page breaks, it shows a calm message and the briefs stay safe. (Round 3)
 32. Demo workspace, sample screenshot and a guided tour. (Round 3)
+33. A landing page with a reviewed example, separate New brief and My briefs pages, and Save to My briefs. (Round 3)
 
 ## 5. Technical architecture and implementation summary
 
@@ -103,7 +104,7 @@ More detail: [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md) and 
 
 ## 6. Improvements completed after Round 2
 
-These were built after the Round 2 submission, between 9 and 13 December.
+These were built after the Round 2 submission, between 9 and 14 December.
 
 **The three we named**
 
@@ -154,7 +155,7 @@ relay, sync, passkeys, voice notes, screenshots and the demo.
 **By hand on the live site:** questions, reply, review and apply; sync to a cleared browser; a voice note; a
 screenshot; recording with the Record button (a test microphone playing a computer voice); passkey approval in Microsoft Edge
 with a virtual security device; opening the app with the network off; and an accessibility check (axe, WCAG 2 AA) of
-26 screens at laptop and phone width, with no issues left (`scripts/audit.py`).
+30 screens at laptop and phone width, with no issues left (`scripts/audit.py`).
 Signature, change order, delivery acceptance and "I've paid" through the relay were checked on a local copy.
 
 **What is not tested yet**

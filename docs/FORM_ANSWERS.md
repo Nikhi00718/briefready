@@ -28,9 +28,9 @@ BriefReady turns a vague client message, voice note or screenshot into a brief w
 
 Short version:
 
-BriefReady reads a client's message, WhatsApp chat, voice note or screenshot, including Hinglish, Tanglish and seven more Indian language mixes. It shows what the client confirmed in their own words, what is unclear, what is missing and what they do not want. It asks at most five ranked questions a round through a one tap page in six Indian languages, and the answers come back by themselves, encrypted. It gives a live price range from the freelancer's own rates, gets the client's signature on the exact agreement, prices change orders, records delivery, and makes a UPI invoice the client can pay and mark as paid. It also has an optional AI second read where every suggestion is checked against the client's words, masking of personal details, a cover tool for faces, passkey approval for emails, sync between phone and laptop, offline use and a demo workspace.
+BriefReady reads a client's message, WhatsApp chat, voice note or screenshot, including Hinglish, Tanglish and seven more Indian language mixes. It shows what the client confirmed in their own words, what is unclear, what is missing and what they do not want. It asks at most five ranked questions a round through a one tap page in six Indian languages, and the answers come back by themselves, encrypted. It gives a live price range from the freelancer's own rates, gets the client's signature on the exact agreement, prices change orders, records delivery, and makes a UPI invoice the client can pay and mark as paid. It also has an optional AI second read where every suggestion is checked against the client's words, masking of personal details, a cover tool for faces, passkey approval for emails, sync between phone and laptop, offline use, a demo workspace, and a landing page with separate New brief and My briefs pages.
 
-Full version: section 4 of SUBMISSION.md (32 features), or page 8 of the PDF.
+Full version: section 4 of SUBMISSION.md (33 features), or page 8 of the PDF.
 
 ## Technical architecture and implementation summary
 
@@ -48,7 +48,7 @@ We built all three improvements we promised. First, hands free sending: answers,
 
 Short version:
 
-461 automated tests pass on every change in GitHub Actions. Four benchmarks run with them. BriefBench, 30 messages: quotes exact 100 percent, open decisions found 95.1 percent, false flags 1.6 percent. LangBench, 39 messages in nine language mixes: 87.3 percent understood on new messages at the first try, 99.3 percent after fixes. MediaBench, 12 voice and screenshot cases: every quote leads back to its time or place. AgentBench, 17 simulated clients: no wrong decisions. By hand on the live site we checked questions and replies arriving, sync, voice recording, screenshots, passkey approval, offline use, requests from other websites being refused, and an accessibility check of 26 screens on laptop and phone with no issues. Not yet tested: real client messages, real Hinglish or Tanglish voices, native speaker review of translations, and user tests with freelancers.
+461 automated tests pass on every change in GitHub Actions. Four benchmarks run with them. BriefBench, 30 messages: quotes exact 100 percent, open decisions found 95.1 percent, false flags 1.6 percent. LangBench, 39 messages in nine language mixes: 87.3 percent understood on new messages at the first try, 99.3 percent after fixes. MediaBench, 12 voice and screenshot cases: every quote leads back to its time or place. AgentBench, 17 simulated clients: no wrong decisions. By hand on the live site we checked questions and replies arriving, sync, voice recording, screenshots, passkey approval, offline use, requests from other websites being refused, and an accessibility check of 30 screens on laptop and phone with no issues. Not yet tested: real client messages, real Hinglish or Tanglish voices, native speaker review of translations, and user tests with freelancers.
 
 ## Product roadmap and future development plan
 
@@ -64,4 +64,4 @@ Each member writes this in their own words. These are notes to start from.
 
 I was the team leader. I built the engine that reads client messages and keeps every requirement tied to the client's exact words, the question agent, and the checks that stop the AI from adding anything the client did not say. In Round 3 I built the encrypted answer relay and sync, voice notes and screenshots as input, the reading of Indian language mixes, the "I've paid" flow, and the security work: the threat list, the browser headers and the usage limits. I also ran the benchmarks and wrote the tests.
 
-**Vaishnavi D N S.** Write this yourself. Things to mention, if they are what you did: the product and screen design, the client pages, the research into how freelancers and clients work, the papers you read, the client page translations, testing the app as a user, and the PDF.
+**Vaishnavi D N S.** Write this yourself. Things to mention, if they are what you did: the landing page, the New brief and My briefs pages, Save to My briefs and the black theme you built on 14 December, the product and screen design, the client pages, the research into how freelancers and clients work, the papers you read, the client page translations, testing the app as a user, and the PDF.
