@@ -132,6 +132,8 @@ These were built after the Round 2 submission, between 9 and 13 December.
 * Record a voice note in the browser, or drop and paste a voice note or screenshot.
 * The client can say "I've paid" from the invoice page.
 * A calmer start page: options folded away and a shorter tour.
+* A landing page that shows a reviewed example first, then separate New brief and My briefs pages, and Save to
+  My briefs for a message you want to finish later.
 
 Every change from the original plan, with the reason, is in [CHANGES.md](CHANGES.md).
 
