@@ -16,9 +16,9 @@ is editable and can be copied as Markdown, plain text or WhatsApp text, download
 
 > AI reads · code verifies · people decide
 
-![BriefReady landing page](docs/screens/landing-calm.png)
+![BriefReady landing page](docs/screens/landing.png)
 
-![BriefReady review screen](docs/screens/review-calm.png)
+![BriefReady review screen](docs/screens/review.png)
 
 Project PDF (Round 2): [docs/BriefReady_TeamPicka_Round2.pdf](docs/BriefReady_TeamPicka_Round2.pdf)
 

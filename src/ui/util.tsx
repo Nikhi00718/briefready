@@ -44,11 +44,17 @@ export const Icon = {
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="4" y="3" width="20" height="26" rx="3" fill="#55735f" />
-      <rect x="8" y="9" width="12" height="2" rx="1" fill="#fff" />
-      <rect x="8" y="14" width="9" height="2" rx="1" fill="#d9e1d9" />
-      <rect x="8" y="19" width="7" height="2" rx="1" fill="#e8dccb" />
-      <circle cx="24" cy="23" r="6" fill="#40594a" stroke="#f8f4ee" strokeWidth="2" />
+      <defs>
+        <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff3a7a" />
+          <stop offset="1" stopColor="#8b3dff" />
+        </linearGradient>
+      </defs>
+      <rect x="4" y="3" width="20" height="26" rx="5" fill="#fff" />
+      <rect x="8.5" y="9" width="11" height="2.2" rx="1.1" fill="#0b0a0f" />
+      <rect x="8.5" y="14" width="8" height="2.2" rx="1.1" fill="#0b0a0f" opacity="0.55" />
+      <rect x="8.5" y="19" width="6" height="2.2" rx="1.1" fill="#0b0a0f" opacity="0.3" />
+      <circle cx="24" cy="23" r="6.2" fill="url(#logo-grad)" stroke="#000" strokeWidth="2" />
       <path d="M21.4 23.2l1.8 1.8 3.4-3.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

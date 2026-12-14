@@ -79,6 +79,11 @@ export class LocalBriefStore implements BriefStore {
   }
 }
 
+/** True when this exact version of the brief is in storage (saving fails silently if storage is full or blocked). */
+export function isSaved(brief: Brief, from: BriefStore = store): boolean {
+  return from.get(brief.id)?.updatedAt === brief.updatedAt;
+}
+
 export const store: BriefStore = typeof localStorage !== 'undefined' ? new LocalBriefStore() : new LocalBriefStore(memoryStorage());
 
 export function memoryStorage(): Storage {

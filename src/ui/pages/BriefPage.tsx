@@ -15,7 +15,7 @@ import {
   type Brief,
   type ProjectType,
 } from '../../engine';
-import { store } from '../../storage/store';
+import { isSaved, store } from '../../storage/store';
 import { AgentPanel } from '../components/AgentPanel';
 import { Markdown } from '../components/Markdown';
 import { MessagePanel } from '../components/MessagePanel';
@@ -121,8 +121,23 @@ export function BriefPage({ id }: { id: string }) {
       </div>
 
       <div className="actionbar no-print">
+        <button
+          className="btn primary"
+          title="Changes are also saved as you make them"
+          onClick={() => {
+            store.save(brief);
+            if (!isSaved(brief)) {
+              toast('Could not save. This browser is blocking storage, or it is full.');
+              return;
+            }
+            toast(`Saved “${brief.title}” to My briefs.`);
+            go('/briefs');
+          }}
+        >
+          Save to My briefs
+        </button>
         <div className="menu">
-          <button className="btn primary" onClick={() => setMenu(!menu)} aria-expanded={menu}>
+          <button className="btn" onClick={() => setMenu(!menu)} aria-expanded={menu}>
             Copy brief ▾
           </button>
           {menu && (

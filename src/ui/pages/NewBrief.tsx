@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { analyze, joinMessages, MAX_INPUT_CHARS, parseChatExport, PROJECT_TYPES, template, type ProjectType } from '../../engine';
-import { store, type BriefSummary } from '../../storage/store';
+import { isSaved, store, type BriefSummary } from '../../storage/store';
 import { go } from '../router';
 import { SAMPLES } from '../samples';
 import { Icon, scrollToId, timeAgo, useToast } from '../util';
@@ -34,16 +34,38 @@ export function NewBrief({ section }: { section?: 'briefs' }) {
 
   const input = chat.isExport ? joinMessages(chat, keep) : text;
 
-  function review(e?: React.FormEvent) {
-    e?.preventDefault();
+  /** Reads the message and stores the brief. Null when there is nothing to read or it could not be stored. */
+  function create() {
     if (!input.trim()) {
       toast('Paste a client message first, or try an example.');
-      return;
+      return null;
     }
     if (freelancerName) localStorage.setItem('briefready.name', freelancerName);
     const brief = analyze({ text: input, projectType: type, clientName: clientName || (chat.isExport ? [...keep][0] : ''), freelancerName });
     store.save(brief);
-    go(`/b/${brief.id}`);
+    if (!isSaved(brief)) {
+      toast('Could not save. This browser is blocking storage, or it is full.');
+      return null;
+    }
+    return brief;
+  }
+
+  function review(e?: React.FormEvent) {
+    e?.preventDefault();
+    const brief = create();
+    if (brief) go(`/b/${brief.id}`);
+  }
+
+  // Keep the brief for later without opening it: it joins the list below and the box is free again.
+  function saveForLater() {
+    const brief = create();
+    if (!brief) return;
+    setText('');
+    setClientName('');
+    setType('auto');
+    setBriefs(store.list());
+    toast(`Saved “${brief.title}” to My briefs.`);
+    scrollToId('briefs');
   }
 
   function tryExample(id: string) {
@@ -139,6 +161,9 @@ export function NewBrief({ section }: { section?: 'briefs' }) {
             </button>
             <span className="grow" />
             <span className="tiny muted">{input.length.toLocaleString()} / {MAX_INPUT_CHARS.toLocaleString()}</span>
+            <button type="button" className="btn outline big" disabled={!input.trim()} onClick={saveForLater}>
+              Save for later
+            </button>
             <button type="submit" className="btn primary big" disabled={!input.trim()}>
               Review message <Icon.arrow />
             </button>

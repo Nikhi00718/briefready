@@ -1,6 +1,7 @@
 // Landing page: what BriefReady does, three simple steps, and the way in (#/new).
 // The example is the real review of the "Bakery website" sample (see samples.ts).
 import { useEffect } from 'react';
+import { Aurora } from '../components/Aurora';
 import { Icon, scrollToId, StatusTag } from '../util';
 
 export function Landing({ section }: { section?: 'how-it-works' }) {
@@ -11,6 +12,7 @@ export function Landing({ section }: { section?: 'how-it-works' }) {
   return (
     <div className="landing">
       <section className="l-hero">
+        <Aurora />
         <div>
           <h1>Turn a vague client message into a brief you can trust.</h1>
           <p className="lede">Paste what your client sent. See what's confirmed, what's unclear and what's missing, and get the questions to ask next.</p>
