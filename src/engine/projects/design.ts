@@ -5,6 +5,7 @@ export const design: ProjectTemplate = {
   type: 'design',
   label: 'Design',
   noun: 'design',
+  impactWeights: { design: 2 },
   greeting: 'Hi! Before I start on the design, could you tap your answers below? It takes about a minute.',
   slots: [
     goal('design', ['A new business or brand', 'An event or offer', 'A refresh of what we have']),
@@ -109,6 +110,7 @@ export const design: ProjectTemplate = {
         options: ['Final images only (PNG/JPG/PDF)', 'Final images and editable source files'],
       },
       answerLabel: (a) => `Files: ${a}`,
+      answerability: 0.8,
     },
     acceptance('design', ['When I approve the final design', 'When the files are delivered', 'When it is printed correctly']),
   ],

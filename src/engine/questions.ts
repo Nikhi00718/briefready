@@ -84,14 +84,43 @@ export function draftQuestion(_tpl: ProjectTemplate, slot: SlotTemplate, state: 
 }
 
 /** Rank: goal first, then score, then unclear before missing (the client raised it), then template order. */
-export function rankQuestions(questions: Question[], slots: SlotState[], tpl: ProjectTemplate): Question[] {
+export function rankQuestions(
+  questions: Question[],
+  slots: SlotState[],
+  tpl: ProjectTemplate,
+  policy: 'score' | 'template' | 'random' = 'score',
+  seed = 1,
+): Question[] {
   const order = new Map(tpl.slots.map((s, i) => [s.id, i]));
   const status = new Map(slots.map((s) => [s.id, s.status]));
+  // Comparison policies used only by AgentBench.
+  if (policy === 'template') return [...questions].sort((a, b) => (order.get(a.slot) ?? 99) - (order.get(b.slot) ?? 99));
+  if (policy === 'random') {
+    const key = (q: Question) => hash(`${seed}:${q.slot}:${q.text}`);
+    return [...questions].sort((a, b) => key(a) - key(b));
+  }
   return [...questions].sort(
     (a, b) =>
       Number(b.slot === 'goal') - Number(a.slot === 'goal') ||
+      // v2: repair a decision the client already engaged with before opening new ones.
+      repairRank(b) - repairRank(a) ||
       b.score - a.score ||
       Number(status.get(b.slot) === 'unclear') - Number(status.get(a.slot) === 'unclear') ||
       (order.get(a.slot) ?? 99) - (order.get(b.slot) ?? 99),
   );
+}
+
+/** Small deterministic string hash (FNV-1a) for seeded orderings. */
+function hash(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/** v2 repair priority: conflicts first, then follow-ups to vague answers (v1 questions have no kind). */
+function repairRank(q: Question): number {
+  return q.kind === 'conflict' ? 2 : q.kind === 'followup' ? 1 : 0;
 }

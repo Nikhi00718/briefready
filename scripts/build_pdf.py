@@ -1,6 +1,6 @@
-"""Render docs/pdf/round2.html to a PDF with the installed Edge and save page previews.
+"""Render docs/pdf/round3.html (or the page given as the third argument) to a PDF with the installed Edge and save page previews.
 
-Usage: uv run --no-project --with playwright --with pypdfium2 --with pillow python scripts/build_pdf.py OUT.pdf [PREVIEW_DIR]
+Usage: uv run --no-project --with playwright --with pypdfium2 --with pillow python scripts/build_pdf.py OUT.pdf [PREVIEW_DIR] [PAGE.html]
 """
 import pathlib
 import sys
@@ -8,7 +8,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 root = pathlib.Path(__file__).resolve().parent.parent
-src = root / "docs" / "pdf" / "round2.html"
+src = pathlib.Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else root / "docs" / "pdf" / "round3.html"
 out_pdf = pathlib.Path(sys.argv[1]).resolve()
 preview_dir = pathlib.Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
 

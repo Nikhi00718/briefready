@@ -1,4 +1,4 @@
-// Decorative light waves behind the start page. Pure SVG, no images, so it
+// Decorative light waves behind the landing page. Pure SVG, no images, so it
 // stays sharp, works offline and passes the strict Content-Security-Policy.
 export function Aurora() {
   return (

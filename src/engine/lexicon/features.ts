@@ -1,6 +1,7 @@
 // Feature glossary: concrete capabilities a client may name. A match becomes a
 // confirmed item whose quote is the matched words (Quote Lock by construction).
 import type { ProjectType } from '../types';
+import { DO_VERBS } from './indic';
 
 export interface FeatureEntry {
   key: string;
@@ -17,16 +18,16 @@ export interface FeatureEntry {
 }
 
 export const FEATURES: FeatureEntry[] = [
-  { key: 'ordering', label: 'Online ordering', pattern: String.raw`online order(?:ing|s)?|order(?:ing)? online|take orders?|accept orders?|ordering system|place (?:an )?orders?|order (?:kar|karna|kar sake)`, impliesPayments: true, impliesAdmin: true },
+  { key: 'ordering', label: 'Online ordering', pattern: String.raw`online order(?:ing|s)?|order(?:ing)? online|take orders?|accept orders?|ordering system|place (?:an )?orders?|order (?:kar|karna|kar sake)|orders? ${DO_VERBS}|(?:ऑनलाइन )?ऑर्डर|ஆர்டர்|ఆర్డర్|ಆರ್ಡರ್|অর্ডার`, impliesPayments: true, impliesAdmin: true },
   { key: 'shop', label: 'Online store with cart', pattern: String.raw`online (?:store|shop|dukaan)|e-?commerce|sell (?:my |our )?(?:products|items|clothes|sarees|jewell?ery|cakes|food)? ?online|shopping cart|add to cart|\bcart\b|checkout`, impliesPayments: true, impliesAdmin: true },
-  { key: 'booking', label: 'Bookings / appointments', pattern: String.raw`(?:online )?bookings?|book (?:a |an )?(?:slot|table|appointment|session|class|room|service)|appointments?|reservations?|reserve (?:a )?table|slot booking|schedule (?:a )?(?:call|visit|meeting)`, impliesAdmin: true },
+  { key: 'booking', label: 'Bookings / appointments', pattern: String.raw`(?:online )?bookings?|book (?:a |an )?(?:slot|table|appointment|session|class|room|service)|appointments?|reservations?|reserve (?:a )?table|slot booking|(?:class |appointment |slot |table )?book ${DO_VERBS}|बुकिंग|புக்கிங்|బుకింగ్|ಬುಕಿಂಗ್|বুকিং|schedule (?:a )?(?:call|visit|meeting)`, impliesAdmin: true },
   { key: 'menu', label: 'Menu / catalogue on the site', pattern: String.raw`(?:show|display|list)(?:ing)? (?:our |my |the )?(?:menu|products|items|services|catalog(?:ue)?|price list|rates)|\bmenu\b(?! card| bar)|price list|catalog(?:ue)?|product (?:list|listing|catalog(?:ue)?|pages?)`, types: ['website', 'app', 'custom'] },
   { key: 'gallery', label: 'Photo gallery / portfolio', pattern: String.raw`(?:photo |image )?gallery|portfolio(?! (?:website|site|web))(?: section| page)?|showcase (?:our |my )?(?:work|projects)|photos? of (?:our|my) (?:work|shop|products|cakes|food|projects)` },
   { key: 'contact', label: 'Contact / enquiry form', pattern: String.raw`contact (?:form|page|us page)|enquiry form|inquiry form|lead form|query form|get a quote form|callback (?:form|request)` },
   { key: 'whatsapp', label: 'WhatsApp / chat button', pattern: String.raw`whatsapp (?:button|chat|link|integration|icon|ordering)|chat (?:button|widget|support)|live chat|chat ?bot` },
-  { key: 'login', label: 'User accounts and login', pattern: String.raw`log ?in|sign ?up|sign ?in|user accounts?|customer accounts?|registration|register(?: page)?|user profiles?|otp login`, impliesAdmin: true },
+  { key: 'login', label: 'User accounts and login', pattern: String.raw`log ?in|लॉगिन|லாகின்|లాగిన్|ಲಾಗಿನ್|লগইন|sign ?up|sign ?in|user accounts?|customer accounts?|registration|register(?: page)?|user profiles?|otp login`, impliesAdmin: true },
   { key: 'admin', label: 'Admin panel to manage content', pattern: String.raw`admin (?:panel|dashboard|page|side|login)|back ?office|\bcms\b|update (?:the )?(?:menu|prices|content|products|photos) (?:myself|ourselves|by myself)|manage (?:orders|products|bookings|content|inventory|stock) (?:myself|ourselves)?|dashboard`, slot: 'features' },
-  { key: 'blog', label: 'Blog / articles', pattern: String.raw`\bblogs?\b|articles section|news section|news page` },
+  { key: 'blog', label: 'Blog / articles', pattern: String.raw`\bblogs?\b|ब्लॉग|ப்ளாக்|வலைப்பதிவு|బ్లాగ్|ಬ್ಲಾಗ್|ব্লগ|articles section|news section|news page` },
   { key: 'map', label: 'Map and directions', pattern: String.raw`google maps?|\bmaps?\b|directions|store locator|location page` },
   { key: 'reviews', label: 'Reviews / testimonials', pattern: String.raw`reviews?|testimonials?|ratings?|customer feedback` },
   { key: 'seo', label: 'Search engine basics (SEO)', pattern: String.raw`\bseo\b|google ranking|rank on google|show up on google|search engine` },

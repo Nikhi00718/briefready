@@ -1,4 +1,4 @@
-// One-click examples on the home page (FR-3).
+// One-click examples on the New brief page (FR-3).
 export const SAMPLES: { id: string; label: string; text: string }[] = [
   {
     id: 'bakery',
@@ -9,6 +9,11 @@ export const SAMPLES: { id: string; label: string; text: string }[] = [
     id: 'hinglish',
     label: 'Hinglish app',
     text: 'Bhai mujhe ek app banana hai meri cloud kitchen ke liye, jaldi chahiye. Customers order kar sake aur UPI se pay kare. Android or iOS dono? Budget 50k tak hai. Design accha sa hona chahiye. Call me on 98765 43210.',
+  },
+  {
+    id: 'tanglish',
+    label: 'Tanglish website',
+    text: 'Vanakkam! En bakery ku oru website venum. Customers online order panra maari irukanum, UPI um venum. Blog vendam. Budget 25 aayiram varaikum. Rendu vaarathukulla venum.',
   },
   {
     id: 'logo',

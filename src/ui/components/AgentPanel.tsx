@@ -8,11 +8,9 @@ import {
   critique,
   decodePayload,
   editQuestion,
-  encodePayload,
   extractPayload,
+  fmtRange,
   LinkError,
-  linkFor,
-  questionsMessage,
   resumeAgent,
   revokeLink,
   setQuestionSelected,
@@ -23,8 +21,9 @@ import {
   type Brief,
   type Question,
 } from '../../engine';
-import { baseUrl } from '../router';
-import { copyText, Modal, useToast, whatsappUrl } from '../util';
+import { LanguagePicker, questionShare } from '../lang';
+import { EmailButton } from './EmailButton';
+import { copyText, Modal, priorityOf, recordChange, useToast, whatsappUrl } from '../util';
 
 type Update = (b: Brief) => void;
 
@@ -34,6 +33,7 @@ const STATE_TEXT: Record<Brief['agent']['state'], string> = {
   ready: 'Every decision is settled. The brief is ready.',
   'round-limit': 'Three rounds done, so the client is not nagged. Settle the rest yourself.',
   stopped: 'Stopped by you. No more questions will be planned.',
+  'quote-ready': 'Enough is settled to send a quote. What is left is low-impact or yours to propose.',
 };
 
 function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; update: Update; n: number }) {
@@ -59,9 +59,13 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
         <div className="qtext">
           {n}. {q.text}
         </div>
-        <span className="score" title={`impact ${q.scoreParts.blocks} × information gain ${q.scoreParts.openness} bits × (1 + 0.5 × ${q.scoreParts.dependents} open dependents)`}>
-          {q.slot === 'goal' ? 'asked first' : `score ${q.score}`}
-        </span>
+        {q.rupees ? (
+          <span className="tag price rupee" title="Live Rupee Quote: how much this answer is expected to narrow your quote range">
+            {q.slot === 'budget' ? `${fmtRange([q.rupees * 2, q.rupees * 2])} at stake` : `±${fmtRange([q.rupees, q.rupees])}`}
+          </span>
+        ) : null}
+        {/* The rupee figure already says it affects the price. */}
+        {!(q.rupees && priorityOf(q).label === 'Affects price') && <span className={`tag ${priorityOf(q).tone}`}>{priorityOf(q).label}</span>}
       </div>
       {editing ? (
         <form
@@ -96,7 +100,16 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
         </div>
       )}
       <div className="row mt small">
-        <span className="muted grow">Why: {q.why}</span>
+        <details className="why grow">
+          <summary>Why ask this?</summary>
+          <p>{q.why}</p>
+          {q.slot !== 'goal' && (
+            <p className="tiny">
+              {q.reason && <>Chosen because: {q.reason}. </>}
+              Score {q.score} = impact {q.scoreParts.blocks} × information gain {q.scoreParts.openness} bits × (1 + 0.5 × {q.scoreParts.dependents} open follow-ups).
+            </p>
+          )}
+        </details>
         {editable && !editing && (
           <>
             <button className="btn sm ghost" onClick={() => setEditing(true)}>
@@ -107,7 +120,7 @@ function QuestionCard({ brief, q, update, n }: { brief: Brief; q: Question; upda
             </button>
           </>
         )}
-        {q.status === 'sent' && <span className="tag info">Sent · round {q.round}</span>}
+        {q.status === 'sent' && <span className="tag blue">Sent · round {q.round}</span>}
       </div>
       {editable && issues.length > 0 && <div className="critic">Question Critic: {issues.map((i) => i.message).join(' ')}</div>}
     </div>
@@ -134,10 +147,11 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
   async function doShare() {
     try {
       const { brief: next, payload } = shareRound(brief);
-      const link = linkFor('a', await encodePayload(payload), baseUrl());
-      update(next);
       const qs = next.questions.filter((q) => q.status === 'sent' && q.round === next.agent.round);
-      setShare({ link, message: questionsMessage(next, qs, link) });
+      // In the client's language when the brief has one; their answers still come back in English.
+      const shared = await questionShare(next, payload, qs);
+      update(next);
+      setShare(shared);
     } catch (e) {
       toast((e as Error).message);
     }
@@ -157,7 +171,9 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
         setReplyError(check.reason ?? 'This reply cannot be applied.');
         return;
       }
-      update(applyReply(brief, parsed));
+      const next = applyReply(brief, parsed);
+      recordChange(brief.id, check.matched.length, brief.readiness, next.readiness);
+      update(next);
       setReply('');
       toast(`Applied ${check.matched.length} answer(s). The brief is updated.`);
     } catch (e) {
@@ -174,8 +190,9 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
           {brief.agent.perRound} per round
         </span>
       </div>
+      <LanguagePicker brief={brief} update={update} />
       <div className="agent-state" role="status">
-        <strong>{state === 'awaiting-approval' ? 'Your OK needed' : state === 'awaiting-client' ? 'Waiting' : state === 'ready' ? 'Ready' : state === 'stopped' ? 'Stopped' : 'Round limit'}</strong>
+        <strong>{state === 'awaiting-approval' ? 'Your OK needed' : state === 'awaiting-client' ? 'Waiting' : state === 'ready' ? 'Ready' : state === 'quote-ready' ? 'Ready to quote' : state === 'stopped' ? 'Stopped' : 'Round limit'}</strong>
         <span className="grow">{STATE_TEXT[state]}</span>
         {state === 'stopped' || state === 'round-limit' ? (
           <button className="btn sm" onClick={() => update(resumeAgent(brief))} disabled={state === 'round-limit'}>
@@ -223,7 +240,7 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
         </div>
       )}
 
-      {(state === 'awaiting-approval' || state === 'stopped' || state === 'round-limit' || (state === 'ready' && pending.length > 0)) && (
+      {(state === 'awaiting-approval' || state === 'stopped' || state === 'round-limit' || ((state === 'ready' || state === 'quote-ready') && pending.length > 0)) && (
         <>
           {pending.length === 0 && <p className="muted small">No open questions.</p>}
           {visible.map((q, k) => (
@@ -287,31 +304,34 @@ export function AgentPanel({ brief, update }: { brief: Brief; update: Update }) 
       )}
 
       {share && (
-        <Modal title={`Round ${brief.agent.round} is ready to send`} onClose={() => setShare(null)}>
+        <Modal title={`Round ${brief.agent.round} is ready — now send it`} onClose={() => setShare(null)}>
           <p className="small">
-            The client opens this link, taps answers (no login), and sends you back a reply link. The questions travel inside the link itself — nothing is stored on a
-            server.
+            Nothing has been sent yet. Send this link to the client yourself. They tap their answers (no login); with the answer relay on, the answers come back here by themselves, sealed so only you can read them.
           </p>
-          <div className="code">{share.link}</div>
-          <div className="row mt">
-            <a className="btn wa" href={whatsappUrl(share.message)} target="_blank" rel="noopener noreferrer">
-              Open WhatsApp with the message
-            </a>
-            <button className="btn" onClick={async () => toast((await copyText(share.link)) ? 'Link copied.' : 'Copy failed — select the link and copy it.')}>
+          <div className="share-link">
+            <input className="input grow" readOnly value={share.link} aria-label="Answer link" onFocus={(e) => e.currentTarget.select()} />
+            <button className="btn primary" onClick={async () => toast((await copyText(share.link)) ? 'Link copied.' : 'Copy failed — select the link and copy it.')}>
               Copy link
             </button>
+          </div>
+          <div className="row mt">
+            <a className="btn wa" href={whatsappUrl(share.message)} target="_blank" rel="noopener noreferrer">
+              Send on WhatsApp
+            </a>
             <button className="btn" onClick={async () => toast((await copyText(share.message)) ? 'Message copied.' : 'Copy failed.')}>
-              Copy as text message
+              Copy as a message
             </button>
+            <EmailButton className="btn" brief={brief} subject={`A few quick questions about "${brief.title}"`} body={share.message} kind={`questions round ${brief.agent.round}`} onSent={update} />
             <a className="btn ghost" href={share.link} target="_blank" rel="noopener noreferrer">
               Preview client page
             </a>
           </div>
           <details className="mt">
-            <summary className="small">The message</summary>
+            <summary className="small">Message text and technical details</summary>
             <pre className="code" style={{ whiteSpace: 'pre-wrap' }}>
               {share.message}
             </pre>
+            <p className="tiny muted">The questions travel inside the link after the "#", which browsers never send to a server. If the client's answers come back by themselves, they are sealed in the client's browser and only yours can open them.</p>
           </details>
         </Modal>
       )}

@@ -1,0 +1,315 @@
+{
+  "version": "0.1",
+  "about": "MediaBench v0.1 (synthetic). Voice-note transcripts and chat-screenshot text written by the team to look like Whisper and OCR output; word timings and boxes are generated. No real recordings or client screenshots yet: those need consent and are planned (docs/ROUND3.md). Labels follow BriefBench conventions and were written from the text before running the engine. Single labeller.",
+  "cases": [
+    {
+      "id": "v01-hardware",
+      "kind": "audio",
+      "type": "website",
+      "typed": "",
+      "transcript": "Hello, I am calling about a website for my hardware shop. We need five pages with a product catalogue and a contact form. Budget is 25000 fixed. Please finish it by 31st January.",
+      "settled": [
+        "goal",
+        "pages",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "content",
+        "design",
+        "domain",
+        "maintenance",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "v02-tuition-hinglish",
+      "kind": "audio",
+      "type": "app",
+      "typed": "",
+      "transcript": "Haan bhai, mujhe ek app chahiye meri tuition classes ke liye. Students attendance dekh sake aur fees online pay kar sake. Sirf Android chahiye. Budget 80 hazaar hai. Do mahine mein chahiye.",
+      "settled": [
+        "goal",
+        "features",
+        "platforms",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "payments",
+        "admin",
+        "design",
+        "publishing",
+        "maintenance",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "v03-bakery-logo",
+      "kind": "audio",
+      "type": "design",
+      "typed": "",
+      "transcript": "Hi, I need a logo for my bakery called Sweet Crumbs, and also business cards. Colours should be pink and white. I need the files by next Friday. My budget is 6000 rupees.",
+      "settled": [
+        "goal",
+        "items",
+        "deadline",
+        "budget"
+      ],
+      "open": [
+        "design",
+        "quantity",
+        "usage",
+        "content",
+        "files",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "v04-vague-startup",
+      "kind": "audio",
+      "type": "website",
+      "typed": "",
+      "transcript": "So basically we want something like a nice website, modern, for our startup. Maybe a blog also. Budget we can discuss. We want it fast.",
+      "settled": [],
+      "open": [
+        "pages",
+        "features",
+        "design",
+        "budget",
+        "deadline",
+        "content",
+        "domain",
+        "maintenance",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "v05-yoga-mixed",
+      "kind": "audio",
+      "type": "website",
+      "typed": "Forwarding the client's voice note.",
+      "transcript": "We run a yoga studio. We want a website where people can book a class and pay by UPI. Around 20k budget. Two rounds of changes is fine. We will give you all the photos and text.",
+      "settled": [
+        "goal",
+        "features",
+        "revisions",
+        "content"
+      ],
+      "open": [
+        "payments",
+        "pages",
+        "design",
+        "budget",
+        "deadline",
+        "domain",
+        "maintenance",
+        "paymentTerms",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "v06-local-delivery",
+      "kind": "audio",
+      "type": "app",
+      "typed": "",
+      "transcript": "I want an app like Swiggy but for my town's local shops. Both Android and iPhone. Customers order and pay online and track the delivery boy. I have one lakh rupees max. Launch before Diwali.",
+      "settled": [
+        "features",
+        "platforms",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "payments",
+        "admin",
+        "design",
+        "publishing",
+        "maintenance",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "s01-ca-firm",
+      "kind": "image",
+      "type": "website",
+      "typed": "",
+      "lines": [
+        "Hi! Saw your profile",
+        "Need a website for my CA firm",
+        "3 pages: home, services, contact",
+        "Budget ₹18,000",
+        "By 15th Feb pls"
+      ],
+      "settled": [
+        "goal",
+        "pages",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "features",
+        "content",
+        "design",
+        "domain",
+        "maintenance",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "s02-cafe-posts",
+      "kind": "image",
+      "type": "design",
+      "typed": "",
+      "lines": [
+        "Need 20 instagram posts for our cafe",
+        "Use our brand colours (brown + cream)",
+        "Budget 10k",
+        "Need by end of month",
+        "Will share the menu and photos"
+      ],
+      "settled": [
+        "goal",
+        "items",
+        "quantity",
+        "usage",
+        "brand",
+        "budget",
+        "deadline",
+        "content"
+      ],
+      "open": [
+        "design",
+        "files",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "s03-tracking-hinglish",
+      "kind": "image",
+      "type": "app",
+      "typed": "",
+      "lines": [
+        "bhai ek app banana hai",
+        "delivery boys ke liye tracking",
+        "android pe chahiye",
+        "budget 40k tak",
+        "jaldi chahiye"
+      ],
+      "settled": [
+        "features",
+        "platforms",
+        "budget"
+      ],
+      "open": [
+        "admin",
+        "design",
+        "deadline",
+        "publishing",
+        "maintenance",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "s04-candles-private",
+      "kind": "image",
+      "type": "website",
+      "typed": "",
+      "lines": [
+        "Hello, this is Priya",
+        "I need an online store for my handmade candles",
+        "around 30 products, UPI and COD",
+        "budget max 35k",
+        "call me 98450 12345",
+        "need it before 1st March"
+      ],
+      "settled": [
+        "goal",
+        "features",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "payments",
+        "pages",
+        "design",
+        "content",
+        "domain",
+        "maintenance",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "s05-wedding-card",
+      "kind": "image",
+      "type": "design",
+      "typed": "",
+      "lines": [
+        "Wedding card design",
+        "2 concepts in red and gold",
+        "for printing",
+        "budget 5000",
+        "by 10th Jan"
+      ],
+      "settled": [
+        "items",
+        "quantity",
+        "usage",
+        "budget",
+        "deadline"
+      ],
+      "open": [
+        "brand",
+        "content",
+        "files",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "s06-vague",
+      "kind": "image",
+      "type": "website",
+      "typed": "",
+      "lines": [
+        "need website asap",
+        "something premium",
+        "price?"
+      ],
+      "settled": [],
+      "open": [
+        "pages",
+        "features",
+        "design",
+        "budget",
+        "deadline",
+        "content",
+        "domain",
+        "maintenance",
+        "paymentTerms",
+        "revisions",
+        "acceptance"
+      ]
+    }
+  ]
+}

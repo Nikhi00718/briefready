@@ -1,7 +1,7 @@
 // How it works: features, the research behind them, privacy and limits.
 export function HowPage() {
   return (
-    <div style={{ maxWidth: 860, margin: '0 auto' }}>
+    <div className="how" style={{ maxWidth: 860, margin: '0 auto' }}>
       <h1>BriefReady in detail</h1>
       <p className="lede">
         BriefReady doesn't guess what the client wants. It shows what the client actually said, what is unclear, and what was never said — and asks only the
@@ -14,11 +14,21 @@ export function HowPage() {
           A rules engine reads the message on your device. <strong>Privacy Shield</strong> finds phone numbers, emails, UPI IDs and links so they can be masked in
           exports. Text that tries to give orders ("ignore your rules…") is treated as data and reported.
         </p>
+        <p>
+          <strong>Screenshots</strong> are read on your device too, with phone numbers and emails covered before the image is kept, and a tool to cover faces and
+          names. <strong>Voice notes</strong> are turned into words with their timings by a speech service, only when you add one. A requirement from a voice note
+          plays the moment the client said it; one from a screenshot shows where it is.
+        </p>
+        <p>
+          Clients can write the way they chat: Hinglish, Tanglish, Tenglish, Kanglish, Manglish, or Marathi, Bengali, Gujarati and Punjabi mixed with English, in
+          English letters or their own script. "Blog vendam" is read as no blog.
+        </p>
         <h2>2 · Verify</h2>
         <p>
           <strong>Quote Lock:</strong> every confirmed item is created from an exact span of the client's words — its receipt. <strong>Number Guard:</strong> a number
           in an item must match the quote, and "around ₹25k" can never become "₹25,000 fixed". The optional AI second read can only <em>propose</em> items; anything
-          not backed by the message is shown as blocked.
+          not backed by the message is shown as blocked. And "no blog please" is never read as a request for a blog: what the client rules out is listed as not
+          included, in their words.
         </p>
         <h2>3 · Find what is unclear and missing</h2>
         <p>
@@ -34,12 +44,18 @@ export function HowPage() {
         </p>
         <h2>5 · Update</h2>
         <p>
-          The client opens a one-tap link (no login), answers, and sends back a reply link. Answers become confirmed items with a receipt, follow-up questions are
+          The client opens a one-tap link (no login), in English or one of six Indian languages, and answers. The answers come back by themselves, sealed in the
+          client's browser so that only yours can open them, and wait for your review. They become confirmed items with a receipt, follow-up questions are
           added or pruned, and the <strong>Decision Log</strong> makes sure nothing is asked twice. The brief can be edited, copied (Markdown, plain text, WhatsApp),
           downloaded, printed, or handed to builders.
         </p>
-        <h2>6 · Later: Scope Guard</h2>
-        <p>Paste a later "small change" message. BriefReady separates what was already agreed from new work and drafts a polite reply offering a quote.</p>
+        <h2>6 · Agree, change, get paid</h2>
+        <p>
+          The client signs the exact agreement in one tap; its fingerprint proves which text was signed. Paste a later "small change" message and{' '}
+          <strong>Scope Guard</strong> separates what was agreed from new work, prices it from your rates, and makes a change order to approve. Delivery, the UPI
+          invoice, gentle reminders and an evidence pack follow from the same records. An email goes out only after your fingerprint, face or PIN approves its
+          exact text.
+        </p>
       </div>
 
       <div className="card">
@@ -57,7 +73,11 @@ export function HowPage() {
       <div className="card">
         <h2>Privacy and limits</h2>
         <ul className="small">
-          <li>Briefs are saved only in this browser. "Wipe all" under My briefs deletes them.</li>
+          <li>Briefs are saved in this browser, and on your other devices if you turn on sync. "Wipe all" on My briefs deletes them here.</li>
+          <li>
+            What can leave this browser, and when: the message with personal details masked, if you run the AI second read; a voice note, when you add it; client
+            replies and synced briefs, sealed first so the server cannot read them. Screenshots never leave it.
+          </li>
           <li>Answer links carry the questions after the "#", which browsers never send to servers. Anyone with a link can read its questions until it expires (14 days).</li>
           <li>BriefReady can't read the client's mind; it shows what wasn't said. Scope Guard flags, it doesn't judge. A brief marked "agreed" is a record, not a contract.</li>
         </ul>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { applyReply, checkReply, decodePayload, LinkError, validateReplyPayload, type Brief, type ReplyCheck, type ReplyPayload } from '../../engine';
 import { store } from '../../storage/store';
 import { go } from '../router';
-import { useToast } from '../util';
+import { recordChange, useToast } from '../util';
 
 export function ReplyPage({ payload }: { payload: string }) {
   const toast = useToast();
@@ -69,6 +69,7 @@ export function ReplyPage({ payload }: { payload: string }) {
               className="btn primary big"
               onClick={() => {
                 const next = applyReply(brief, reply);
+                recordChange(brief.id, check.matched.length, brief.readiness, next.readiness);
                 store.save(next);
                 toast(`Applied ${check.matched.length} answer(s).`);
                 go(`/b/${brief.id}`);

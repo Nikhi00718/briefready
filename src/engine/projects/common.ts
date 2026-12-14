@@ -46,6 +46,7 @@ export const paymentTerms: SlotTemplate = {
     options: ['50% now, 50% on delivery', 'In 3 parts as work is done', 'Full payment on delivery'],
   },
   answerLabel: (a) => `Payment terms: ${a}`,
+  standard: '50% now, 50% on delivery',
 };
 
 export const revisions = (noun: string): SlotTemplate => ({
@@ -62,6 +63,7 @@ export const revisions = (noun: string): SlotTemplate => ({
     options: ['1 round', '2 rounds', '3 rounds'],
   },
   answerLabel: (a) => `Changes included: ${a}`,
+  standard: '2 rounds',
 });
 
 export const acceptance = (noun: string, options: string[]): SlotTemplate => ({
@@ -70,7 +72,7 @@ export const acceptance = (noun: string, options: string[]): SlotTemplate => ({
   impacts: ['scope', 'legal'],
   kind: 'term',
   extractor: 'cues',
-  cues: /\bdone when\b|complete when|final approval|sign[- ]off|accept(?:ance)?|go[- ]live|considered (?:done|complete|finished)/i,
+  cues: /\bdone when\b|complete when|final approval|sign[- ]off|\bacceptance\b|\baccept(?:ed)? (?:when|after|once|the (?:work|design|site|app|final))|go[- ]live|considered (?:done|complete|finished)/i,
   why: 'A clear finish line prevents endless "almost done"; testing is the step most hurt by unclear requests.',
   question: {
     missing: `When will you consider the ${noun} finished?`,
@@ -78,6 +80,7 @@ export const acceptance = (noun: string, options: string[]): SlotTemplate => ({
     options,
   },
   answerLabel: (a) => `Done when: ${a}`,
+  standard: options[0],
 });
 
 export const goal = (noun: string, options: string[]): SlotTemplate => ({

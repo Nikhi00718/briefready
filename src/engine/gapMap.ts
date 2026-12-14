@@ -26,7 +26,7 @@ export function applicableSlots(tpl: ProjectTemplate, brief: Pick<Brief, 'featur
 
 export function statusOf(items: BriefItem[]): SlotStatus {
   const live = items.filter((i) => i.status !== 'blocked');
-  if (live.some((i) => i.source === 'client-answer' || (i.source === 'you' && i.status === 'confirmed'))) return 'settled';
+  if (live.some((i) => (i.source === 'client-answer' || i.source === 'you') && i.status === 'confirmed')) return 'settled';
   if (live.some((i) => i.status === 'unclear')) return 'unclear';
   if (live.some((i) => i.status === 'confirmed')) return 'settled';
   if (live.some((i) => i.status === 'assumption')) return 'assumed';

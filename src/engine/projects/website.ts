@@ -71,6 +71,7 @@ export const website: ProjectTemplate = {
         options: ['Yes, I have one', 'No, please help me set one up', 'Not sure'],
       },
       answerLabel: (a) => `Payment account: ${a}`,
+      answerability: 0.6,
     },
     {
       id: 'content',
@@ -134,6 +135,7 @@ export const website: ProjectTemplate = {
         options: ['Yes', 'No, please buy one for me', 'Not sure'],
       },
       answerLabel: (a) => `Website address: ${a}`,
+      answerability: 0.7,
     },
     revisions('website'),
     {
@@ -142,7 +144,7 @@ export const website: ProjectTemplate = {
       impacts: ['price'],
       kind: 'term',
       extractor: 'cues',
-      cues: /maintenance|maintain|after launch|monthly (?:support|updates)|\bamc\b|keep (?:it )?updated|update (?:it|the site) (?:regularly|monthly|weekly)/i,
+      cues: /maintenance|maintain|(?<!\b(?:pay|paid|payment|balance|rest|advance|%)\b[^.,\n]{0,20})after launch|monthly (?:support|updates)|\bamc\b|keep (?:it )?updated|update (?:it|the site) (?:regularly|monthly|weekly)/i,
       why: 'Somebody has to change prices and photos after launch; agree who and at what cost.',
       question: {
         missing: 'After launch, who will update things like prices and photos?',

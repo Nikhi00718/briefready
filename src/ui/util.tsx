@@ -1,8 +1,14 @@
 // Small UI helpers: icons, clipboard, download, toast, status tags.
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import type { Status } from '../engine';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import type { Impact, Status } from '../engine';
 
 export const Icon = {
+  clip: () => (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" />
+    </svg>
+  ),
   arrow: () => (
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11.5 4.5L17 10l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
   ),
@@ -11,12 +17,6 @@ export const Icon = {
   ),
   home: () => (
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
-  ),
-  plus: () => (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-  ),
-  grid: () => (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
   ),
   steps: () => (
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="6" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="5.5" cy="12" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="5.5" cy="18" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.5 6H20M10.5 12H20M10.5 18H20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
@@ -38,6 +38,12 @@ export const Icon = {
   ),
   warn: () => (
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 11.5h-13z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><path d="M8 6.5v3.2M8 11.6v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+  ),
+  plus: () => (
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 5.2v5.6M5.2 8h5.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+  ),
+  stack: () => (
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5" width="11" height="8.5" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M4.5 3h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M5.5 8.5h5M5.5 11h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
   ),
 };
 
@@ -161,7 +167,8 @@ export function timeAgo(iso: string): string {
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  return (
+  // On the body: inside a card, a fixed overlay is trapped by the card's blur effect.
+  return createPortal(
     <div className="overlay" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <div className="modal" style={wide ? { width: 'min(1000px, 100%)' } : undefined}>
         <div className="modal-head">
@@ -172,6 +179,95 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
         </div>
         {children}
       </div>
+    </div>,
+    document.body,
+  );
+}
+
+// ── shared bits for the workspace ──────────────────────────
+
+/** Dropdown menu that closes on outside click and Escape. */
+export function Menu({ label, children, primary, align = 'left' }: { label: ReactNode; children: (close: () => void) => ReactNode; primary?: boolean; align?: 'left' | 'right' }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: Event) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <div className="menu" ref={ref}>
+      <button className={`btn ${primary ? 'primary' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu">
+        {label} <span aria-hidden="true" className="caret">▾</span>
+      </button>
+      {open && (
+        <div className={`menu-list ${align}`} role="menu">
+          {children(() => setOpen(false))}
+        </div>
+      )}
     </div>
   );
+}
+
+/** Plain-language priority for a question, instead of the raw score. */
+export function priorityOf(q: { slot: string; impacts: Impact[]; kind?: string }): { label: string; tone: 'price' | 'kickoff' | 'nice' | 'first' } {
+  if (q.kind === 'conflict') return { label: 'Answer conflicts', tone: 'price' };
+  if (q.kind === 'followup') return { label: 'Follow-up', tone: 'kickoff' };
+  if (q.kind === 'confirm') return { label: 'Confirm your term', tone: 'nice' };
+  if (q.slot === 'goal') return { label: 'Asked first', tone: 'first' };
+  if (q.impacts.includes('price')) return { label: 'Affects price', tone: 'price' };
+  if (q.impacts.includes('timeline')) return { label: 'Affects timeline', tone: 'price' };
+  if (q.impacts.some((i) => i === 'scope' || i === 'legal')) return { label: 'Needed before kickoff', tone: 'kickoff' };
+  return { label: 'Good to know', tone: 'nice' };
+}
+
+/** What the last applied answers changed, so a jump like 3/14 → 8/15 is explained. */
+export interface ChangeNote {
+  answers: number;
+  settled: number;
+  added: number;
+  at: number;
+}
+const NOTE_KEY = (id: string) => `briefready.change.${id}`;
+
+export function recordChange(id: string, answers: number, before: { settled: number; total: number }, after: { settled: number; total: number }) {
+  const note: ChangeNote = { answers, settled: Math.max(0, after.settled - before.settled), added: Math.max(0, after.total - before.total), at: Date.now() };
+  try {
+    localStorage.setItem(NOTE_KEY(id), JSON.stringify(note));
+  } catch {
+    /* storage can be unavailable; the note is only a convenience */
+  }
+}
+
+export function readChange(id: string): ChangeNote | null {
+  try {
+    const raw = localStorage.getItem(NOTE_KEY(id));
+    return raw ? (JSON.parse(raw) as ChangeNote) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearChange(id: string) {
+  try {
+    localStorage.removeItem(NOTE_KEY(id));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function describeChange(n: ChangeNote): string {
+  const parts = [`${n.settled} decision${n.settled === 1 ? '' : 's'} settled`];
+  if (n.added) parts.push(`${n.added} follow-up${n.added === 1 ? '' : 's'} added`);
+  return parts.join(' · ');
 }

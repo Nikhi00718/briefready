@@ -139,7 +139,7 @@ export function DecisionLog({ brief }: { brief: Brief }) {
       <ul className="items">
         {brief.decisions.map((d) => (
           <li className="item" key={d.id} style={{ gridTemplateColumns: 'auto 1fr' }}>
-            <span className="tag info">Round {d.round}</span>
+            <span className="tag blue">Round {d.round}</span>
             <div>
               <div className="label">
                 {tpl.slots.find((s) => s.id === d.slot)?.label ?? d.slot}: {d.answer}
@@ -162,8 +162,8 @@ export function ScopeGuardPanel({ brief, update }: { brief: Brief; update: Updat
   return (
     <section className="card section" id="scope-guard">
       <div className="section-head">
-        <h2>Scope Guard</h2>
-        <span className="hint">Weeks later the client asks for a "small change"? Check it against this brief.</span>
+        <h2>Check a change request</h2>
+        <span className="hint">Weeks later the client asks for a "small change"? Scope Guard checks it against this brief.</span>
       </div>
       <form
         className="stack"
@@ -194,7 +194,7 @@ export function ScopeGuardPanel({ brief, update }: { brief: Brief; update: Updat
           ))}
           {last.inScope.map((o) => (
             <div key={o.label} className="row small">
-              <span className="tag confirmed">Already agreed</span> {o.label} <span className="muted">— matches “{o.matchedItem}”</span>
+              <span className="tag confirmed">{brief.readiness.label === 'AGREED' ? 'Already agreed' : 'Already in the brief'}</span> {o.label} <span className="muted">— matches “{o.matchedItem}”</span>
             </div>
           ))}
           {last.flags.map((f) => (
@@ -284,17 +284,10 @@ export function TracePanel({ brief }: { brief: Brief }) {
   const [all, setAll] = useState(false);
   const list = all ? brief.trace : brief.trace.slice(-8);
   return (
-    <div className="card mt" id="trace">
-      <div className="section-head">
-        <h2>Agent trace</h2>
-        <span className="hint">Every step, in plain words.</span>
-        <span className="grow" />
-        {brief.trace.length > 8 && (
-          <button className="btn sm ghost" onClick={() => setAll(!all)}>
-            {all ? 'Latest' : `All ${brief.trace.length}`}
-          </button>
-        )}
-      </div>
+    <details className="card mt disclosure" id="trace">
+      <summary>
+        How this was worked out<span className="hint">{brief.trace.length} steps</span>
+      </summary>
       <ol className="trace">
         {list.map((t, k) => (
           <li key={k} className={t.level}>
@@ -304,7 +297,45 @@ export function TracePanel({ brief }: { brief: Brief }) {
           </li>
         ))}
       </ol>
-    </div>
+      {brief.trace.length > 8 && (
+        <button className="btn sm ghost mt" onClick={() => setAll(!all)}>
+          {all ? 'Show latest only' : `Show all ${brief.trace.length}`}
+        </button>
+      )}
+    </details>
+  );
+}
+
+/** What the brief covers today, shown beside a later change request. */
+export function AgreedScope({ brief }: { brief: Brief }) {
+  const confirmed = brief.items.filter((i) => i.status === 'confirmed' || i.status === 'assumption');
+  const agreed = brief.readiness.label === 'AGREED';
+  return (
+    <section className="card">
+      <div className="section-head">
+        <h2>{agreed ? 'Agreed scope' : 'Confirmed so far'}</h2>
+        <span className={`tag ${agreed ? 'confirmed' : 'unclear'}`}>{agreed ? 'Agreed' : 'Draft'}</span>
+      </div>
+      {!agreed && <p className="small muted">This brief is still a draft, so changes are checked against what is confirmed so far — not a signed agreement.</p>}
+      <ul className="items">
+        {confirmed.length === 0 && <li className="muted small">Nothing confirmed yet.</li>}
+        {confirmed.map((i) => (
+          <li className="item" key={i.id} style={{ gridTemplateColumns: '1fr' }}>
+            <div className="label">{i.label}</div>
+          </li>
+        ))}
+      </ul>
+      {brief.scopeFence.length > 0 && (
+        <details className="mt disclosure">
+          <summary>Not included unless agreed ({brief.scopeFence.length})</summary>
+          <ul className="small">
+            {brief.scopeFence.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
   );
 }
 
@@ -317,14 +348,12 @@ export function DocumentModal({ brief, update, onClose }: { brief: Brief; update
   return (
     <Modal title="Brief document" onClose={onClose} wide>
       <div className="row">
-        <div className="segmented">
-          <button aria-pressed={mode === 'preview'} onClick={() => setMode('preview')}>
-            Preview
-          </button>
-          <button aria-pressed={mode === 'edit'} onClick={() => setMode('edit')}>
-            Edit text
-          </button>
-        </div>
+        <button className={`chip ${mode === 'preview' ? 'on' : ''}`} onClick={() => setMode('preview')}>
+          Preview
+        </button>
+        <button className={`chip ${mode === 'edit' ? 'on' : ''}`} onClick={() => setMode('edit')}>
+          Edit text
+        </button>
         <span className="grow" />
         {brief.documentOverride !== null && <span className="tag assumption">Hand-edited</span>}
       </div>

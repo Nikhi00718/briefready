@@ -113,6 +113,7 @@ export const app: ProjectTemplate = {
       },
       appliesIf: (ctx) => !/web ?app|pwa|browser based/i.test(ctx.text),
       answerLabel: (a) => `Store account: ${a}`,
+      answerability: 0.6,
     },
     revisions('app'),
     {
@@ -121,7 +122,7 @@ export const app: ProjectTemplate = {
       impacts: ['price'],
       kind: 'term',
       extractor: 'cues',
-      cues: /maintenance|maintain|after launch|support|updates|\bamc\b|bug fix/i,
+      cues: /maintenance|maintain|(?<!\b(?:pay|paid|payment|balance|rest|advance|%)\b[^.,\n]{0,20})after launch|support|updates|\bamc\b|bug fix/i,
       why: 'Phones and stores change every year; apps need paid upkeep.',
       question: {
         missing: 'After launch, who fixes bugs and updates the app?',

@@ -8,6 +8,7 @@
 // imperative (Femmer et al., TechDivision case).
 //
 // Each entry is data: adding a phrase is a one-line change plus a test case.
+import { SOON_WORDS } from './indic';
 import type { VagueCategory } from '../types';
 
 export interface VagueEntry {
@@ -31,7 +32,7 @@ export const VAGUE: VagueEntry[] = [
   {
     id: 'time-asap',
     category: 'time',
-    pattern: String.raw`asap|a\.s\.a\.p|as soon as possible|at the earliest|right away|immediately|urgent(?:ly)?|quick(?:ly)?|soon|shortly|in no time|jaldi(?: se)?|jldi|jaldi jaldi|turant|fatafat|jitna jaldi ho sake`,
+    pattern: String.raw`asap|a\.s\.a\.p|as soon as possible|at the earliest|right away|immediately|urgent(?:ly)?|quick(?:ly)?|soon|shortly|in no time|jaldi(?: se)?|jldi|jaldi jaldi|turant|fatafat|jitna jaldi ho sake|${SOON_WORDS}`,
     slot: 'deadline',
     readings: TIME_READINGS,
     why: 'A deadline word without a date; it blocks the timeline and the price.',
@@ -98,7 +99,7 @@ export const VAGUE: VagueEntry[] = [
   {
     id: 'size-like-big-app',
     category: 'size',
-    pattern: String.raw`like (?:amazon|flipkart|zomato|swiggy|uber|ola|instagram|facebook|whatsapp|airbnb|netflix|myntra|meesho|zepto|blinkit|paytm|phonepe|youtube|linkedin)`,
+    pattern: String.raw`like (?:amazon|flipkart|zomato|swiggy|uber|ola|instagram|facebook|whatsapp|airbnb|netflix|myntra|meesho|zepto|blinkit|paytm|phonepe|youtube|linkedin)|(?:amazon|flipkart|zomato|swiggy|uber|ola|instagram|facebook|airbnb|netflix|myntra|meesho|zepto|blinkit|paytm|phonepe|youtube|linkedin)(?:[- ](?:like|type|style)| (?:jaisa|jaisi|jaise))`,
     slot: 'features',
     readings: ['Same look and feel only', 'The same core features only', 'Everything it does (a much larger budget)'],
     why: '"Like <big app>" can mean the look, one feature, or years of engineering.',

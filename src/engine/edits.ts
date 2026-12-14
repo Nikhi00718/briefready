@@ -5,6 +5,7 @@ import { clone, recompute, trace } from './brief';
 import { numberGuard } from './numbers';
 import { lockProposals } from './quoteLock';
 import { template } from './projects';
+import { langEnglish, type Lang } from './i18n';
 import { uid } from './text';
 import type { AiProposal, Brief, BriefItem, Status } from './types';
 
@@ -84,6 +85,17 @@ export function setScopeFence(input: Brief, lines: string[]): Brief {
   return brief;
 }
 
+/** The language the client reads questions, agreements and invoices in. English clears it. */
+export function setClientLang(input: Brief, lang: Lang, now = new Date()): Brief {
+  const brief = clone(input);
+  if ((brief.clientLang ?? 'en') === lang) return brief;
+  if (lang === 'en') delete brief.clientLang;
+  else brief.clientLang = lang;
+  trace(brief, 'plan', `Client's language set to ${langEnglish(lang)}: questions, agreements and invoices go out in ${langEnglish(lang)} with the English alongside.`, 'info', now);
+  brief.updatedAt = now.toISOString();
+  return brief;
+}
+
 export function setMeta(input: Brief, patch: Partial<Pick<Brief, 'title' | 'notes' | 'clientName' | 'freelancerName' | 'documentOverride'>>): Brief {
   const brief = clone(input);
   if (patch.title !== undefined) brief.title = patch.title.slice(0, 120);
@@ -95,11 +107,23 @@ export function setMeta(input: Brief, patch: Partial<Pick<Brief, 'title' | 'note
   return brief;
 }
 
+/** Live Rupee Quote: set the freelancer's own rates (rate id → amount). Unknown ids and bad numbers are dropped. */
+export function setRates(input: Brief, rates: Record<string, number> | undefined, now = new Date()): Brief {
+  const brief = clone(input);
+  if (!rates) delete brief.rates;
+  else {
+    const clean: Record<string, number> = {};
+    for (const [k, v] of Object.entries(rates)) if (/^[\w-]{1,40}$/.test(k) && Number.isFinite(v) && v >= 0 && v <= 1e8) clean[k] = Math.round(v);
+    brief.rates = clean;
+  }
+  return recompute(brief, now);
+}
+
 /** Merge AI proposals through Quote Lock (FR-27, ADR-0002). */
 export function mergeAiProposals(input: Brief, proposals: AiProposal[], now = new Date()): Brief {
   const brief = clone(input);
   const tpl = template(brief.projectType);
-  const res = lockProposals(brief.original, tpl, proposals, brief.items);
+  const res = lockProposals(brief.original, tpl, proposals, brief.items, brief.notWanted);
   brief.items.push(...res.accepted, ...res.blocked);
   brief.aiUsed = true;
   trace(brief, 'ai', `AI second read proposed ${proposals.length} item(s) from the masked message.`, 'info', now);

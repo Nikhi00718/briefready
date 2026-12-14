@@ -2,9 +2,18 @@
 // The example is the real review of the "Bakery website" sample (see samples.ts).
 import { useEffect } from 'react';
 import { Aurora } from '../components/Aurora';
-import { Icon, scrollToId, StatusTag } from '../util';
+import { openDemo } from '../openDemo';
+import { Icon, scrollToId, StatusTag, useToast } from '../util';
 
 export function Landing({ section }: { section?: 'how-it-works' }) {
+  const toast = useToast();
+  // Fetch the next pages' parts now, so Start brief opens at once and they are kept for offline use.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      for (const part of [import('../components/MediaInputs'), import('../components/Tour'), import('../components/Arrived'), import('../components/SyncCard')]) part.catch(() => undefined);
+    }, 400);
+    return () => clearTimeout(id);
+  }, []);
   useEffect(() => {
     if (section) scrollToId(section);
   }, [section]);
@@ -24,7 +33,13 @@ export function Landing({ section }: { section?: 'how-it-works' }) {
               How it works
             </a>
           </div>
-          <p className="l-note">No sign-up. Messages are read in your browser.</p>
+          <p className="l-note">
+            No sign-up. Messages are read in your browser.
+            <br />
+            <button type="button" className="linkish" onClick={async () => toast(await openDemo())}>
+              Open the demo workspace
+            </button>
+          </p>
         </div>
 
         <div className="card demo" role="group" aria-label="Example: a bakery owner's message, reviewed">

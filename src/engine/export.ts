@@ -2,6 +2,7 @@
 // client-facing "what I understood" summary, questions as a chat message, and a
 // Build Handoff for builders or AI coding tools.
 import { maskText } from './privacy';
+import { localDay } from './text';
 import { template } from './projects';
 import type { Brief, BriefItem, Question } from './types';
 
@@ -18,6 +19,7 @@ function q(text: string, mask: boolean): string {
 }
 
 function receipt(item: BriefItem, mask: boolean): string {
+  if (item.changeOrder) return `change order ${item.changeOrder.n}: "${q(item.changeOrder.quote, mask)}"`;
   if (item.quote) return `"${q(item.quote.text.replace(/\s+/g, ' ').trim(), mask)}"`;
   if (item.answerRef) return `client's answer (round ${item.answerRef.round})`;
   if (item.source === 'you') return 'added by you';
@@ -101,7 +103,7 @@ export function toMarkdown(b: Brief, opts: ExportOptions = {}): string {
   if (b.decisions.length) {
     L.push('## Decision log');
     L.push('');
-    for (const d of b.decisions) L.push(`- Round ${d.round} · ${slotLabel(b, d.slot)}: **${d.answer}** (${d.by === 'client' ? 'client' : 'recorded by you'}, ${d.at.slice(0, 10)})`);
+    for (const d of b.decisions) L.push(`- Round ${d.round} · ${slotLabel(b, d.slot)}: **${d.answer}** (${d.by === 'client' ? 'client' : 'recorded by you'}, ${localDay(d.at)})`);
     L.push('');
   }
   if (b.notes.trim()) {
