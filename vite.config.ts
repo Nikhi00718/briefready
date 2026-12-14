@@ -2,9 +2,10 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { devApi } from './server/devApi.ts';
 import { ocrAssets } from './server/ocrAssets.ts';
+import { precache } from './server/precache.ts';
 
 export default defineConfig({
-  plugins: [react(), devApi(), ocrAssets()],
+  plugins: [react(), devApi(), ocrAssets(), precache()],
   build: {
     target: 'es2022',
     sourcemap: false,

@@ -21,12 +21,17 @@ export class CrashGuard extends Component<{ children: ReactNode; client?: boolea
     const { error } = this.state;
     if (!error) return this.props.children;
     // A page file from an older release that is no longer on the server.
-    const stale = /dynamically imported module|Failed to fetch|Loading chunk|Importing a module script failed/i.test(error.message);
+    const missingFile = /dynamically imported module|Failed to fetch|Loading chunk|Importing a module script failed/i.test(error.message);
+    // Offline, a missing file means this part was not saved yet; online, it means a newer release replaced it.
+    const offline = missingFile && typeof navigator !== 'undefined' && navigator.onLine === false;
+    const stale = missingFile && !offline;
     return (
       <div className={this.props.client ? 'client card' : 'card'} role="alert" style={{ maxWidth: 640, margin: '0 auto' }}>
-        <h2>{stale ? 'A newer version is ready' : 'Something went wrong on this page'}</h2>
+        <h2>{offline ? 'You are offline' : stale ? 'A newer version is ready' : 'Something went wrong on this page'}</h2>
         <p>
-          {stale
+          {offline
+            ? 'This part of BriefReady was not saved on this device yet. Your briefs are safe; connect once and it will work offline too.'
+            : stale
             ? 'Reload to open it.'
             : this.props.client
               ? 'Reload the page. If it happens again, ask for the link again.'
